@@ -129,6 +129,7 @@ async def get_numerology_report_interpretation(
     from datetime import date as date_cls
     from app.services.ai_provider_service import get_ai_provider
     from app.services.numerology_ai import interpret
+    from app.services import jev_service
 
     try:
         report = _report_for_user(authorization, db)
@@ -140,7 +141,8 @@ async def get_numerology_report_interpretation(
         if not provider:
             raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Serviço de IA não disponível")
 
-        result = interpret(report, provider.generate_text)
+        result = interpret(report, provider.generate_text, jev_service.check_many)
+        result["verificado_por_jev"] = jev_service.enabled()
         result["gerado_por"] = provider.get_provider_name()
         _AI_CACHE[key] = result
         return result

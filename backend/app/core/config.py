@@ -82,6 +82,8 @@ class Settings(BaseSettings):
     # Modelo da OpenAI usado nas interpretações (qualquer modelo de chat; troque sem mexer no código)
     OPENAI_MODEL: str = "gpt-4o-mini"
     ANTHROPIC_API_KEY: str = ""
+    # Jev (TypeSafe): verificador opcional da fidelidade das interpretações por IA
+    TYPESAFE_API_KEY: str = ""
     GEMINI_API_KEY: str = ""
     
     # RAG Configuration (consolidado no backend)

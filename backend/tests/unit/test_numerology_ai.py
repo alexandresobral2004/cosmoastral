@@ -101,3 +101,34 @@ def test_neutraliza_formulas_que_presumem_genero():
     assert ai.neutralize("Além disso, mantenha-se atenta às suas tendências.") == "Além disso, dê atenção às suas tendências."
     assert ai.neutralize("Fique atento ao seu ritmo.") == "Dê atenção ao seu ritmo."
     assert ai.neutralize("Você tem facilidade para unir.") == "Você tem facilidade para unir."
+
+
+def test_jev_descarta_paragrafo_que_inventa_e_recebe_so_as_fontes_citadas():
+    report = _report()
+    sources = ai.build_sources(report)
+    raw = _good_text(sources)
+    seen = []
+
+    def jev(items):
+        seen.extend(items)
+        return ["Outro parágrafo" not in par for par, _ in items]
+
+    # a seção final reprovada pelo Jev perde o parágrafo; sobra conteúdo suficiente
+    result = ai.interpret(report, lambda **_: raw, jev)
+    assert result["descartados"] == 6
+    assert "Outro parágrafo" not in result["interpretacao"]
+    par, fontes = seen[0]
+    assert fontes == [sources[0]["texto"]]
+
+
+def test_sem_jev_nada_muda():
+    report = _report()
+    sources = ai.build_sources(report)
+    result = ai.interpret(report, lambda **_: _good_text(sources))
+    assert result["descartados"] == 0
+
+
+def test_jev_sem_chave_aprova_tudo(monkeypatch):
+    from app.services import jev_service
+    monkeypatch.setattr(jev_service.settings, "TYPESAFE_API_KEY", "")
+    assert jev_service.check_many([("x", ["y"])]) == [True]

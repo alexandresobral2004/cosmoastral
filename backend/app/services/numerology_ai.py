@@ -95,7 +95,8 @@ def build_user_prompt(report: Dict, sources: List[Dict]) -> str:
             "Escreva a interpretação do mapa seguindo as regras e o formato.")
 
 
-def validate(text: str, sources: List[Dict]) -> Tuple[str, int]:
+def validate(text: str, sources: List[Dict],
+             verdicts: Optional[Dict[str, bool]] = None) -> Tuple[str, int]:
     """Mantém só parágrafos com fonte válida e sem conteúdo proibido.
 
     Devolve o texto com os marcadores trocados por citações legíveis e a quantidade descartada.
@@ -112,7 +113,8 @@ def validate(text: str, sources: List[Dict]) -> Tuple[str, int]:
             kept.append(block)
             continue
         ids = MARKER.findall(block)
-        if not ids or any(i not in valid for i in ids) or FORBIDDEN.search(block):
+        if (not ids or any(i not in valid for i in ids) or FORBIDDEN.search(block)
+                or (verdicts is not None and not verdicts.get(block, True))):
             dropped += 1
             continue
         cited = MARKER_RUN.sub(lambda m: _cite_run(m.group(0), valid), block).replace(" .", ".").strip()
@@ -144,12 +146,24 @@ def has_structure(text: str) -> bool:
     return all(h in text for h in EXPECTED_HEADINGS[:5]) and len(body) >= 4
 
 
-def interpret(report: Dict, generate: Callable[..., str]) -> Dict:
-    """Pede a interpretação à IA e valida. `generate` é provider.generate_text."""
+def jev_verdicts(text: str, sources: List[Dict], check_many: Callable[[List[tuple]], List[bool]]) -> Dict[str, bool]:
+    """Pergunta ao Jev, parágrafo a parágrafo, se o texto se limita às fontes que cita."""
+    by_id = {s["id"][1:]: s["texto"] for s in sources}
+    blocks = [b.strip() for b in re.split(r"\n\s*\n", re.sub(r"(?m)^(#{1,6}[^\n]*)$", r"\n\1\n", text.strip()))
+              if MARKER.search(b)]
+    items = [(b, [by_id[i] for i in MARKER.findall(b) if i in by_id]) for b in blocks]
+    return dict(zip(blocks, check_many(items)))
+
+
+def interpret(report: Dict, generate: Callable[..., str],
+              check_many: Optional[Callable[[List[tuple]], List[bool]]] = None) -> Dict:
+    """Pede a interpretação à IA e valida. `generate` é provider.generate_text; `check_many`
+    (opcional, o Jev) descarta parágrafos que acrescentam o que as fontes não dizem."""
     sources = build_sources(report)
     raw = generate(system_prompt=SYSTEM_PROMPT, user_prompt=build_user_prompt(report, sources),
                    temperature=0.3, max_tokens=3500)
-    text, dropped = validate(raw, sources)
+    verdicts = jev_verdicts(raw, sources, check_many) if check_many else None
+    text, dropped = validate(raw, sources, verdicts)
     if not has_structure(text):
         raise ValueError("A IA não devolveu uma interpretação com fonte suficiente")
     used = sorted({i for i in MARKER.findall(raw)}, key=int)
