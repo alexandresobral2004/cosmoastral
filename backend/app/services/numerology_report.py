@@ -185,11 +185,11 @@ def vibration_blocks(number: int) -> List[Dict]:
     energia = book["energia_cosmica"]["titulos"].get(key)
     palavras = book["palavras_abran"]["palavras"].get(key)
     if palavras:
-        blocks.append({"tipo": "palavras", "titulo": f"Palavras da Vibração {number}" + (f" ({energia})" if energia else ""),
+        blocks.append({"tipo": "palavras", "titulo": f"Palavras-chave do número {number}" + (f" ({energia})" if energia else ""),
                        "texto": palavras, "fonte": _cite([47])})
-    for tipo, titulo in (("positivo", "Seus pontos fortes (polaridade positiva)"),
-                         ("negativo", "O que observar, nas entrelinhas (polaridade negativa)"),
-                         ("orientacao", "Como lidar (orientação)")):
+    for tipo, titulo in (("positivo", "Seus pontos fortes"),
+                         ("negativo", "O que observar"),
+                         ("orientacao", "Como lidar com isso")):
         if vn.get(tipo):
             blocks.append({"tipo": tipo, "titulo": titulo, "texto": vn[tipo], "fonte": _cite(vn["paginas"])})
     pratica = book.get("pratica_espiritual", {}).get(key)
@@ -230,20 +230,27 @@ def dedupe_sections(sections: List[Dict]) -> List[Dict]:
     O primeiro lugar mantém o texto completo; as demais ocorrências são retiradas (sem remissões soltas,
     que também cansam a leitura).
     """
-    seen = set()
+    seen: Dict[str, str] = {}
     for section in sections:
         intro = section.get("introducao")
         if intro:
             if intro["texto"] in seen:
                 del section["introducao"]
             else:
-                seen.add(intro["texto"])
+                seen[intro["texto"]] = section["titulo"]
         for item in section["itens"]:
-            kept = []
+            kept, where = [], []
             for block in item["blocos"]:
                 if block["texto"] not in seen:
-                    seen.add(block["texto"])
+                    seen[block["texto"]] = item["rotulo"]
                     kept.append(block)
+                elif seen[block["texto"]] not in where:
+                    where.append(seen[block["texto"]])
+            # o significado completo fica no primeiro lugar; aqui só um aviso curto dentro do bloco do período
+            anchor = next((b for b in kept if b["tipo"] == "sistema" and b["titulo"] == "Neste período"), None)
+            if where and anchor and item.get("numero") is not None:
+                places = "; ".join(f"«{w}»" for w in where)
+                anchor["texto"] += f" O significado completo do número {item['numero']} está em {places}."
             item["blocos"] = kept
         # item que só repetiria texto já apresentado some; cada texto fica no primeiro lugar em que aparece
         section["itens"] = [i for i in section["itens"] if i["blocos"]]
@@ -308,9 +315,9 @@ def build_grade(full_name: str, birth_date: datetime, today: date) -> Dict:
     maturity = N.calculate_maturity_number(core["caminho_do_destino"], core["expressao"])["number"]
     return {
         "vibracoes": [
-            {"rotulo": "Alma", "cadeia": data["soul"]},
-            {"rotulo": "Personalidade", "cadeia": data["personality"]},
-            {"rotulo": "Caminho de Vida", "cadeia": data["life_path"]},
+            {"rotulo": "Alma (Motivação)", "cadeia": data["soul"]},
+            {"rotulo": "Personalidade (Eu Íntimo)", "cadeia": data["personality"]},
+            {"rotulo": "Caminho de Vida (Caminho do Destino)", "cadeia": data["life_path"]},
         ],
         "carmicos": karmic_origins(full_name, birth_date),
         "licoes_carmicas": data["karmic_lessons"],
@@ -423,8 +430,7 @@ def _letters_section(full_name: str, birth_date: datetime, age: int, book: Dict)
     name_roles = {"numero_chave": role_blocks("numero_chave", chave["numero"]), "sobrenome": role_blocks("sobrenome", sobre["numero"])}
 
     counts = inc["contagem"]
-    table = "; ".join(f"{d}: {q}" for d, q in counts.items())
-    inclusion_blocks = [_system("Letras do seu nome por número", f"Quantas letras valem cada número: {table}.")]
+    inclusion_blocks = []
     if inc["ausentes"]:
         lessons = "; ".join(f"{n} ({nar.keywords(book, n, 2)})" for n in inc["ausentes"])
         inclusion_blocks += [
@@ -489,10 +495,17 @@ def build_report(full_name: str, birth_date: datetime, today: Optional[date] = N
     def number_item(label: str, number: int, lead: Optional[List[Dict]] = None) -> Dict:
         return {"rotulo": label, "numero": number, "blocos": (lead or []) + vibration_blocks(number)}
 
+    glosses = {"Ciclo": "uma das três grandes fases da vida", "Realização": "um momento de construção e conquista",
+               "Desafio": "uma lição de aprendizado"}
+
     def span_block(group_label: str, entry: Dict) -> Dict:
         span = nar._span_label(birth_year, entry["inicio"], entry["fim"])
-        return _system("Neste período", f"{group_label} {entry['id']}, vibração {entry['numero']} "
-                       f"({nar.keywords(book, entry['numero'])}), {span}.")
+        gloss = "o Desafio Maior: a lição principal, que vale por toda a vida" if entry["id"] == "DM" else glosses[group_label]
+        energy = ("o número 0, que a obra trata à parte (veja abaixo)" if entry["numero"] == 0
+                  else f"a energia do número {entry['numero']} ({nar.keywords(book, entry['numero'])})")
+        if entry["fim"] is None and entry["inicio"] == 0:
+            span = f"por toda a vida (desde {birth_year})"
+        return _system("Neste período", f"{group_label} {entry['id']} é {gloss}. Vale {span}, com {energy}.")
 
     sections: Dict[str, Dict] = {}
 
@@ -543,9 +556,11 @@ def build_report(full_name: str, birth_date: datetime, today: Optional[date] = N
                     concept = _cycle_concept(entry["id"])
                     if concept:
                         lead.append({"tipo": "texto", "titulo": "Sobre este ciclo", **concept})
-                    for rec in (r for r in recs if r["periodo"] == entry["id"]):
-                        lead.append({"tipo": "repeticao", "titulo": f"Repetição neste ciclo: {rec['nivel']}",
-                                     "texto": nar.repetition_text(book, rec), "fonte": _cite(rule["paginas"], pairs["fonte"])})
+                    found = [r for r in recs if r["periodo"] == entry["id"]]
+                    if found:
+                        lead.append({"tipo": "repeticao", "titulo": "Números que se repetem neste ciclo",
+                                     "texto": "\n".join(nar.repetition_text(book, r) for r in found),
+                                     "fonte": _cite(rule["paginas"], pairs["fonte"])})
                 item = number_item(f"{label} {entry['id']} – {_period(entry)}", entry["numero"], lead)
                 item["periodo"] = {"inicio": entry["inicio"], "fim": entry["fim"]}
                 itens.append(item)
@@ -612,7 +627,15 @@ def build_report(full_name: str, birth_date: datetime, today: Optional[date] = N
         "itens": [{"rotulo": name_label, "numero": None,
                    "blocos": [{"tipo": "texto", "titulo": name_label, **_concept(name)}]}
                   for name, name_label in (("ciclos", "Ciclos da vida"), ("desafios", "Desafios na vida"),
-                                           ("realizacoes", "Realizações na vida"), ("ano_pessoal", "Ano Pessoal"))],
+                                           ("realizacoes", "Realizações na vida"), ("ano_pessoal", "Ano Pessoal"))]
+                 + [{"rotulo": "Termos que aparecem neste relatório", "numero": None, "blocos": [
+                     _system("O que significa a «vibração» de um número", (
+                         "Cada número de 1 a 9 (e os mestres 11 e 22) traz palavras-chave, um lado forte (\"Seus pontos fortes\"), "
+                         "um lado a observar (\"O que observar\") e uma orientação (\"Como lidar com isso\"). Quando o relatório "
+                         "fala da vibração de um número, é dessa energia que fala.")),
+                     _system("Siglas", (
+                         "C1, C2 e C3 são os três ciclos da vida; R1 a R4, as quatro realizações; D1, D2 e DM, os desafios (DM é o "
+                         "Desafio Maior, que vale por toda a vida). Ano Pessoal é o número do seu ano, de aniversário a aniversário."))]}],
     }
 
     purposes = {
@@ -629,6 +652,7 @@ def build_report(full_name: str, birth_date: datetime, today: Optional[date] = N
     for key, text in purposes.items():
         sections[key]["proposito"] = text
 
+    karma_fonte = json.load(open(DOCS_DIR / "sintese_dividas_carmicas.json", encoding="utf-8"))["fonte"]
     order = ("resumo", "personalidade", "destino", "nome", "passado", "presente", "foco", "simbolismo", "como_ler")
     return {
         "nome": full_name,
@@ -652,5 +676,8 @@ def build_report(full_name: str, birth_date: datetime, today: Optional[date] = N
         ]},
         "mapa": mapa,
         "grade": build_grade(full_name, birth_date, today),
+        # obras que só aparecem fora das seções (dívidas cármicas), para a lista de obras citadas
+        "obras_extras": ([{"obra": karma_fonte["obra"], "autor": karma_fonte["autor"]}]
+                         if karmic_origins(full_name, birth_date) else []),
         "secoes": dedupe_sections([sections[key] for key in order]),
     }

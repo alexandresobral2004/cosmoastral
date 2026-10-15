@@ -140,6 +140,8 @@
 .nr-table tbody tr:last-child th, .nr-table tbody tr:last-child td { border-bottom: 0; }
 .nr-chain { font-variant-numeric: tabular-nums; font-weight: 600; color: hsl(var(--foreground)) !important; }
 .nr-pill { display: inline-block; margin: 0 0.375rem 0.25rem 0; padding: 0.125rem 0.625rem; border-radius: 9999px; background: hsl(var(--accent) / 0.15); border: 1px solid hsl(var(--accent) / 0.5); font-size: 0.8125rem; font-weight: 600; color: hsl(var(--foreground)); }
+.nr-help { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: 0.375rem; font-size: 0.875rem; line-height: 1.55; color: hsl(var(--muted-foreground)); }
+.nr-help strong { color: hsl(var(--foreground)); }
 .nr-table-scroll { overflow-x: auto; }
 .nr-table-years th, .nr-table-years td { padding: 0.5rem 0.375rem; text-align: center; }
 .nr-table-years tbody th { text-align: left; }

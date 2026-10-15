@@ -38,6 +38,7 @@ def test_mapa_de_referencia_de_francisco_confere_com_o_pdf():
     assert unified["karmic_debts"] == [13, 19]
     grade = nr.build_report(name, born, today=date(2026, 10, 15))["grade"]
     assert [v["cadeia"] for v in grade["vibracoes"]] == [[46, 19, 10, 1], [84, 21, 3], [49, 13, 4]]
+    assert grade["vibracoes"][0]["rotulo"] == "Alma (Motivação)"
     assert grade["base"] == [1, 2, 1]
     assert grade["licoes_carmicas"] == [2, 7] and grade["maturidade"] == 8 and grade["desafios"] == [1, 1, 0, 0]
     assert grade["ocorrencias"] == {1: 8, 2: 0, 3: 5, 4: 1, 5: 4, 6: 5, 7: 0, 8: 1, 9: 5}
@@ -230,3 +231,20 @@ def test_capa_traz_os_quatro_numeros_principais_com_palavras():
     destaques = report["capa"]["destaques"]
     assert [d["chave"] for d in destaques] == ["caminho_do_destino", "motivacao", "eu_intimo", "expressao"]
     assert [d["numero"] for d in destaques] == [9, 5, 7, 3] and all(d["palavras"] for d in destaques)
+
+
+def test_periodos_explicam_o_que_sao_e_o_relatorio_tem_glossario_e_poucas_repeticoes():
+    name, born = FRANCISCO
+    report = nr.build_report(name, born, today=date(2026, 10, 15))
+    blocks = [(s["id"], i, b) for s in report["secoes"] for i in s["itens"] for b in i["blocos"]]
+    periods = [b["texto"] for _, _, b in blocks if b["titulo"] == "Neste período"]
+    assert periods and all(" é " in t and "Vale " in t for t in periods)
+    assert any("uma lição de aprendizado" in t for t in periods) and any("um momento de construção" in t for t in periods)
+    titles = [b["titulo"] for _, _, b in blocks]
+    assert not any("polaridade" in t or "entrelinhas" in t or t.startswith("Palavras da Vibração") for t in titles)
+    assert not any(t.startswith("Repetição neste ciclo") for t in titles)
+    como_ler = next(s for s in report["secoes"] if s["id"] == "como_ler")
+    assert any(i["rotulo"] == "Termos que aparecem neste relatório" for i in como_ler["itens"])
+    nome = next(s for s in report["secoes"] if s["id"] == "nome")
+    assert not any(b["titulo"] == "Letras do seu nome por número" for i in nome["itens"] for b in i["blocos"])
+    assert report["obras_extras"][0]["autor"] == "Joy Woodward"

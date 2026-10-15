@@ -48,6 +48,7 @@ export const LifeTimeline = ({ report }: { report: NumerologyReport }) => {
   return (
     <figure className="nr-timeline">
       <figcaption className="nr-timeline-title">A linha do tempo da sua vida</figcaption>
+      <p className="nr-purpose"><strong>O que esta parte mostra:</strong> as fases da sua vida em uma faixa só: os três ciclos e as quatro realizações, e onde você está hoje. Os detalhes de cada fase estão em «Passado» e «Presente».</p>
       <div
         className="nr-tl"
         role="img"

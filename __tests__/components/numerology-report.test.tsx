@@ -20,6 +20,7 @@ const report = {
     fonte: { obra: 'Numerologia Fácil', autor: 'Regina Maria Azevedo', paginas: 'pp. 14-18' },
   },
   fonte: { obra: 'x', autor: 'y', edicao: 'z', natureza: 'Síntese em palavras próprias.' },
+  obras_extras: [{ obra: 'O Livro da Numerologia', autor: 'Joy Woodward' }],
   capa: {
     destaques: [
       { chave: 'caminho_do_destino', rotulo: 'Caminho do Destino', numero: 9, palavras: 'solicitude, compreensão' },
@@ -131,6 +132,12 @@ describe('NumerologyReportView', () => {
     // citação curta (Machado, pp. 34-35) só uma vez enquanto a fonte não muda no item
     const article = within(within(presente).getByRole('article'));
     expect(article.getAllByText('Machado, pp. 34-35')).toHaveLength(1);
+  });
+
+  it('lista também as obras citadas fora das seções e aponta o glossário', async () => {
+    await openReport();
+    expect(screen.getByText('Woodward')).toBeInTheDocument();
+    expect(screen.getByText(/veja «como ler», no fim/i)).toBeInTheDocument();
   });
 
   it('mantém aviso, método e nota sobre a tabela pitagórica', async () => {

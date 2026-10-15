@@ -97,6 +97,12 @@ export const Grade = ({ grade }: { grade: NumerologyGrade }) => {
               </tr>
             </tbody>
           </table>
+          <ul className="nr-help">
+            <li><strong>Alma</strong> é a soma das vogais do nome; <strong>Personalidade</strong>, a das consoantes; <strong>Caminho de Vida</strong>, a da data de nascimento.</li>
+            <li>A seta mostra as somas sucessivas, até sobrar um só número (ou um número mestre).</li>
+            <li><strong>Números cármicos</strong> são totais 13, 14, 16 ou 19 em algum passo da conta; veja «Dívidas cármicas», logo abaixo.</li>
+            <li><strong>Lições cármicas</strong> são os números que faltam no seu nome; veja «Leitura pelo seu nome». <strong>Maturidade</strong> é a soma do Caminho do Destino com a Expressão.</li>
+          </ul>
         </div>
 
         <div className="nr-grade-card">
@@ -135,6 +141,9 @@ export const Grade = ({ grade }: { grade: NumerologyGrade }) => {
               </tbody>
             </table>
           </div>
+          <ul className="nr-help">
+            <li><strong>Idade</strong> é a que você faz no ano. <strong>Ano pessoal</strong> é o número do seu ano (veja «Como ler»). <strong>Letra</strong> é a letra do nome que rege o ano, com o valor dela (veja «Seus nomes ao longo da vida»).</li>
+          </ul>
           <h4 className="nr-block-title nr-grade-sub">Letras do nome por número</h4>
           <ul className="nr-bars" aria-label="Quantas letras do nome valem cada número">
             {Object.entries(grade.ocorrencias).map(([digit, count]) => (
@@ -145,6 +154,7 @@ export const Grade = ({ grade }: { grade: NumerologyGrade }) => {
               </li>
             ))}
           </ul>
+          <p className="nr-cite">Quanto maior a barra, mais letras do seu nome valem aquele número. Em vermelho, os que não aparecem (as lições cármicas).</p>
         </div>
 
         <div className="nr-grade-card nr-grade-diamond">

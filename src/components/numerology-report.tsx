@@ -25,6 +25,7 @@ const citedWorks = (report: NumerologyReport): Array<{ key: string; autor: strin
     section.itens.forEach(item => item.blocos.forEach(block => add(block.fonte)));
   });
   add(report.nota_metodo?.fonte);
+  (report.obras_extras ?? []).forEach(add);
   return Array.from(found.values());
 };
 
@@ -44,7 +45,7 @@ export const ReportContent = ({ report }: { report: NumerologyReport }) => {
       <p className="nr-text">{report.aviso}</p>
       <p className="nr-text">
         Os blocos com a etiqueta <span className="nr-tag">do sistema</span> são montados pelo sistema a partir dos números do seu mapa e
-        das palavras da obra; os demais são sínteses da obra, com a página citada.
+        das palavras da obra; os demais são sínteses da obra, com a página citada. Ficou com dúvida em algum termo (vibração, C1, R1, DM…)? Veja «Como ler», no fim.
       </p>
       <details className="nr-details">
         <summary>Método e fontes</summary>

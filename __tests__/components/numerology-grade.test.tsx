@@ -49,6 +49,15 @@ describe('Grade', () => {
     expect(within(bars).getAllByRole('listitem')).toHaveLength(9);
   });
 
+  it('explica em linguagem simples cada tabela, com os nomes que o relatório usa', () => {
+    render(<Grade grade={{ ...grade, vibracoes: grade.vibracoes.map(v => ({ ...v, rotulo: v.rotulo })) }} />);
+    expect(screen.getByText(/é a soma das vogais do nome/i)).toBeInTheDocument();
+    expect(screen.getByText(/são totais 13, 14, 16 ou 19/i)).toBeInTheDocument();
+    expect(screen.getByText(/são os números que faltam no seu nome/i)).toBeInTheDocument();
+    expect(screen.getByText(/é a que você faz no ano/i)).toBeInTheDocument();
+    expect(screen.getByText(/quanto maior a barra/i)).toBeInTheDocument();
+  });
+
   it('descreve o losango em texto para quem não vê o desenho', () => {
     render(<Grade grade={grade} />);
     const svg = screen.getByRole('img', { name: /losango do mapa/i });

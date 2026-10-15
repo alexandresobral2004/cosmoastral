@@ -177,6 +177,8 @@ export interface NumerologyReport {
   capa: { destaques: NumerologyReportHighlight[] };
   fonte: { obra: string; autor: string; edicao: string; natureza: string };
   grade?: NumerologyGrade;
+  /** Obras citadas fora das seções (dívidas cármicas). */
+  obras_extras?: Array<{ obra: string; autor: string }>;
   mapa: { ciclos: NumerologyReportCycle[]; realizacoes: NumerologyReportCycle[]; desafios: NumerologyReportCycle[] } & Record<string, unknown>;
   secoes: NumerologyReportSection[];
 }
