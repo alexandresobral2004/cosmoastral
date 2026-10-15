@@ -67,3 +67,31 @@ export interface BirthChartResponse {
   created_at: string;
   updated_at?: string;
 }
+
+export type WheelAspectType = 'conjunction' | 'sextile' | 'square' | 'trine' | 'opposition';
+
+export interface WheelPlanet {
+  key: string;
+  name: string;
+  longitude: number;
+  sign: string;
+  degree: number;
+  house: number;
+  retrograde: boolean;
+}
+
+export interface WheelAspect {
+  planet1: string;
+  planet2: string;
+  type: WheelAspectType;
+  orb: number;
+}
+
+export interface BirthChartWheelData {
+  house_system: string;
+  ascendant: number;
+  midheaven: number;
+  houses: number[];
+  planets: WheelPlanet[];
+  aspects: WheelAspect[];
+}

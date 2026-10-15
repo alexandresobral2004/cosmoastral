@@ -529,6 +529,45 @@ def get_user_birth_chart(
     return birth_chart_dict
 
 
+@router.get("/birth-chart/wheel")
+def get_birth_chart_wheel(
+    authorization: Optional[str] = Header(None),
+    db: Session = Depends(get_db)
+):
+    """Dados reais para desenhar a roda: longitudes, cúspides das casas e aspectos."""
+    current_user = get_current_user(authorization, db)
+    if not current_user:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Não autenticado"
+        )
+
+    birth_chart = db.query(BirthChart).filter(
+        BirthChart.user_id == current_user.id,
+        BirthChart.is_primary == True
+    ).first()
+    if not birth_chart:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Mapa astral não encontrado"
+        )
+
+    from app.services.chart_wheel import calculate_wheel_data
+    try:
+        return calculate_wheel_data(
+            birth_chart.birth_date,
+            birth_chart.birth_time,
+            birth_chart.latitude,
+            birth_chart.longitude,
+        )
+    except Exception as e:
+        print(f"[ERROR] Erro ao calcular roda do mapa: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Erro ao calcular a roda do mapa astral"
+        )
+
+
 class GoogleVerifyRequest(BaseModel):
     """Request para verificar token do Google"""
     credential: str

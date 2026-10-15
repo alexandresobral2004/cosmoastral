@@ -1,5 +1,5 @@
 import type { HttpClient } from './http-client';
-import type { AuthToken, BirthChartResponse, BirthData, UserRegisterData } from './types';
+import type { AuthToken, BirthChartResponse, BirthChartWheelData, BirthData, UserRegisterData } from './types';
 
 export const createAuthApi = (http: HttpClient) => ({
   async registerUser(data: UserRegisterData): Promise<AuthToken | { message: string; requires_verification: boolean; email: string }> {
@@ -75,6 +75,18 @@ export const createAuthApi = (http: HttpClient) => ({
 
     try {
       return await http.request<BirthChartResponse>('/api/auth/birth-chart');
+    } catch {
+      return null;
+    }
+  },
+
+  async getBirthChartWheel(): Promise<BirthChartWheelData | null> {
+    if (!http.hasCredentials()) {
+      return null;
+    }
+
+    try {
+      return await http.request<BirthChartWheelData>('/api/auth/birth-chart/wheel');
     } catch {
       return null;
     }
