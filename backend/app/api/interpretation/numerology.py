@@ -142,7 +142,6 @@ async def get_numerology_report_interpretation(
             raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Serviço de IA não disponível")
 
         result = interpret(report, provider.generate_text, jev_service.check_many)
-        result["verificado_por_jev"] = jev_service.enabled()
         result["gerado_por"] = provider.get_provider_name()
         _AI_CACHE[key] = result
         return result

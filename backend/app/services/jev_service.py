@@ -19,7 +19,8 @@ MIN_CONFIDENCE = 0.6
 QUESTION = {
     "type": "choice",
     "instructions": (
-        "O PARAGRAFO é uma interpretação numerológica escrita a partir das FONTES. "
+        "O PARAGRAFO é uma interpretação numerológica escrita a partir das FONTES e dos DADOS DO MAPA "
+        "(números, idades e datas do mapa são legítimos). "
         "Ele se limita ao que as fontes dizem (e aos números do mapa) ou acrescenta significados, "
         "previsões, conselhos de saúde/dinheiro ou fatos que as fontes não trazem?"
     ),
@@ -34,12 +35,16 @@ def enabled() -> bool:
     return bool(settings.TYPESAFE_API_KEY)
 
 
-def is_faithful(paragraph: str, sources: List[str]) -> bool:
-    """False só quando o Jev, com confiança suficiente, aponta que o parágrafo inventa."""
+def is_faithful(paragraph: str, sources: List[str], facts: str = "") -> Optional[bool]:
+    """False só quando o Jev, com confiança suficiente, aponta que o parágrafo inventa.
+
+    None = não foi possível conferir (sem chave ou falha); quem chama mantém o parágrafo.
+    """
     if not enabled():
-        return True
+        return None
     body = {
-        "state": {"paragrafo": paragraph[:1500], "fontes": [s[:1200] for s in sources]},
+        "state": {"paragrafo": paragraph[:1500], "fontes": [s[:1200] for s in sources],
+                  "dados_do_mapa": facts[:2500]},
         "model": "jev-latest",
         "questions": {"fidelidade": QUESTION},
     }
@@ -51,12 +56,12 @@ def is_faithful(paragraph: str, sources: List[str]) -> bool:
         return not (answer["choice"] == "inventa" and float(answer.get("confidence", 0)) >= MIN_CONFIDENCE)
     except Exception as e:  # falha aberta: a validação por fontes segue valendo
         logger.warning("Jev indisponível, parágrafo mantido: %s", e)
-        return True
+        return None
 
 
-def check_many(items: List[tuple]) -> List[bool]:
-    """items: [(parágrafo, [textos das fontes])]; verifica em paralelo e mantém a ordem."""
+def check_many(items: List[tuple]) -> List[Optional[bool]]:
+    """items: [(parágrafo, [textos das fontes], dados do mapa)]; verifica em paralelo e mantém a ordem."""
     if not enabled() or not items:
-        return [True] * len(items)
+        return [None] * len(items)
     with ThreadPoolExecutor(max_workers=6) as pool:
         return list(pool.map(lambda it: is_faithful(*it), items))

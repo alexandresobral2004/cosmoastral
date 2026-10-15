@@ -67,7 +67,7 @@ def test_interpret_devolve_texto_validado_e_lista_so_fontes_usadas():
     result = ai.interpret(report, fake_generate)
     assert calls["temperature"] <= 0.3
     assert all(h in result["interpretacao"] for h in ai.EXPECTED_HEADINGS)
-    assert result["descartados"] == 0
+    assert result["descartados"] == 0 and result["verificado_por_jev"] is False
     assert {f["id"] for f in result["fontes"]} <= {s["id"] for s in sources}
     assert "[F" not in result["interpretacao"]
 
@@ -111,13 +111,14 @@ def test_jev_descarta_paragrafo_que_inventa_e_recebe_so_as_fontes_citadas():
 
     def jev(items):
         seen.extend(items)
-        return ["Outro parágrafo" not in par for par, _ in items]
+        return ["Outro parágrafo" not in par for par, _, _ in items]
 
     # a seção final reprovada pelo Jev perde o parágrafo; sobra conteúdo suficiente
     result = ai.interpret(report, lambda **_: raw, jev)
     assert result["descartados"] == 6
     assert "Outro parágrafo" not in result["interpretacao"]
-    par, fontes = seen[0]
+    par, fontes, fatos = seen[0]
+    assert "Caminho do Destino" in fatos and result["verificado_por_jev"] is True
     assert fontes == [sources[0]["texto"]]
 
 
@@ -125,10 +126,10 @@ def test_sem_jev_nada_muda():
     report = _report()
     sources = ai.build_sources(report)
     result = ai.interpret(report, lambda **_: _good_text(sources))
-    assert result["descartados"] == 0
+    assert result["descartados"] == 0 and result["verificado_por_jev"] is False
 
 
 def test_jev_sem_chave_aprova_tudo(monkeypatch):
     from app.services import jev_service
     monkeypatch.setattr(jev_service.settings, "TYPESAFE_API_KEY", "")
-    assert jev_service.check_many([("x", ["y"])]) == [True]
+    assert jev_service.check_many([("x", ["y"], "")]) == [None]
