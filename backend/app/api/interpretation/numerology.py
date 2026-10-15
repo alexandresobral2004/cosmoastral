@@ -65,8 +65,8 @@ class BirthGridQuantitiesResponse(BaseModel):
 
 
 
-def _report_for_user(authorization: Optional[str], db: Session) -> Dict[str, Any]:
-    """Relatório numerológico do usuário autenticado (compartilhado pelos endpoints do relatório)."""
+def _user_and_report(authorization: Optional[str], db: Session):
+    """Usuário autenticado e o relatório numerológico dele (compartilhado pelos endpoints do relatório)."""
     from datetime import date as date_cls
     from app.api.auth import get_current_user
     from app.services.numerology_report import build_report
@@ -90,7 +90,11 @@ def _report_for_user(authorization: Optional[str], db: Session) -> Dict[str, Any
         birth_date = datetime.combine(birth_date, datetime.min.time())
     elif isinstance(birth_date, str):
         birth_date = datetime.fromisoformat(birth_date.replace("Z", "+00:00")[:19])
-    return build_report(birth_chart.name, birth_date)
+    return user, build_report(birth_chart.name, birth_date)
+
+
+def _report_for_user(authorization: Optional[str], db: Session) -> Dict[str, Any]:
+    return _user_and_report(authorization, db)[1]
 
 
 @router.get("/numerology/report")
@@ -114,50 +118,77 @@ async def get_numerology_report(
         )
 
 
-_AI_CACHE: Dict[tuple, Dict[str, Any]] = {}
+def _story_state(user_id: int, report: Dict[str, Any], db: Session) -> Dict[str, Any]:
+    """Partes da história: o que está salvo, o que está desatualizado e o que ainda não foi escrito."""
+    import json
+    from app.models.database import NumerologyPart
+    from app.services import numerology_ai as ai
+
+    rows = {r.part: r for r in db.query(NumerologyPart).filter(NumerologyPart.user_id == user_id)}
+    current = ai.hashes(report)
+    partes = []
+    for part in ai.PARTS:
+        row = rows.get(part.id)
+        item = {"id": part.id, "titulo": part.titulo, "secao": part.secao, "estado": "ausente"}
+        if row:
+            dados = json.loads(row.dados)
+            item.update(
+                estado="pronta" if row.input_hash == current[part.id] else "desatualizada",
+                texto=row.texto, descartados=dados["descartados"], verificado_por_jev=dados["verificado_por_jev"],
+                fontes=dados["fontes"], gerado_por=dados.get("gerado_por"),
+            )
+        partes.append(item)
+    return {"partes": partes, "completa": all(p["estado"] == "pronta" for p in partes)}
 
 
-@router.post("/numerology/report/interpretation", dependencies=[Depends(llm_rate_limit)])
-async def get_numerology_report_interpretation(
-    authorization: Optional[str] = Header(None),
-    db: Session = Depends(get_db)
-):
+@router.get("/numerology/report/story")
+async def get_numerology_story(authorization: Optional[str] = Header(None), db: Session = Depends(get_db)):
+    """História do mapa já salva (sem gerar nada): o que está pronto, desatualizado ou ausente."""
+    user, report = _user_and_report(authorization, db)
+    return _story_state(user.id, report, db)
+
+
+@router.post("/numerology/report/story", dependencies=[Depends(llm_rate_limit)])
+async def generate_numerology_story(authorization: Optional[str] = Header(None), db: Session = Depends(get_db)):
     """
-    Interpretação do mapa por IA atuando como numeróloga, presa aos trechos citados do relatório:
-    cada parágrafo precisa apontar uma fonte válida, e o que vier sem fonte é descartado.
+    Escreve, por demanda, só as partes ausentes ou desatualizadas da história do mapa (cada uma com o seu prompt,
+    sabendo o que as anteriores já contaram), valida cada parágrafo contra as fontes citadas e guarda no banco.
+    Partes já prontas não são geradas de novo.
     """
-    from datetime import date as date_cls
-    from app.services.ai_provider_service import get_ai_provider
-    from app.services.numerology_ai import interpret
+    import json
+    from app.models.database import NumerologyPart
     from app.services import jev_service
+    from app.services import numerology_ai as ai
+    from app.services.ai_provider_service import get_ai_provider
 
+    user, report = _user_and_report(authorization, db)
     try:
-        report = _report_for_user(authorization, db)
-        key = (report["nome"], report["data_nascimento"], date_cls.today().isoformat())
-        if key in _AI_CACHE:
-            return _AI_CACHE[key]
-
-        provider = get_ai_provider()
-        if not provider:
-            raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Serviço de IA não disponível")
-
-        result = interpret(report, provider.generate_text, jev_service.check_many)
-        result["gerado_por"] = provider.get_provider_name()
-        _AI_CACHE[key] = result
-        return result
+        rows = {r.part: r for r in db.query(NumerologyPart).filter(NumerologyPart.user_id == user.id)}
+        saved = {k: {"input_hash": r.input_hash, "texto": r.texto, "fontes_chaves": json.loads(r.dados)["fontes_chaves"]}
+                 for k, r in rows.items()}
+        if any(p["estado"] != "pronta" for p in _story_state(user.id, report, db)["partes"]):
+            provider = get_ai_provider()
+            if not provider:
+                raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Serviço de IA não disponível")
+            changed, error = ai.refresh(report, saved, provider.generate_text, jev_service.check_many)
+            for part_id, row in changed.items():
+                dados = json.dumps({k: row[k] for k in ("descartados", "verificado_por_jev", "fontes", "fontes_chaves")}
+                                   | {"gerado_por": provider.get_provider_name()}, ensure_ascii=False)
+                entity = rows.get(part_id) or NumerologyPart(user_id=user.id, part=part_id)
+                entity.input_hash, entity.texto, entity.dados = row["input_hash"], row["texto"], dados
+                db.add(entity)
+            db.commit()
+            if error:
+                print(f"[WARN] História numerológica incompleta: {error}")
+        return _story_state(user.id, report, db)
     except HTTPException:
         raise
-    except ValueError as e:
-        print(f"[WARN] Interpretação numerológica rejeitada: {e}")
-        raise HTTPException(
-            status_code=status.HTTP_502_BAD_GATEWAY,
-            detail="A IA não conseguiu montar uma interpretação confiável agora. Tente novamente."
-        )
     except Exception as e:
-        print(f"[ERROR] Erro ao interpretar relatório numerológico: {e}")
+        db.rollback()
+        print(f"[ERROR] Erro ao escrever a história do mapa: {e}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Erro ao gerar a interpretação do relatório"
+            detail="Erro ao gerar a história do mapa"
         )
 
 

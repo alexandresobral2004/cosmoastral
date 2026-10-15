@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, DateTime, Float, ForeignKey, Boolean, Text
+from sqlalchemy import Column, Integer, String, DateTime, Float, ForeignKey, Boolean, Text, UniqueConstraint
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 from app.core.database import Base
@@ -82,3 +82,21 @@ class LLMCacheEntry(Base):
     provider = Column(String, nullable=False)
     response = Column(Text, nullable=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now(), index=True)
+
+
+class NumerologyPart(Base):
+    """Parte da história numerológica escrita pela IA, guardada por usuário.
+
+    `input_hash` resume o que a parte usou (fontes e dados); quando muda, só essa parte é reescrita.
+    """
+    __tablename__ = "numerology_parts"
+    __table_args__ = (UniqueConstraint("user_id", "part", name="uq_numerology_part_user"),)
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    part = Column(String(20), nullable=False)
+    input_hash = Column(String(64), nullable=False)
+    texto = Column(Text, nullable=False)
+    dados = Column(Text, nullable=False)  # JSON: descartados, verificado_por_jev, fontes, fontes_chaves, gerado_por
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())

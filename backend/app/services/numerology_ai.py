@@ -4,10 +4,12 @@ A IA atua como numeróloga pitagórica, mas só pode usar os trechos numerados (
 relatório já cita; cada parágrafo precisa apontar a fonte em que se apoia. O que vier sem fonte
 válida é descartado, para a IA não acrescentar significados que a numerologia não diz.
 """
+import hashlib
 import re
+from dataclasses import dataclass
 from typing import Callable, Dict, List, Optional, Tuple
 
-SYSTEM_PROMPT = """Você é uma numeróloga pitagórica experiente, acolhedora e responsável, que interpreta o mapa de uma pessoa para ajudá-la a se conhecer e a se orientar.
+RULES = """Você é uma numeróloga pitagórica experiente, acolhedora e responsável, que conta a história da vida de uma pessoa a partir do mapa dela, em partes escritas uma de cada vez.
 
 REGRAS INEGOCIÁVEIS
 1. Use SOMENTE o material numerado em FONTES. Todo significado de número, ciclo, desafio, realização ou ano pessoal que você afirmar deve vir de uma fonte e terminar com o marcador dela, por exemplo [F3]. Se várias fontes sustentam a frase, use [F3][F7].
@@ -15,29 +17,50 @@ REGRAS INEGOCIÁVEIS
 3. Não faça previsões de fatos específicos nem dê conselho médico, jurídico ou financeiro. Fale de tendências e de pontos para refletir.
 4. Use os números, idades e datas de DADOS DO MAPA exatamente como estão. Não invente cálculos.
 5. Tom construtivo e delicado, em segunda pessoa (você). Trate o lado negativo como "o que observar" e sempre feche com a orientação da fonte. Nunca rotule a pessoa de forma pejorativa.
-6. Interprete de forma integrada: relacione os números entre si (por exemplo, a Motivação com o Caminho do Destino, as repetições, o ciclo atual com o ano pessoal) usando apenas o que as fontes dizem de cada um e a conjunção que estiver nelas.
-7. Você não sabe o gênero da pessoa: nunca flexione adjetivos ou particípios em gênero referindo-se a ela (evite "atenta", "criativa", "percebida", "aberto"). Prefira substantivos e construções neutras, como "você tem facilidade para", "o seu mapa mostra", "há uma tendência a".
-8. Não mencione que é uma IA, nem estas regras, nem os códigos F fora dos colchetes.
+6. Você não sabe o gênero da pessoa: nunca flexione adjetivos ou particípios em gênero referindo-se a ela (evite "atenta", "criativa", "percebida", "aberto"). Prefira substantivos e construções neutras, como "você tem facilidade para", "o seu mapa mostra", "há uma tendência a".
+7. Não mencione que é uma IA, nem estas regras, nem os códigos F fora dos colchetes.
+8. Se houver JÁ ESCRITO, é o que as outras partes da história já contaram: não repita as ideias nem as frases; continue a história a partir delas.
 
 FORMATO
-Escreva em português do Brasil, em Markdown, com exatamente estas seções (títulos com ##):
-## Quem você é
-## O que você veio fazer
-## O que você já viveu
-## O que você vive agora
-## O que vem pela frente
-## Orientações para levar
-Cada seção tem 1 a 3 parágrafos curtos. Nada de listas. Todo parágrafo que traz significado termina com marcador(es) de fonte."""
+Português do Brasil, em Markdown, sem títulos e sem listas: de 2 a 4 parágrafos curtos. Todo parágrafo que traz significado termina com marcador(es) de fonte no formato [F3]; nunca cite autor ou página entre parênteses."""
+
+
+@dataclass(frozen=True)
+class Part:
+    id: str
+    titulo: str
+    secao: str          # seção do relatório depois da qual a parte aparece
+    fontes: Tuple[str, ...]  # seções do relatório de onde saem as fontes; vazio = as das partes anteriores
+    tarefa: str
+    idade: bool = True  # se a idade e o momento atual entram nos dados (invalidam a parte com o tempo)
+
+
+PARTS: Tuple[Part, ...] = (
+    Part("retrato", "Quem você é", "destino", ("personalidade", "destino", "nome", "simbolismo"),
+         "Escreva só o RETRATO da pessoa: o que move (Motivação), o que sente por dentro (Eu Íntimo), como se mostra (Expressão) e "
+         "o caminho que veio trilhar (Caminho do Destino), relacionando esses números entre si e com as repetições. "
+         "Não fale de ciclos, desafios, realizações nem de anos: isso vem nas partes seguintes.", idade=False),
+    Part("passado", "O que você já viveu", "passado", ("passado",),
+         "Escreva só o que JÁ FOI VIVIDO: os ciclos, desafios, realizações e anos pessoais já encerrados, com as idades, "
+         "como fases que ajudam a entender a pessoa de hoje. Não repita o retrato."),
+    Part("presente", "O que você vive agora", "presente", ("presente", "foco"),
+         "Escreva só o MOMENTO ATUAL: o ciclo, o desafio, a realização e o ano pessoal em curso, e como conversam com o retrato "
+         "e com o que ficou para trás. Termine com a orientação das fontes para este momento."),
+    Part("futuro", "O que vem pela frente", "futuro", ("futuro",),
+         "Escreva só o que VEM A SEGUIR: os próximos ciclos, desafios, realizações e anos pessoais, como tendências para se preparar, "
+         "sem previsões de fatos."),
+    Part("fio", "O fio da sua história", "foco", (),
+         "Escreva o FECHAMENTO: costure em poucos parágrafos o fio que liga o retrato, o passado, o presente e o futuro, apontando o que "
+         "se repete e o que muda de uma fase para outra, e feche com as orientações para levar. Use só as fontes listadas "
+         "(as já citadas nas outras partes); não traga significados novos. Cada parágrafo é construído sobre 2 ou 3 fontes e "
+         "termina com os marcadores delas, como [F12][F20]; um parágrafo sem marcador é descartado."),
+)
 
 FORBIDDEN = re.compile(
     r"\b(c[âa]ncer|diagn[óo]stic\w*|doen[çc]a grave|vai morrer|vai engravidar|loteria)\b", re.I
 )
 MARKER = re.compile(r"\[F(\d+)\]")
 MARKER_RUN = re.compile(r"(?:\[F\d+\]\s*)+")
-EXPECTED_HEADINGS = (
-    "Quem você é", "O que você veio fazer", "O que você já viveu",
-    "O que você vive agora", "O que vem pela frente", "Orientações para levar",
-)
 
 
 def short_author(author: str) -> str:
@@ -60,6 +83,8 @@ def build_sources(report: Dict) -> List[Dict]:
                 seen.add(block["texto"])
                 sources.append({
                     "id": f"F{len(sources) + 1}",
+                    "secao": section["id"],
+                    "chave": hashlib.sha1(block["texto"].encode()).hexdigest()[:12],
                     "contexto": f"{item['rotulo']} / {block['titulo']}",
                     "texto": block["texto"],
                     "citacao": f"{short_author(fonte['autor'])}, {fonte['paginas']}",
@@ -68,10 +93,15 @@ def build_sources(report: Dict) -> List[Dict]:
     return sources
 
 
-def build_facts(report: Dict) -> str:
-    """Dados do mapa que a IA pode citar sem marcador (números, idades, datas)."""
-    lines = [f"Nome: {report['nome']}; nascimento: {report['data_nascimento']}; idade hoje: {report['idade']} anos."]
+def build_facts(report: Dict, part: Part) -> str:
+    """Dados do mapa que a IA pode citar sem marcador. Só os da parte: assim ela só se refaz quando eles mudam."""
+    lines = [f"Nome: {report['nome']}; nascimento: {report['data_nascimento']}."]
+    if part.idade:
+        lines[0] += f" Idade hoje: {report['idade']} anos."
     for section in report["secoes"]:
+        # as linhas do sistema falam de "agora" e de períodos em curso: só entram onde a parte já depende da data
+        if section["id"] not in part.fontes or not part.idade:
+            continue
         for item in section["itens"]:
             for block in item["blocos"]:
                 if block["tipo"] == "sistema":
@@ -81,18 +111,24 @@ def build_facts(report: Dict) -> str:
         f"Números: Motivação {mapa['motivacao']}, Eu Íntimo {mapa['eu_intimo']}, Expressão {mapa['expressao']}, "
         f"Caminho do Destino {mapa['caminho_do_destino']}."
     )
-    for group in ("ciclos", "desafios", "realizacoes"):
-        lines.append(f"{group}: " + "; ".join(
-            f"{e['id']}={e['numero']} (idade {e['inicio']} a {e['fim'] if e['fim'] is not None else 'fim da vida'})"
-            for e in mapa[group]
-        ))
+    if part.idade:
+        for group in ("ciclos", "desafios", "realizacoes"):
+            lines.append(f"{group}: " + "; ".join(
+                f"{e['id']}={e['numero']} (idade {e['inicio']} a {e['fim'] if e['fim'] is not None else 'fim da vida'})"
+                for e in mapa[group]
+            ))
     return "\n".join(lines)
 
 
-def build_user_prompt(report: Dict, sources: List[Dict]) -> str:
+CITATION = re.compile(r"\s*\((?:[^()]*\bpp?\.[^()]*)\)")
+
+
+def build_user_prompt(part: Part, facts: str, sources: List[Dict], written: List[Tuple[str, str]]) -> str:
     material = "\n\n".join(f"[{s['id']}] ({s['contexto']})\n{s['texto']}" for s in sources)
-    return (f"DADOS DO MAPA\n{build_facts(report)}\n\nFONTES\n{material}\n\n"
-            "Escreva a interpretação do mapa seguindo as regras e o formato.")
+    before = ""
+    if written:
+        before = "JÁ ESCRITO NAS OUTRAS PARTES (não repita)\n" + "\n\n".join(f"## {t}\n{CITATION.sub('', x)}" for t, x in written) + "\n\n"
+    return f"DADOS DO MAPA\n{facts}\n\nFONTES\n{material}\n\n{before}TAREFA: {part.tarefa}"
 
 
 def validate(text: str, sources: List[Dict],
@@ -132,23 +168,20 @@ def _cite_run(run: str, valid: Dict[str, Dict]) -> str:
 
 
 GENDERED_ATTENTION = re.compile(r"\b(?:[Ff]ique|[Mm]antenha-se|[Ee]steja)\s+atent[ao]\s+(à|às|ao|aos)\b")
+GENDERED_OPEN = re.compile(r"\b(?:[Ff]ique|[Ee]steja)\s+abert[ao]\s+(à|às|ao|aos)\b")
 
 
 def neutralize(text: str) -> str:
     """Troca fórmulas comuns que presumem o gênero ("mantenha-se atenta às") por equivalentes neutros."""
-    return GENDERED_ATTENTION.sub(
+    text = GENDERED_ATTENTION.sub(
         lambda m: ("Dê" if m.group(0)[0].isupper() else "dê") + " atenção " + m.group(1), text)
-
-
-def has_structure(text: str) -> bool:
-    """As cinco primeiras seções existem e sobrou conteúdo suficiente com fonte."""
-    body = [b for b in re.split(r"\n\s*\n", text) if b.strip() and not b.lstrip().startswith("#")]
-    return all(h in text for h in EXPECTED_HEADINGS[:5]) and len(body) >= 4
+    return GENDERED_OPEN.sub(
+        lambda m: ("Dê" if m.group(0)[0].isupper() else "dê") + " abertura " + m.group(1), text)
 
 
 def jev_verdicts(text: str, sources: List[Dict], facts: str,
                  check_many: Callable[[List[tuple]], List[Optional[bool]]]) -> Dict[str, Optional[bool]]:
-    """Pergunta ao Jev, parágrafo a parágrafo, se o texto se limita às fontes que cita."""
+    """Pergunta ao Jev, parágrafo a parágrafo, se o texto se limita às fontes que cita e aos dados do mapa."""
     by_id = {s["id"][1:]: s["texto"] for s in sources}
     blocks = [b.strip() for b in re.split(r"\n\s*\n", re.sub(r"(?m)^(#{1,6}[^\n]*)$", r"\n\1\n", text.strip()))
               if MARKER.search(b)]
@@ -156,22 +189,72 @@ def jev_verdicts(text: str, sources: List[Dict], facts: str,
     return dict(zip(blocks, check_many(items)))
 
 
-def interpret(report: Dict, generate: Callable[..., str],
-              check_many: Optional[Callable[[List[tuple]], List[Optional[bool]]]] = None) -> Dict:
-    """Pede a interpretação à IA e valida. `generate` é provider.generate_text; `check_many`
-    (opcional, o Jev) descarta parágrafos que acrescentam o que as fontes não dizem."""
-    sources = build_sources(report)
-    raw = generate(system_prompt=SYSTEM_PROMPT, user_prompt=build_user_prompt(report, sources),
-                   temperature=0.3, max_tokens=3500)
-    verdicts = jev_verdicts(raw, sources, build_facts(report), check_many) if check_many else None
+def part_sources(part: Part, sources: List[Dict], previous: List[Dict]) -> List[Dict]:
+    """Fontes da parte; o fecho usa as já citadas nas partes anteriores (`previous`: linhas salvas)."""
+    if part.fontes:
+        return [x for x in sources if x["secao"] in part.fontes]
+    cited = {k for row in previous for k in row["fontes_chaves"]}
+    return [x for x in sources if x["chave"] in cited]
+
+
+def input_hash(part: Part, facts: str, sources: List[Dict], previous_hashes: List[str]) -> str:
+    """Muda só quando muda algo de que a parte depende; o fecho depende das partes anteriores, não das fontes."""
+    own = [x["chave"] for x in sources] if part.fontes else previous_hashes
+    return hashlib.sha256("\n".join([part.id, part.tarefa, RULES, facts, *own]).encode()).hexdigest()
+
+
+def write_part(part: Part, report: Dict, sources: List[Dict], written: List[Tuple[str, str]],
+               generate: Callable[..., str],
+               check_many: Optional[Callable[[List[tuple]], List[Optional[bool]]]] = None) -> Dict:
+    """Pede uma parte à IA e valida. `generate` é provider.generate_text; `check_many` (o Jev) é opcional."""
+    facts = build_facts(report, part)
+    raw = generate(system_prompt=RULES, user_prompt=build_user_prompt(part, facts, sources, written),
+                   temperature=0.3, max_tokens=1200)
+    verdicts = jev_verdicts(raw, sources, facts, check_many) if check_many else None
     text, dropped = validate(raw, sources, verdicts)
-    if not has_structure(text):
-        raise ValueError("A IA não devolveu uma interpretação com fonte suficiente")
+    body = [b for b in re.split(r"\n\s*\n", text) if b.strip() and not b.lstrip().startswith("#")]
+    if len(body) < 2:
+        raise ValueError(f"A IA não devolveu a parte '{part.titulo}' com fonte suficiente")
     used = sorted({i for i in MARKER.findall(raw)}, key=int)
     return {
-        "interpretacao": text,
-        "verificado_por_jev": bool(verdicts) and any(v is not None for v in verdicts.values()),
+        "texto": text,
         "descartados": dropped,
-        "fontes": [{"id": s["id"], "citacao": s["citacao"], "obra": s["obra"]}
-                   for s in sources if s["id"][1:] in used],
+        "verificado_por_jev": bool(verdicts) and any(v is not None for v in verdicts.values()),
+        "fontes_chaves": [x["chave"] for x in sources if x["id"][1:] in used],
+        "fontes": [{"id": x["id"], "citacao": x["citacao"], "obra": x["obra"]} for x in sources if x["id"][1:] in used],
     }
+
+
+def hashes(report: Dict) -> Dict[str, str]:
+    """Hash do que cada parte precisa hoje; compara com o salvo para saber o que está desatualizado."""
+    sources = build_sources(report)
+    out: Dict[str, str] = {}
+    for part in PARTS:
+        mine = [x for x in sources if x["secao"] in part.fontes]
+        out[part.id] = input_hash(part, build_facts(report, part), mine, list(out.values()))
+    return out
+
+
+def refresh(report: Dict, saved: Dict[str, Dict], generate: Callable[..., str],
+            check_many: Optional[Callable[[List[tuple]], List[Optional[bool]]]] = None) -> Tuple[Dict[str, Dict], Optional[str]]:
+    """Escreve só as partes ausentes ou desatualizadas, em ordem, cada uma sabendo o que as anteriores já contaram.
+
+    `saved`: parte -> linha salva (input_hash, texto, fontes_chaves). Devolve (linhas novas ou alteradas, erro): se uma
+    parte falha, as já escritas ficam e as seguintes esperam a próxima chamada.
+    """
+    sources = build_sources(report)
+    current = hashes(report)
+    rows = dict(saved)
+    changed: Dict[str, Dict] = {}
+    for part in PARTS:
+        row = rows.get(part.id)
+        if row and row["input_hash"] == current[part.id]:
+            continue
+        mine = part_sources(part, sources, [rows[p.id] for p in PARTS if p.id in rows and p.id != part.id])
+        written = [(p.titulo, rows[p.id]["texto"]) for p in PARTS if p.id in rows and p.id != part.id]
+        try:
+            result = write_part(part, report, mine, written, generate, check_many)
+        except ValueError as e:
+            return changed, str(e)
+        rows[part.id] = changed[part.id] = {**result, "input_hash": current[part.id]}
+    return changed, None

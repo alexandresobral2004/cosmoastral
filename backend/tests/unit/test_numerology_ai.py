@@ -1,4 +1,5 @@
-"""Salvaguardas da interpretação por IA: só vale o que cita fonte válida. Gerador falso, sem chamar IA."""
+"""Salvaguardas da história do mapa por IA: só vale o que cita fonte válida. Gerador falso, sem chamar IA."""
+import re
 from datetime import date, datetime
 
 from app.services import numerology_ai as ai
@@ -11,14 +12,6 @@ def _report():
     return nr.build_report("Ana Maria Lima", BIRTH, today=date(2026, 10, 15))
 
 
-def _good_text(sources):
-    ids = [s["id"] for s in sources]
-    parts = []
-    for i, heading in enumerate(ai.EXPECTED_HEADINGS):
-        parts.append(f"## {heading}\n\nTexto da seção {i} apoiado na obra. [{ids[i]}]\n\nOutro parágrafo da seção. [{ids[i + 1]}][{ids[i + 2]}]")
-    return "\n\n".join(parts)
-
-
 def test_fontes_numeradas_sem_repeticao_e_sem_texto_do_sistema():
     report = _report()
     sources = ai.build_sources(report)
@@ -26,16 +19,6 @@ def test_fontes_numeradas_sem_repeticao_e_sem_texto_do_sistema():
     system_texts = [b["texto"] for s in report["secoes"] for i in s["itens"] for b in i["blocos"] if b["tipo"] == "sistema"]
     assert not any(s["texto"] in system_texts for s in sources)
     assert all(s["citacao"] for s in sources)
-
-
-def test_prompt_traz_regras_dados_e_so_fontes_do_relatorio():
-    report = _report()
-    sources = ai.build_sources(report)
-    prompt = ai.build_user_prompt(report, sources)
-    assert "SOMENTE o material numerado" in ai.SYSTEM_PROMPT
-    assert "Caminho do Destino 9" in prompt and "[F1]" in prompt
-    como_ler = next(s for s in report["secoes"] if s["id"] == "como_ler")["itens"][0]["blocos"][0]["texto"]
-    assert como_ler not in prompt
 
 
 def test_validate_troca_marcadores_por_citacao_e_descarta_o_resto():
@@ -55,36 +38,6 @@ def test_validate_troca_marcadores_por_citacao_e_descarta_o_resto():
     assert sources[0]["citacao"] in out
 
 
-def test_interpret_devolve_texto_validado_e_lista_so_fontes_usadas():
-    report = _report()
-    sources = ai.build_sources(report)
-    calls = {}
-
-    def fake_generate(**kwargs):
-        calls.update(kwargs)
-        return _good_text(sources)
-
-    result = ai.interpret(report, fake_generate)
-    assert calls["temperature"] <= 0.3
-    assert all(h in result["interpretacao"] for h in ai.EXPECTED_HEADINGS)
-    assert result["descartados"] == 0 and result["verificado_por_jev"] is False
-    assert {f["id"] for f in result["fontes"]} <= {s["id"] for s in sources}
-    assert "[F" not in result["interpretacao"]
-
-
-def test_interpret_recusa_resposta_sem_fonte():
-    report = _report()
-
-    def sem_fonte(**kwargs):
-        return "\n\n".join(f"## {h}\n\nTexto solto sem nenhuma fonte." for h in ai.EXPECTED_HEADINGS)
-
-    try:
-        ai.interpret(report, sem_fonte)
-    except ValueError:
-        return
-    raise AssertionError("deveria recusar interpretação sem fonte")
-
-
 def test_paragrafo_colado_ao_titulo_tambem_e_validado():
     sources = ai.build_sources(_report())
     text = "## Quem você é\nParágrafo colado sem fonte.\n\n## Outra\nColado com fonte. [F1]"
@@ -93,43 +46,122 @@ def test_paragrafo_colado_ao_titulo_tambem_e_validado():
     assert "## Outra" in out and "[F1]" not in out and sources[0]["citacao"] in out
 
 
-def test_prompt_exige_linguagem_neutra_de_genero():
-    assert "não sabe o gênero" in ai.SYSTEM_PROMPT and "nunca flexione" in ai.SYSTEM_PROMPT
-
-
 def test_neutraliza_formulas_que_presumem_genero():
     assert ai.neutralize("Além disso, mantenha-se atenta às suas tendências.") == "Além disso, dê atenção às suas tendências."
     assert ai.neutralize("Fique atento ao seu ritmo.") == "Dê atenção ao seu ritmo."
+    assert ai.neutralize("Esteja aberto às oportunidades.") == "Dê abertura às oportunidades."
     assert ai.neutralize("Você tem facilidade para unir.") == "Você tem facilidade para unir."
-
-
-def test_jev_descarta_paragrafo_que_inventa_e_recebe_so_as_fontes_citadas():
-    report = _report()
-    sources = ai.build_sources(report)
-    raw = _good_text(sources)
-    seen = []
-
-    def jev(items):
-        seen.extend(items)
-        return ["Outro parágrafo" not in par for par, _, _ in items]
-
-    # a seção final reprovada pelo Jev perde o parágrafo; sobra conteúdo suficiente
-    result = ai.interpret(report, lambda **_: raw, jev)
-    assert result["descartados"] == 6
-    assert "Outro parágrafo" not in result["interpretacao"]
-    par, fontes, fatos = seen[0]
-    assert "Caminho do Destino" in fatos and result["verificado_por_jev"] is True
-    assert fontes == [sources[0]["texto"]]
-
-
-def test_sem_jev_nada_muda():
-    report = _report()
-    sources = ai.build_sources(report)
-    result = ai.interpret(report, lambda **_: _good_text(sources))
-    assert result["descartados"] == 0 and result["verificado_por_jev"] is False
 
 
 def test_jev_sem_chave_aprova_tudo(monkeypatch):
     from app.services import jev_service
     monkeypatch.setattr(jev_service.settings, "TYPESAFE_API_KEY", "")
     assert jev_service.check_many([("x", ["y"], "")]) == [None]
+
+
+def _gen(report, calls):
+    """Gerador falso: devolve dois parágrafos citando as duas primeiras fontes que aparecem no prompt."""
+    def generate(**kwargs):
+        calls.append(kwargs)
+        ids = re.findall(r"^\[(F\d+)\]", kwargs["user_prompt"], re.M)[:2]
+        return f"Primeiro parágrafo da parte. [{ids[0]}]\n\nSegundo parágrafo da parte. [{ids[-1]}]"
+    return generate
+
+
+def test_cada_parte_tem_seu_prompt_com_so_as_suas_fontes():
+    report = _report()
+    calls = []
+    changed, error = ai.refresh(report, {}, _gen(report, calls))
+    assert error is None and list(changed) == [p.id for p in ai.PARTS]
+    assert len(calls) == len(ai.PARTS)
+    assert all("nunca flexione" in c["system_prompt"] and c["max_tokens"] <= 1500 for c in calls)
+    # a tarefa de cada parte aparece só no prompt dela
+    for part, call in zip(ai.PARTS, calls):
+        assert part.tarefa in call["user_prompt"]
+        assert sum(p.tarefa in call["user_prompt"] for p in ai.PARTS) == 1
+    # as partes seguintes recebem o que já foi escrito, para não repetir
+    assert "JÁ ESCRITO" not in calls[0]["user_prompt"]
+    assert "Primeiro parágrafo da parte" in calls[1]["user_prompt"]
+    # as fontes do prompt do passado são só as da seção "passado"
+    sources = ai.build_sources(report)
+    ids_passado = {s["id"] for s in sources if s["secao"] == "passado"}
+    ids_no_prompt = set(re.findall(r"^\[(F\d+)\]", calls[1]["user_prompt"], re.M))
+    assert ids_no_prompt == ids_passado
+    assert all("[F" not in c["texto"] for c in changed.values())
+
+
+def test_o_fecho_usa_so_fontes_ja_citadas_nas_outras_partes():
+    report = _report()
+    calls = []
+    changed, _ = ai.refresh(report, {}, _gen(report, calls))
+    cited = {k for p in ai.PARTS[:-1] for k in changed[p.id]["fontes_chaves"]}
+    ids = set(re.findall(r"^\[(F\d+)\]", calls[-1]["user_prompt"], re.M))
+    in_last = {s["chave"] for s in ai.build_sources(report) if s["id"] in ids}
+    assert in_last and in_last == cited
+
+
+def test_partes_salvas_nao_sao_geradas_de_novo():
+    report = _report()
+    calls = []
+    saved, _ = ai.refresh(report, {}, _gen(report, calls))
+    calls.clear()
+    changed, error = ai.refresh(report, saved, _gen(report, calls))
+    assert changed == {} and calls == [] and error is None
+
+
+def test_atualizacao_reescreve_so_o_que_mudou():
+    report = _report()
+    saved, _ = ai.refresh(report, {}, _gen(report, []))
+    # um ano depois: mudam idade, ciclo atual e ano pessoal, mas o retrato (sem idade) continua valendo
+    later = nr.build_report("Ana Maria Lima", BIRTH, today=date(2028, 10, 15))
+    calls = []
+    changed, _ = ai.refresh(later, saved, _gen(later, calls))
+    assert "retrato" not in changed
+    assert {"presente", "fio"} <= set(changed)
+    assert len(calls) == len(changed)
+
+
+def test_parte_sem_fonte_suficiente_para_a_cadeia_e_guarda_o_que_ja_foi_escrito():
+    report = _report()
+    n = {"i": 0}
+
+    def generate(**kwargs):
+        n["i"] += 1
+        return "Texto solto sem fonte.\n\nOutro solto." if n["i"] == 2 else "Com fonte. [F1]\n\nOutra com fonte. [F1]"
+
+    changed, error = ai.refresh(report, {}, generate)
+    assert list(changed) == ["retrato"] and "Passado" not in (error or "") and "O que você já viveu" in error
+
+
+def test_jev_descarta_paragrafo_que_inventa_e_recebe_fontes_e_dados_do_mapa():
+    report = _report()
+    seen = []
+
+    def jev(items):
+        seen.extend(items)
+        return ["Segundo" not in par for par, _, _ in items]
+
+    def generate(**kwargs):
+        return "Primeiro. [F1]\n\nSegundo. [F1]\n\nTerceiro. [F1]"
+
+    part = ai.PARTS[0]
+    sources = [s for s in ai.build_sources(report) if s["secao"] in part.fontes]
+    result = ai.write_part(part, report, sources, [], generate, jev)
+    assert result["descartados"] == 1 and "Segundo" not in result["texto"]
+    par, fontes, fatos = seen[0]
+    assert fontes == [sources[0]["texto"]] and "Caminho do Destino" in fatos
+    assert result["verificado_por_jev"] is True
+
+
+def test_sem_jev_nada_muda():
+    report = _report()
+    part = ai.PARTS[0]
+    sources = [s for s in ai.build_sources(report) if s["secao"] in part.fontes]
+    result = ai.write_part(part, report, sources, [], lambda **_: "A. [F1]\n\nB. [F1]")
+    assert result["descartados"] == 0 and result["verificado_por_jev"] is False
+
+
+def test_texto_ja_escrito_vai_sem_citacoes_entre_parenteses():
+    part = ai.PARTS[1]
+    prompt = ai.build_user_prompt(part, "dados", [], [("Quem você é", "Você busca liberdade (Machado, pp. 39-40).")])
+    assert "Você busca liberdade." in prompt and "Machado" not in prompt
