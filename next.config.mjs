@@ -1,19 +1,13 @@
-/** @type {import('next').NextConfig} */
-const path = require('path');
-
+/**
+ * Atenção: o Next 14 só lê next.config.js ou next.config.mjs (o antigo next.config.cjs era ignorado).
+ * O alias '@' vem do tsconfig.json (paths), então não precisa de configuração de webpack.
+ * @type {import('next').NextConfig}
+ */
 const nextConfig = {
   reactStrictMode: true,
   swcMinify: true,
   images: {
-    domains: ['cosmoastral.com.br'],
-  },
-  // Manter compatibilidade com imports
-  webpack: (config) => {
-    config.resolve.alias = {
-      ...config.resolve.alias,
-      '@': path.resolve(__dirname, './src'),
-    };
-    return config;
+    remotePatterns: [{ protocol: 'https', hostname: 'cosmoastral.com.br' }],
   },
   // Proxy da API no mesmo site (necessário para o cookie de login no modo NEXT_PUBLIC_AUTH_MODE=cookie).
   // Defina BACKEND_URL (ex.: https://seu-backend.railway.app) e deixe NEXT_PUBLIC_API_URL vazio.
@@ -21,8 +15,6 @@ const nextConfig = {
     const backend = process.env.BACKEND_URL;
     return backend ? [{ source: '/api/:path*', destination: `${backend.replace(/\/$/, '')}/api/:path*` }] : [];
   },
-  // Configuração para manter compatibilidade com estilos
-  transpilePackages: [],
 };
 
-module.exports = nextConfig;
+export default nextConfig;

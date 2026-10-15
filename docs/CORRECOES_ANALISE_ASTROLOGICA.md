@@ -35,7 +35,7 @@
 
 **Localização:**
 - `backend/app/services/precomputed_chart_engine.py` - Seção de aspectos
-- `docs/PROMPT_MASTER_LITERAL_PT.txt` - Instruções de formatação
+- `backend/docs/PROMPT_MASTER_LITERAL_PT.txt` - Instruções de formatação
 
 ### 3. Regras para Evitar Repetições ✅
 
@@ -47,7 +47,7 @@
 - ✅ Após explicar, apenas mencionar a dignidade de cada planeta
 
 **Localização:**
-- `docs/PROMPT_MASTER_LITERAL_PT.txt` - Seção "REGRAS DE FORMATAÇÃO E ORGANIZAÇÃO"
+- `backend/docs/PROMPT_MASTER_LITERAL_PT.txt` - Seção "REGRAS DE FORMATAÇÃO E ORGANIZAÇÃO"
 
 ### 4. Função de Formatação ✅
 
@@ -163,7 +163,7 @@ As dignidades indicam a força e facilidade de expressão de um planeta em um si
    - Adicionada explicação sobre dignidades no bloco pré-calculado
    - Instruções para organizar aspectos de forma compacta
 
-2. `docs/PROMPT_MASTER_LITERAL_PT.txt`
+2. `backend/docs/PROMPT_MASTER_LITERAL_PT.txt`
    - Adicionadas regras para evitar repetições
    - Instruções sobre organização de aspectos
    - Explicação detalhada sobre dignidades

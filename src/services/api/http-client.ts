@@ -37,7 +37,7 @@ export const API_BASE_URL = getApiBaseUrl();
 
 /**
  * 'cookie': o login vive num cookie httpOnly (o JS não vê o token). Exige front e API no mesmo site
- *           (proxy do Next, ver next.config.cjs) e NEXT_PUBLIC_API_URL vazio em produção.
+ *           (proxy do Next, ver next.config.mjs) e NEXT_PUBLIC_API_URL vazio em produção.
  * 'token':  comportamento antigo (token no localStorage + cabeçalho Authorization).
  */
 export const AUTH_MODE: 'cookie' | 'token' = process.env.NEXT_PUBLIC_AUTH_MODE === 'cookie' ? 'cookie' : 'token';

@@ -1,40 +1,69 @@
-version: '3.8'
+# Sistema completo local: Postgres + backend (FastAPI) + frontend (Next.js).
+#   docker compose up --build   -> front em http://localhost:${FRONTEND_PORT:-3000}, API em http://localhost:${BACKEND_PORT:-8000}/docs
+# O front acessa a API pelo proxy do Next (/api -> backend), então o login usa cookie httpOnly.
+# Variáveis opcionais (GROQ_API_KEY, BREVO_API_KEY, GOOGLE_CLIENT_ID...) podem vir de um arquivo .env na raiz.
 
 services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: cosmo
+      POSTGRES_PASSWORD: cosmo
+      POSTGRES_DB: cosmoastral
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cosmo -d cosmoastral"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
   backend:
     build:
       context: ./backend
       dockerfile: Dockerfile
     ports:
-      - "8000:8000"
+      - "${BACKEND_PORT:-8000}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
     environment:
-      - DATABASE_URL=${DATABASE_URL:-sqlite:///./astrologia.db}
-      - SECRET_KEY=${SECRET_KEY:-your-secret-key-change-in-production}
+      - DATABASE_URL=postgresql://cosmo:cosmo@db:5432/cosmoastral
+      - SECRET_KEY=${SECRET_KEY:-dev-only-secret-change-me}
+      - COOKIE_SECURE=false
       - GROQ_API_KEY=${GROQ_API_KEY:-}
+      - BREVO_API_KEY=${BREVO_API_KEY:-}
+      - EMAIL_FROM=${EMAIL_FROM:-noreply@cosmoastral.com.br}
       - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID:-}
       - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET:-}
-      # SMTP Configuration (para verificação de email)
-      - SMTP_HOST=${SMTP_HOST:-}
-      - SMTP_PORT=${SMTP_PORT:-587}
-      - SMTP_USERNAME=${SMTP_USERNAME:-}
-      - SMTP_PASSWORD=${SMTP_PASSWORD:-}
-      - EMAIL_FROM=${EMAIL_FROM:-noreply@cosmoastral.com.br}
-      # RAG Configuration
+      - AI_PROVIDER=${AI_PROVIDER:-groq}
       - DOCS_PATH=docs
       - INDEX_PATH=rag_index_fastembed
-      - BGE_MODEL_NAME=BAAI/bge-small-en-v1.5
-      # CORS
-      - CORS_ORIGINS=${CORS_ORIGINS:-http://localhost:5173,http://localhost:3000}
+      - CORS_ORIGINS=http://localhost:3000
     volumes:
-      - ./backend/astrologia.db:/app/astrologia.db
       - ./backend/docs:/app/docs:ro
-      - ./backend/numerologia:/app/numerologia:ro
       - ./backend/rag_index_fastembed:/app/rag_index_fastembed
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; import json; r = urllib.request.urlopen('http://localhost:8000/health', timeout=5); data = json.loads(r.read()); exit(0 if data.get('status') == 'healthy' else 1)"]
-      interval: 30s
+      test: ["CMD", "python", "-c", "import urllib.request,json,sys; d=json.loads(urllib.request.urlopen('http://localhost:8000/health',timeout=5).read()); sys.exit(0 if d.get('status')=='healthy' else 1)"]
+      interval: 15s
       timeout: 10s
-      retries: 3
-      start_period: 40s
+      retries: 5
+      start_period: 60s
 
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+      args:
+        BACKEND_URL: http://backend:8000
+        NEXT_PUBLIC_AUTH_MODE: cookie
+        NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+    ports:
+      - "${FRONTEND_PORT:-3000}:3000"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  pgdata:

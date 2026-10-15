@@ -68,7 +68,7 @@ RUN pip install --no-cache-dir --user \
     google-auth-oauthlib>=1.0.0 \
     google-auth-httplib2>=0.2.0 \
     groq>=0.4.1 \
-    sib-api-v3-sdk>=8.2.0
+    sib-api-v3-sdk>=7.6.0
 
 # Batch 7: Utilities & HTTP Client
 RUN pip install --no-cache-dir --user \
@@ -105,6 +105,9 @@ COPY --from=builder /root/.local /root/.local
 
 # Copy application
 COPY app/ ./app/
+
+# Prompt mestre lido em tempo de execução (sem ele cai num prompt simplificado)
+COPY docs/PROMPT_MASTER_LITERAL_PT.txt ./docs/PROMPT_MASTER_LITERAL_PT.txt
 
 # Copy migrations directory (for manual migrations if needed)
 # Note: This will fail if migrations/ doesn't exist, but that's OK for production

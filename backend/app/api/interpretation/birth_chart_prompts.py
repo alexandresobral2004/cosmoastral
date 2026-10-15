@@ -33,10 +33,10 @@ def _get_master_prompt(language: str = 'pt') -> str:
     else:
         # Ler o prompt do arquivo
         try:
-            # Este arquivo está em backend/app/api/interpretation/; o prompt fica em
-            # docs/PROMPT_MASTER_LITERAL_PT.txt, na raiz do projeto (5 níveis acima).
-            project_root = Path(__file__).resolve().parents[4]
-            prompt_file = project_root / "docs" / "PROMPT_MASTER_LITERAL_PT.txt"
+            # Este arquivo está em <backend>/app/api/interpretation/; o prompt fica em
+            # <backend>/docs/ (no container: /app/docs/, copiado pelo Dockerfile).
+            backend_root = Path(__file__).resolve().parents[3]
+            prompt_file = backend_root / "docs" / "PROMPT_MASTER_LITERAL_PT.txt"
             
             if prompt_file.exists():
                 with open(prompt_file, 'r', encoding='utf-8') as f:
