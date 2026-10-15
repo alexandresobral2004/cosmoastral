@@ -12,6 +12,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Dict, List, Optional
 
+from app.services import numerology_grid as grid
 from app.services import numerology_letters as nl
 from app.services import numerology_narrative as nar
 from app.services.numerology_calculator import NumerologyCalculator as N
@@ -107,9 +108,9 @@ def calculate_map(full_name: str, birth_date: datetime) -> Dict:
         ],
         "realizacoes": [
             {"id": "R1", "numero": r1, "inicio": 0, "fim": first_end},
-            {"id": "R2", "numero": r2, "inicio": first_end + 1, "fim": first_end + 10},
-            {"id": "R3", "numero": reduce_keep_master(r1 + r2), "inicio": first_end + 11, "fim": first_end + 20},
-            {"id": "R4", "numero": reduce_keep_master(month + year), "inicio": first_end + 21, "fim": None},
+            {"id": "R2", "numero": r2, "inicio": first_end + 1, "fim": first_end + 9},
+            {"id": "R3", "numero": reduce_keep_master(r1 + r2), "inicio": first_end + 10, "fim": first_end + 18},
+            {"id": "R4", "numero": reduce_keep_master(month + year), "inicio": first_end + 19, "fim": None},
         ],
     }
 
@@ -292,9 +293,57 @@ def calculate_unified_map(full_name: str, birth_date: datetime, today: Optional[
     base["personal_year"] = {**number_info(current["numero"], ap_raw), "year": current["ano"]}
     cycle = next(c for c in m["ciclos"] if c["inicio"] <= age and (c["fim"] is None or age <= c["fim"]))
     base["life_cycle"] = {"cycle": CYCLE_NAMES[cycle["id"]], "cycle_number": cycle["numero"], "age": age}
-    base["karmic_debts"] = N.check_karmic_debt(
-        [base["life_path"]["raw_total"], vowels + consonants, vowels, consonants, birth_date.day])
+    base["karmic_origins"] = karmic_origins(full_name, birth_date)
+    base["karmic_debts"] = sorted(base["karmic_origins"])
     return base
+
+
+def build_grade(full_name: str, birth_date: datetime, today: date) -> Dict:
+    """Mapa em grade (formato do mapa de referência): vibrações, cármicos, realizações, desafios, progressão e ocorrências.
+
+    Só traz o que tem regra conferida (ver numerology_grid); Caráter, Saúde, Essência etc. não entram.
+    """
+    data = grid.build_grid(full_name, birth_date, today.year - 2, 5)
+    core = calculate_map(full_name, birth_date)
+    maturity = N.calculate_maturity_number(core["caminho_do_destino"], core["expressao"])["number"]
+    return {
+        "vibracoes": [
+            {"rotulo": "Alma", "cadeia": data["soul"]},
+            {"rotulo": "Personalidade", "cadeia": data["personality"]},
+            {"rotulo": "Caminho de Vida", "cadeia": data["life_path"]},
+        ],
+        "carmicos": karmic_origins(full_name, birth_date),
+        "licoes_carmicas": data["karmic_lessons"],
+        "ocorrencias": data["digit_occurrences"],
+        "realizacoes": data["pinnacles"],
+        "desafios": data["challenges"],
+        "progressao": data["progression"],
+        "maturidade": maturity,
+        # partes reduzidas da data de nascimento (base do losango): mês, dia, ano
+        "base": [reduce_single(birth_date.month), reduce_single(birth_date.day),
+                 reduce_single(sum(int(d) for d in str(birth_date.year)))],
+        "ano_atual": today.year,
+    }
+
+
+def karmic_origins(full_name: str, birth_date: datetime) -> Dict[int, List[str]]:
+    """Dívidas cármicas (13, 14, 16, 19) e onde aparecem: em qualquer passo da redução de cada número do mapa.
+
+    Ex.: Caminho de Vida 49 -> 13 -> 4 carrega a 13/4, mesmo que a soma das partes já reduzidas não passe por 13.
+    """
+    chains = {
+        "Motivação": grid.name_chain(full_name, vowels=True),
+        "Eu Íntimo": grid.name_chain(full_name, vowels=False),
+        "Caminho do Destino": grid.life_path_chain(birth_date),
+        "Expressão": grid.reduction_chain(_name_total(full_name, True) + _name_total(full_name, False)),
+        "Dia do nascimento": grid.reduction_chain(birth_date.day),
+    }
+    found: Dict[int, List[str]] = {}
+    for label, chain in chains.items():
+        for number in chain:
+            if number in grid.KARMIC_NUMBERS and label not in found.setdefault(number, []):
+                found[number].append(label)
+    return {n: labels for n, labels in sorted(found.items())}
 
 
 def _system(titulo: str, texto: str, tipo: str = "sistema") -> Dict:
@@ -586,7 +635,8 @@ def build_report(full_name: str, birth_date: datetime, today: Optional[date] = N
         "data_nascimento": birth_date.date().isoformat(),
         "idade": age,
         "metodo": "Cálculo conforme o capítulo 3 da obra citada (págs. 51-59): cada nome reduzido a 1 dígito antes de somar; "
-                  "11 e 22 não são reduzidos no fim da soma; Anos Pessoais de aniversário a aniversário.",
+                  "11 e 22 não são reduzidos no fim da soma; Anos Pessoais de aniversário a aniversário. As realizações duram 9 anos cada, como no mapa "
+                  "numerológico de referência conferido (a obra, em seu exemplo, conta 10); as dívidas cármicas são lidas em cada passo da redução.",
         "fonte": book["fonte"],
         "nota_metodo": {
             "texto": symbolism["nota_metodo"]["texto"]
@@ -601,5 +651,6 @@ def build_report(full_name: str, birth_date: datetime, today: Optional[date] = N
                                ("Eu Íntimo", "eu_intimo"), ("Expressão", "expressao"))
         ]},
         "mapa": mapa,
+        "grade": build_grade(full_name, birth_date, today),
         "secoes": dedupe_sections([sections[key] for key in order]),
     }

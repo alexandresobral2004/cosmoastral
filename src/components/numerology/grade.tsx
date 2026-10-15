@@ -1,0 +1,156 @@
+import React from 'react';
+import type { NumerologyGrade } from '../../services/api';
+
+const chain = (numbers: number[]) => numbers.join(' → ');
+
+/** Losango do mapa: partes da data embaixo, desafios abaixo e as quatro realizações subindo até o topo. */
+const Diamond = ({ grade }: { grade: NumerologyGrade }) => {
+  const [r1, r2, r3, r4] = grade.realizacoes;
+  const [month, day, year] = grade.base;
+  const [d1, d2, d3, d4] = grade.desafios;
+  const nodes = {
+    r4: { x: 160, y: 34 }, r3: { x: 160, y: 104 }, r1: { x: 92, y: 172 }, r2: { x: 228, y: 172 },
+    month: { x: 24, y: 240 }, day: { x: 160, y: 240 }, year: { x: 296, y: 240 },
+    d1: { x: 92, y: 308 }, d2: { x: 228, y: 308 }, d3: { x: 160, y: 376 }, d4: { x: 160, y: 444 },
+  };
+  const links: Array<[keyof typeof nodes, keyof typeof nodes]> = [
+    ['month', 'r1'], ['day', 'r1'], ['day', 'r2'], ['year', 'r2'], ['r1', 'r3'], ['r2', 'r3'], ['r3', 'r4'],
+    ['month', 'r4'], ['year', 'r4'], ['month', 'd1'], ['day', 'd1'], ['day', 'd2'], ['year', 'd2'],
+    ['d1', 'd3'], ['d2', 'd3'], ['d3', 'd4'],
+  ];
+  const label = (p?: { number: number; end_age: number; end_year: number }) => (p ? `até ${p.end_age} anos · ${p.end_year}` : '');
+  const draw = (id: keyof typeof nodes, value: number | undefined, kind: 'base' | 'real' | 'desafio', caption?: string, side: 'left' | 'right' | 'center' = 'center') => {
+    const { x, y } = nodes[id];
+    return (
+      <g key={id} className={`nr-dia-node nr-dia-${kind}`}>
+        <circle cx={x} cy={y} r={17} />
+        <text x={x} y={y + 5} textAnchor="middle" className="nr-dia-num">{value ?? ''}</text>
+        {caption && (
+          <text x={side === 'left' ? x - 24 : side === 'right' ? x + 24 : x + 24} y={y - 14} textAnchor={side === 'left' ? 'end' : 'start'} className="nr-dia-cap">{caption}</text>
+        )}
+      </g>
+    );
+  };
+  const summary = grade.realizacoes.map((p, i) => `Realização ${i + 1}: ${p.number}, ${label(p)}`).join('; ');
+  return (
+    <svg viewBox="-70 0 460 470" className="nr-diamond" role="img" aria-label={`Losango do mapa. ${summary}. Desafios: ${grade.desafios.join(', ')}.`}>
+      {links.map(([a, b]) => (
+        <line key={`${a}-${b}`} x1={nodes[a].x} y1={nodes[a].y} x2={nodes[b].x} y2={nodes[b].y} className="nr-dia-line" />
+      ))}
+      {draw('r4', r4?.number, 'real', label(r4), 'right')}
+      {draw('r3', r3?.number, 'real', label(r3), 'right')}
+      {draw('r1', r1?.number, 'real', label(r1), 'left')}
+      {draw('r2', r2?.number, 'real', label(r2), 'right')}
+      {draw('month', month, 'base')}
+      {draw('day', day, 'base')}
+      {draw('year', year, 'base')}
+      {draw('d1', d1, 'desafio')}
+      {draw('d2', d2, 'desafio')}
+      {draw('d3', d3, 'desafio')}
+      {draw('d4', d4, 'desafio')}
+    </svg>
+  );
+};
+
+/** Mapa em grade: o mesmo cálculo apresentado como os numerólogos desenham (tabelas e losango). */
+export const Grade = ({ grade }: { grade: NumerologyGrade }) => {
+  const max = Math.max(1, ...Object.values(grade.ocorrencias));
+  const carmic = Object.entries(grade.carmicos);
+  return (
+    <section id="nr-grade" className="nr-section nr-grade" aria-labelledby="nr-grade-title">
+      <header className="nr-section-header">
+        <h3 id="nr-grade-title" className="nr-section-title">Seu mapa em grade</h3>
+      </header>
+      <p className="nr-purpose">
+        <strong>O que esta parte mostra:</strong> o mesmo cálculo no formato que os numerólogos desenham: as cadeias de redução,
+        os números cármicos, os anos que vêm e o losango das realizações e dos desafios.
+      </p>
+
+      <div className="nr-grade-grid">
+        <div className="nr-grade-card">
+          <h4 className="nr-block-title">Vibrações</h4>
+          <table className="nr-table">
+            <tbody>
+              {grade.vibracoes.map(row => (
+                <tr key={row.rotulo}>
+                  <th scope="row">{row.rotulo}</th>
+                  <td className="nr-chain">{chain(row.cadeia)}</td>
+                </tr>
+              ))}
+              <tr>
+                <th scope="row">Números cármicos</th>
+                <td>
+                  {carmic.length === 0 ? 'Nenhum' : carmic.map(([number, where]) => (
+                    <span key={number} className="nr-pill" title={`Aparece em: ${where.join(', ')}`}>{number} · {where.join(', ')}</span>
+                  ))}
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">Lições cármicas</th>
+                <td>{grade.licoes_carmicas.length ? grade.licoes_carmicas.join(', ') : 'Nenhuma'}</td>
+              </tr>
+              <tr>
+                <th scope="row">Maturidade</th>
+                <td className="nr-chain">{grade.maturidade}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div className="nr-grade-card">
+          <h4 className="nr-block-title">Os próximos anos</h4>
+          <div className="nr-table-scroll">
+            <table className="nr-table nr-table-years">
+              <thead>
+                <tr>
+                  <th scope="col">Ano</th>
+                  {grade.progressao.map(row => (
+                    <th key={row.year} scope="col" className={row.year === grade.ano_atual ? 'nr-now' : undefined}>{row.year}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Idade</th>
+                  {grade.progressao.map(row => (
+                    <td key={row.year} className={row.year === grade.ano_atual ? 'nr-now' : undefined}>{row.physical_age}</td>
+                  ))}
+                </tr>
+                <tr>
+                  <th scope="row">Ano pessoal</th>
+                  {grade.progressao.map(row => (
+                    <td key={row.year} className={row.year === grade.ano_atual ? 'nr-now' : undefined}>{row.personal_year}</td>
+                  ))}
+                </tr>
+                <tr>
+                  <th scope="row">Letra</th>
+                  {grade.progressao.map(row => (
+                    <td key={row.year} className={row.year === grade.ano_atual ? 'nr-now' : undefined}>
+                      {row.letter_transit.letter}/{row.letter_transit.number}
+                    </td>
+                  ))}
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <h4 className="nr-block-title nr-grade-sub">Letras do nome por número</h4>
+          <ul className="nr-bars" aria-label="Quantas letras do nome valem cada número">
+            {Object.entries(grade.ocorrencias).map(([digit, count]) => (
+              <li key={digit} className={count === 0 ? 'nr-bar-empty' : undefined}>
+                <span className="nr-bar-digit">{digit}</span>
+                <span className="nr-bar-track"><span className="nr-bar-fill" style={{ width: `${(count / max) * 100}%` }} /></span>
+                <span className="nr-bar-count">{count}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="nr-grade-card nr-grade-diamond">
+          <h4 className="nr-block-title">Losango do mapa</h4>
+          <Diamond grade={grade} />
+          <p className="nr-cite">Em cima, as quatro realizações com a idade em que terminam; no meio, as partes da data de nascimento (mês, dia e ano); embaixo, os desafios.</p>
+        </div>
+      </div>
+    </section>
+  );
+};

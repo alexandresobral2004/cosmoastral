@@ -127,6 +127,38 @@
 .nr-debt-block .nr-text { margin-bottom: 0.25rem; }
 .nr-debt-ai { display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem; padding: 1rem; border: 1px dashed hsl(var(--accent) / 0.6); border-radius: 1rem; background: hsl(var(--accent) / 0.05); }
 
+/* Mapa em grade */
+.nr-grade { display: flex; flex-direction: column; gap: 1rem; }
+.nr-grade-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: 1rem; align-items: start; }
+.nr-grade-card { display: flex; flex-direction: column; gap: 0.75rem; min-width: 0; padding: 1.25rem; border: 1px solid hsl(var(--border)); border-radius: 1.25rem; background: hsl(var(--card)); }
+.nr-grade-diamond { align-items: center; }
+.nr-grade-sub { margin-top: 0.5rem; }
+.nr-table { width: 100%; border-collapse: collapse; font-size: 0.9375rem; }
+.nr-table th, .nr-table td { padding: 0.5rem 0.625rem; border-bottom: 1px solid hsl(var(--border)); text-align: left; vertical-align: top; }
+.nr-table th { font-weight: 600; color: hsl(var(--foreground)); white-space: nowrap; }
+.nr-table td { color: hsl(var(--muted-foreground)); }
+.nr-table tbody tr:last-child th, .nr-table tbody tr:last-child td { border-bottom: 0; }
+.nr-chain { font-variant-numeric: tabular-nums; font-weight: 600; color: hsl(var(--foreground)) !important; }
+.nr-pill { display: inline-block; margin: 0 0.375rem 0.25rem 0; padding: 0.125rem 0.625rem; border-radius: 9999px; background: hsl(var(--accent) / 0.15); border: 1px solid hsl(var(--accent) / 0.5); font-size: 0.8125rem; font-weight: 600; color: hsl(var(--foreground)); }
+.nr-table-scroll { overflow-x: auto; }
+.nr-table-years th, .nr-table-years td { padding: 0.5rem 0.375rem; text-align: center; }
+.nr-table-years tbody th { text-align: left; }
+.nr-table .nr-now { background: hsl(var(--accent) / 0.15); color: hsl(var(--foreground)); font-weight: 700; }
+.nr-bars { display: flex; flex-direction: column; gap: 0.375rem; margin: 0; padding: 0; list-style: none; }
+.nr-bars li { display: grid; grid-template-columns: 1.25rem 1fr 1.75rem; align-items: center; gap: 0.5rem; font-size: 0.875rem; }
+.nr-bar-digit { font-weight: 700; color: hsl(var(--foreground)); }
+.nr-bar-track { height: 0.625rem; border-radius: 9999px; background: hsl(var(--muted) / 0.6); overflow: hidden; }
+.nr-bar-fill { display: block; height: 100%; border-radius: 9999px; background: linear-gradient(90deg, hsl(var(--primary)), hsl(var(--accent))); }
+.nr-bar-count { text-align: right; font-variant-numeric: tabular-nums; color: hsl(var(--muted-foreground)); }
+.nr-bar-empty .nr-bar-digit, .nr-bar-empty .nr-bar-count { color: hsl(var(--destructive, var(--accent))); }
+.nr-diamond { width: 100%; max-width: 30rem; height: auto; }
+.nr-dia-line { stroke: hsl(var(--border)); stroke-width: 1.5; }
+.nr-dia-node circle { fill: hsl(var(--card)); stroke: hsl(var(--muted-foreground)); stroke-width: 1.5; }
+.nr-dia-real circle { stroke: hsl(var(--accent)); stroke-width: 2.5; }
+.nr-dia-desafio circle { stroke: hsl(var(--primary)); stroke-dasharray: 3 3; }
+.nr-dia-num { font-size: 17px; font-weight: 700; fill: hsl(var(--foreground)); }
+.nr-dia-cap { font-size: 12.5px; fill: hsl(var(--muted-foreground)); }
+
 /* Página inicial da numerologia */
 .nr-landing { gap: 2rem; }
 .nr-landing-hero { position: relative; isolation: isolate; overflow: hidden; border: 1px solid hsl(var(--border)); border-radius: 1.75rem; color: #fff; min-height: min(70vh, 34rem); display: flex; flex-direction: column; justify-content: center; padding: clamp(1.25rem, 4vw, 3rem); }

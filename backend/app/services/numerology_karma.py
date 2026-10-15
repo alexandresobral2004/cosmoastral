@@ -13,9 +13,6 @@ from app.services.numerology_report import DOCS_DIR, _cite, vibration_blocks
 
 KARMA_PATH = DOCS_DIR / "sintese_dividas_carmicas.json"
 DEBTS = (13, 14, 16, 19)
-# campo do mapa -> nome com que a pessoa conhece o número
-ORIGINS = (("life_path", "Caminho do Destino"), ("destiny", "Expressão"),
-           ("soul", "Motivação"), ("personality", "Eu Íntimo"))
 
 TASK = (
     "Escreva só a interpretação da DÍVIDA CÁRMICA {fracao} desta pessoa: o que ela significa segundo as fontes, em qual(is) "
@@ -43,11 +40,8 @@ def fraction(number: int) -> str:
 
 
 def origins(unified_map: Dict, number: int) -> List[str]:
-    """Em quais números do mapa o total antes da redução é a dívida (inclui o dia de nascimento)."""
-    found = [label for key, label in ORIGINS if unified_map[key]["raw_total"] == number]
-    if unified_map["life_path"].get("day") == number:
-        found.append("Dia do nascimento")
-    return found
+    """Em quais números do mapa a dívida aparece (em qualquer passo da redução)."""
+    return list(unified_map["karmic_origins"].get(number, []))
 
 
 def debts_of(unified_map: Dict) -> List[int]:

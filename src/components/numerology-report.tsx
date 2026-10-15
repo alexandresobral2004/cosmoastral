@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { apiService } from '../services/api';
 import type { NumerologyReport } from '../services/api';
 import { StoryControl, StoryPart, useNumerologyStory } from './numerology/story';
+import { Grade } from './numerology/grade';
 import { KarmicDebts } from './numerology/karmic-debts';
 import { NumerologyLanding } from './numerology/landing';
 import { LifeTimeline } from './numerology/life-timeline';
@@ -27,6 +28,9 @@ const citedWorks = (report: NumerologyReport): Array<{ key: string; autor: strin
   return Array.from(found.values());
 };
 
+const GRADE_EXTRAS = [{ id: 'grade', label: 'Em grade' }];
+const NO_EXTRAS: Array<{ id: string; label: string }> = [];
+
 export const ReportContent = ({ report }: { report: NumerologyReport }) => {
   const storyState = useNumerologyStory();
   const sectionIds = new Set(report.secoes.map(section => section.id));
@@ -35,7 +39,7 @@ export const ReportContent = ({ report }: { report: NumerologyReport }) => {
   return (
   <div className="nr">
     <ReportHero report={report} />
-    <ReportNav sections={report.secoes} />
+    <ReportNav sections={report.secoes} extras={report.grade ? GRADE_EXTRAS : NO_EXTRAS} />
     <aside className="nr-notice" aria-label="Aviso e método">
       <p className="nr-text">{report.aviso}</p>
       <p className="nr-text">
@@ -54,6 +58,7 @@ export const ReportContent = ({ report }: { report: NumerologyReport }) => {
         )}
       </details>
     </aside>
+    {report.grade && <Grade grade={report.grade} />}
     <LifeTimeline report={report} />
     <StoryControl {...storyState} />
     {report.secoes.map((section, index) => (

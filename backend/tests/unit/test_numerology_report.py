@@ -16,12 +16,33 @@ def test_data_do_exemplo_da_obra():
     assert [r["numero"] for r in mapa["realizacoes"]] == [7, 6, 4, 9]  # 2+5, 2+4, 7+6=13->4, 5+4
 
 
-def test_idades_das_realizacoes_seguem_36_menos_cd():
-    # Exemplo da obra (pág. 54): CD 3 -> R1 até 33, R2 34-43, R3 44-53, R4 acima de 53
-    mapa = nr.calculate_map("Ana Maria Lima", datetime(1990, 3, 5))  # dia 5, mês 3, ano 1+9+9+0=19->1 -> CD 9
+def test_idades_das_realizacoes_seguem_o_mapa_de_referencia_com_nove_anos_cada():
+    # A 1ª termina em 36 - CD; a 2ª e a 3ª duram 9 anos; a 4ª vai até o fim da vida.
+    # (O exemplo da pág. 54 da obra conta 10 anos; o mapa de referência conferido, 9.)
+    mapa = nr.calculate_map("Ana Maria Lima", datetime(1990, 3, 5))  # CD 9
     r = {x["id"]: x for x in mapa["realizacoes"]}
-    assert (r["R1"]["fim"], r["R2"]["inicio"], r["R2"]["fim"], r["R3"]["fim"]) == (27, 28, 37, 47)
-    assert r["R4"]["inicio"] == 48 and r["R4"]["fim"] is None
+    assert (r["R1"]["fim"], r["R2"]["inicio"], r["R2"]["fim"], r["R3"]["inicio"], r["R3"]["fim"]) == (27, 28, 36, 37, 45)
+    assert r["R4"]["inicio"] == 46 and r["R4"]["fim"] is None
+
+
+FRANCISCO = ("FRANCISCO ALEXANDRE ARAUJO ROCHA", datetime(1981, 10, 20))
+
+
+def test_mapa_de_referencia_de_francisco_confere_com_o_pdf():
+    name, born = FRANCISCO
+    mapa = nr.calculate_map(name, born)
+    r = {x["id"]: (x["numero"], x["inicio"], x["fim"]) for x in mapa["realizacoes"]}
+    assert r == {"R1": (3, 0, 32), "R2": (3, 33, 41), "R3": (6, 42, 50), "R4": (2, 51, None)}
+    unified = nr.calculate_unified_map(name, born, today=date(2026, 10, 15))
+    assert unified["karmic_origins"] == {13: ["Caminho do Destino"], 19: ["Motivação"]}
+    assert unified["karmic_debts"] == [13, 19]
+    grade = nr.build_report(name, born, today=date(2026, 10, 15))["grade"]
+    assert [v["cadeia"] for v in grade["vibracoes"]] == [[46, 19, 10, 1], [84, 21, 3], [49, 13, 4]]
+    assert grade["base"] == [1, 2, 1]
+    assert grade["licoes_carmicas"] == [2, 7] and grade["maturidade"] == 8 and grade["desafios"] == [1, 1, 0, 0]
+    assert grade["ocorrencias"] == {1: 8, 2: 0, 3: 5, 4: 1, 5: 4, 6: 5, 7: 0, 8: 1, 9: 5}
+    assert [row["personal_year"] for row in grade["progressao"]] == [2, 3, 4, 5, 6]
+    assert [row["year"] for row in grade["progressao"]] == [2024, 2025, 2026, 2027, 2028]
 
 
 def test_exemplo_do_ano_pessoal_da_obra():

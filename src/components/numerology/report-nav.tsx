@@ -2,7 +2,9 @@ import React, { useEffect, useState } from 'react';
 import type { NumerologyReportSection } from '../../services/api';
 import { SECTION_META, sectionAnchor } from './report-meta';
 
-export const ReportNav = ({ sections }: { sections: NumerologyReportSection[] }) => {
+const NO_EXTRAS: Array<{ id: string; label: string }> = [];
+
+export const ReportNav = ({ sections, extras = NO_EXTRAS }: { sections: NumerologyReportSection[]; extras?: Array<{ id: string; label: string }> }) => {
   const [active, setActive] = useState<string>(sections[0]?.id ?? '');
 
   useEffect(() => {
@@ -14,16 +16,23 @@ export const ReportNav = ({ sections }: { sections: NumerologyReportSection[] })
       },
       { rootMargin: '-20% 0px -65% 0px' }
     );
-    sections.forEach(section => {
+    [...extras, ...sections].forEach(section => {
       const el = document.getElementById(sectionAnchor(section.id));
       if (el) observer.observe(el);
     });
     return () => observer.disconnect();
-  }, [sections]);
+  }, [sections, extras]);
 
   return (
     <nav className="nr-nav" aria-label="Seções do relatório">
       <ol>
+        {extras.map(extra => (
+          <li key={extra.id}>
+            <a href={`#${sectionAnchor(extra.id)}`} className={`nr-nav-link${active === extra.id ? ' nr-nav-link-active' : ''}`}>
+              {extra.label}
+            </a>
+          </li>
+        ))}
         {sections.map(section => (
           <li key={section.id}>
             <a

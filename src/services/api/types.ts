@@ -138,6 +138,35 @@ export interface NumerologyReportCycle {
   fim: number | null;
 }
 
+export interface NumerologyGradePinnacle {
+  number: number;
+  start_age: number;
+  end_age: number;
+  start_year: number;
+  end_year: number;
+}
+
+export interface NumerologyGradeYear {
+  year: number;
+  physical_age: number;
+  personal_year: number;
+  letter_transit: { letter: string; number: number };
+}
+
+/** Mapa em grade: o formato de tabela e losango que os numerólogos desenham. */
+export interface NumerologyGrade {
+  vibracoes: Array<{ rotulo: string; cadeia: number[] }>;
+  carmicos: Record<string, string[]>;
+  licoes_carmicas: number[];
+  ocorrencias: Record<string, number>;
+  realizacoes: NumerologyGradePinnacle[];
+  desafios: number[];
+  progressao: NumerologyGradeYear[];
+  maturidade: number;
+  base: number[];
+  ano_atual: number;
+}
+
 export interface NumerologyReport {
   nome: string;
   data_nascimento: string;
@@ -147,6 +176,7 @@ export interface NumerologyReport {
   aviso: string;
   capa: { destaques: NumerologyReportHighlight[] };
   fonte: { obra: string; autor: string; edicao: string; natureza: string };
+  grade?: NumerologyGrade;
   mapa: { ciclos: NumerologyReportCycle[]; realizacoes: NumerologyReportCycle[]; desafios: NumerologyReportCycle[] } & Record<string, unknown>;
   secoes: NumerologyReportSection[];
 }
