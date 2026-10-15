@@ -30,6 +30,17 @@ const report = {
         },
       ],
     },
+    {
+      id: 'foco',
+      titulo: 'Seu foco agora e os próximos passos',
+      itens: [
+        {
+          rotulo: 'Para refletir',
+          numero: null,
+          blocos: [{ tipo: 'pergunta', titulo: 'Perguntas para você', texto: 'Primeira pergunta?\nSegunda pergunta?', fonte: null }],
+        },
+      ],
+    },
     { id: 'futuro', titulo: 'O que vem pela frente (futuro)', itens: [] },
   ],
 };
@@ -49,6 +60,10 @@ describe('NumerologyReportView', () => {
     expect(screen.getByText('Por que a tabela pitagórica')).toBeInTheDocument();
     expect(screen.getByText(/pp\. 14-18/)).toBeInTheDocument();
     expect(screen.getByText('Nenhum período nesta fase.')).toBeInTheDocument();
+    // texto do sistema: perguntas em lista, sem citação de livro
+    expect(screen.getByText('Primeira pergunta?')).toBeInTheDocument();
+    expect(screen.getByText('Segunda pergunta?')).toBeInTheDocument();
+    expect(screen.getByText(/texto do sistema/i)).toBeInTheDocument();
   });
 
   it('mostra erro e permite tentar de novo', async () => {

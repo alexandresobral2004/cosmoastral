@@ -43,13 +43,17 @@ def test_nome_reduz_cada_palavra_antes_de_somar():
 
 def test_relatorio_cita_a_obra_em_todos_os_trechos():
     report = nr.build_report("Ana Maria Lima", BIRTH, today=date(2026, 10, 15))
-    assert [s["id"] for s in report["secoes"]][:2] == ["personalidade", "destino"]
+    assert [s["id"] for s in report["secoes"]] == [
+        "resumo", "personalidade", "destino", "passado", "presente", "futuro", "foco", "simbolismo", "como_ler"]
     assert {"passado", "presente", "futuro"} <= {s["id"] for s in report["secoes"]}
     for section in report["secoes"]:
         for item in section["itens"]:
             for block in item["blocos"]:
                 assert block["texto"].strip()
-                assert block["fonte"]["paginas"].startswith("p")
+                if block["tipo"] in ("sistema", "pergunta"):
+                    assert block["fonte"] is None  # texto do sistema nunca finge citação
+                else:
+                    assert block["fonte"]["paginas"].startswith("p")
     presente = next(s for s in report["secoes"] if s["id"] == "presente")
     assert any(i["rotulo"].startswith("Ano Pessoal") for i in presente["itens"])
 
@@ -86,3 +90,54 @@ def test_rotulo_de_paginas_nao_inventa_intervalo():
     assert nr._pages_label([34]) == "p. 34"
     assert nr._pages_label([34, 35]) == "pp. 34-35"
     assert nr._pages_label([14, 18]) == "pp. 14 e 18"
+
+
+# ------------------------------------------------------------- composição narrativa
+from app.services import numerology_narrative as nar  # noqa: E402
+
+
+def test_repeticao_conta_fixos_e_ciclicos_do_mesmo_periodo():
+    # 20/05/1966: CD 11, ciclos 5/2/4, desafios 3/1/2 (DM 2), R1 7, R2 6, R3 4, R4 9; MO/EU/EX do nome
+    mapa = nr.calculate_map("Ana Maria Lima", datetime(1966, 5, 20))
+    recs = nar.recurrences(mapa)
+    for rec in recs:
+        assert rec["vezes"] == len(rec["origens"]) >= 2
+        assert rec["nivel"] in ("duplicidade", "triplicidade", "quadruplicidade", "quintuplicidade ou mais")
+    # o DM (fixo) e o C2 do período 29-56 são ambos 2: o 2 se repete naquele período
+    c2 = [r for r in recs if r["periodo"] == "C2" and r["numero"] == 2]
+    assert c2 and {"Desafio Maior", "Ciclo C2"} <= set(c2[0]["origens"])
+
+
+def test_conjuncao_cd_mo_ignora_ordem_e_trata_numeros_mestres():
+    pairs = nr.load_pairs()
+    assert nar.conjunction(pairs, 5, 2)["texto"] == nar.conjunction(pairs, 2, 5)["texto"]
+    master = nar.conjunction(pairs, 11, 5)  # 11 lê-se como 2, com prática espiritual
+    assert master["texto"] == nar.conjunction(pairs, 2, 5)["texto"] and master["espiritual"]
+    assert not nar.conjunction(pairs, 4, 5)["espiritual"]
+    assert len(pairs["pares"]) == 45
+
+
+def test_resumo_e_foco_usam_so_dados_do_mapa():
+    report = nr.build_report("Ana Maria Lima", datetime(1990, 3, 5), today=date(2026, 10, 15))
+    resumo = next(s for s in report["secoes"] if s["id"] == "resumo")["itens"][0]["blocos"]
+    assert len(resumo) == 3 and all(b["tipo"] == "sistema" for b in resumo)
+    assert "Caminho do Destino 9" in resumo[0]["texto"] and "36 anos" in resumo[2]["texto"]
+    foco = next(s for s in report["secoes"] if s["id"] == "foco")
+    assert foco["itens"][0]["numero"] == 9  # ano pessoal de 05/03/2026 a 05/03/2027
+    perguntas = foco["itens"][-1]["blocos"][0]
+    assert perguntas["tipo"] == "pergunta" and perguntas["texto"].count("\n") == 2
+    proximos = foco["itens"][1]["blocos"][0]["texto"]
+    assert proximos.startswith("05/03/2027: Ano Pessoal 1")
+
+
+def test_nenhum_texto_do_sistema_afirma_significado_novo():
+    # frases do sistema só podem conter números do mapa e palavras-chave da obra
+    report = nr.build_report("Ana Maria Lima", datetime(1990, 3, 5), today=date(2026, 10, 15))
+    book = nr.load_book()
+    allowed = " ".join(book["palavras_abran"]["palavras"].values()).lower()
+    for section in report["secoes"]:
+        for item in section["itens"]:
+            for block in item["blocos"]:
+                if block["tipo"] == "sistema" and "palavras do ano" in block["texto"]:
+                    words = block["texto"].split("palavras do ano:")[1].strip(" .").split(", ")
+                    assert all(w.split(" e ")[0].lower() in allowed for w in words)

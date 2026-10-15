@@ -106,7 +106,7 @@ export interface NumerologyReportBlock {
   tipo: string;
   titulo: string;
   texto: string;
-  fonte: NumerologyReportSource;
+  fonte: NumerologyReportSource | null;
 }
 
 export interface NumerologyReportItem {

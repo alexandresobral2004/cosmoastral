@@ -5,22 +5,45 @@ import { AstroCard } from './astro-card';
 import { AstroButton } from './astro-button';
 import '../styles/numerology-report.css';
 
-const Source = ({ fonte }: { fonte: NumerologyReportBlock['fonte'] }) => (
+const Source = ({ fonte }: { fonte: NonNullable<NumerologyReportBlock['fonte']> }) => (
   <p className="numreport-source">
     Fonte: {fonte.autor}, <em>{fonte.obra}</em>, {fonte.paginas}
   </p>
 );
 
-const Block = ({ block }: { block: NumerologyReportBlock }) => (
-  <div className={`numreport-block numreport-block-${block.tipo}`}>
-    <h5 className="numreport-block-title">
-      <span className="numreport-marker" aria-hidden="true" />
-      {block.titulo}
-    </h5>
-    <p className="numreport-text">{block.texto}</p>
-    <Source fonte={block.fonte} />
-  </div>
-);
+const SYSTEM_TYPES = new Set(['sistema', 'pergunta']);
+
+const Block = ({ block }: { block: NumerologyReportBlock }) => {
+  const lines = block.texto.split('\n').filter(line => line.trim());
+  return (
+    <div className={`numreport-block numreport-block-${block.tipo}`}>
+      <h5 className="numreport-block-title">
+        <span className="numreport-marker" aria-hidden="true" />
+        {block.titulo}
+      </h5>
+      {block.tipo === 'pergunta' ? (
+        <ul className="numreport-questions">
+          {lines.map(line => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+      ) : (
+        lines.map(line => (
+          <p key={line} className="numreport-text">
+            {line}
+          </p>
+        ))
+      )}
+      {block.fonte ? (
+        <Source fonte={block.fonte} />
+      ) : (
+        SYSTEM_TYPES.has(block.tipo) && (
+          <p className="numreport-source">Texto do sistema, montado a partir dos números do seu mapa e das palavras da obra.</p>
+        )
+      )}
+    </div>
+  );
+};
 
 const Item = ({ item }: { item: NumerologyReportItem }) => (
   <article className="numreport-item">
