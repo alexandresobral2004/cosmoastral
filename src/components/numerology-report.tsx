@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { apiService } from '../services/api';
 import type { NumerologyReport } from '../services/api';
+import { StoryControl, StoryPart, useNumerologyStory } from './numerology/story';
 import { LifeTimeline } from './numerology/life-timeline';
 import { ReportHero } from './numerology/report-hero';
 import { ReportNav } from './numerology/report-nav';
@@ -46,7 +47,12 @@ const citedWorks = (report: NumerologyReport): Array<{ key: string; autor: strin
   return Array.from(found.values());
 };
 
-export const ReportContent = ({ report }: { report: NumerologyReport }) => (
+export const ReportContent = ({ report }: { report: NumerologyReport }) => {
+  const storyState = useNumerologyStory();
+  const sectionIds = new Set(report.secoes.map(section => section.id));
+  const partsAfter = (sectionId: string) => (storyState.story?.partes ?? []).filter(p => p.secao === sectionId);
+  const orphanParts = (storyState.story?.partes ?? []).filter(p => !sectionIds.has(p.secao));
+  return (
   <div className="nr">
     <ReportHero report={report} />
     <ReportNav sections={report.secoes} />
@@ -69,8 +75,17 @@ export const ReportContent = ({ report }: { report: NumerologyReport }) => (
       </details>
     </aside>
     <LifeTimeline report={report} />
+    <StoryControl {...storyState} />
     {report.secoes.map((section, index) => (
-      <ReportSection key={section.id} section={section} index={index} />
+      <React.Fragment key={section.id}>
+        <ReportSection section={section} index={index} />
+        {partsAfter(section.id).map(part => (
+          <StoryPart key={part.id} part={part} />
+        ))}
+      </React.Fragment>
+    ))}
+    {orphanParts.map(part => (
+      <StoryPart key={part.id} part={part} />
     ))}
     <section className="nr-refs" aria-labelledby="nr-refs-title">
       <h3 id="nr-refs-title" className="nr-block-title">Obras citadas</h3>
@@ -84,7 +99,8 @@ export const ReportContent = ({ report }: { report: NumerologyReport }) => (
       <p className="nr-cite">{report.fonte.natureza}</p>
     </section>
   </div>
-);
+  );
+};
 
 export const NumerologyReportView = () => {
   const [report, setReport] = useState<NumerologyReport | null>(null);

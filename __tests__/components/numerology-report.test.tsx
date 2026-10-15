@@ -5,7 +5,7 @@ import { NumerologyReportView } from '@/components/numerology-report';
 import { apiService } from '@/services/api';
 
 jest.mock('@/services/api', () => ({
-  apiService: { getNumerologyReport: jest.fn() },
+  apiService: { getNumerologyReport: jest.fn(), getNumerologyStory: jest.fn(), generateNumerologyStory: jest.fn() },
 }));
 
 const fonte = { obra: 'Numerologia Pitagórica', autor: 'Roberto Machado (ABRAN)', paginas: 'pp. 34-35' };
@@ -73,6 +73,11 @@ const report = {
     { id: 'futuro', titulo: 'O que vem pela frente (futuro)', itens: [] },
   ],
 };
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  (apiService.getNumerologyStory as jest.Mock).mockResolvedValue({ partes: [], completa: false });
+});
 
 const openReport = async () => {
   (apiService.getNumerologyReport as jest.Mock).mockResolvedValue(report);
@@ -145,5 +150,49 @@ describe('NumerologyReportView', () => {
     await userEvent.click(screen.getByRole('button', { name: /ver relatório detalhado/i }));
     await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent(/não foi possível montar o relatório/i));
     expect(screen.getByRole('button', { name: /ver relatório detalhado/i })).toBeEnabled();
+  });
+
+  describe('história do mapa por IA', () => {
+    const ausentes = ['retrato', 'passado', 'presente', 'futuro', 'fio'].map(id => ({ id, titulo: id, secao: 'destino', estado: 'ausente' }));
+    const prontas = [
+      { id: 'retrato', titulo: 'Quem você é', secao: 'destino', estado: 'pronta', texto: 'Você busca liberdade (Machado, p. 39).', descartados: 1 },
+      { id: 'passado', titulo: 'O que você já viveu', secao: 'passado', estado: 'pronta', texto: 'Fase vivida (Machado, p. 57).', descartados: 0 },
+    ];
+
+    beforeEach(() => {
+      (apiService.getNumerologyStory as jest.Mock).mockResolvedValue({ partes: ausentes, completa: false });
+    });
+
+    it('só gera a história quando a pessoa pede e mostra cada parte', async () => {
+      (apiService.generateNumerologyStory as jest.Mock).mockResolvedValue({ partes: prontas, completa: true });
+      await openReport();
+      expect(apiService.generateNumerologyStory).not.toHaveBeenCalled();
+
+      await userEvent.click(await screen.findByRole('button', { name: /escrever a história do meu mapa/i }));
+      expect(await screen.findByRole('heading', { name: 'Quem você é' })).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: 'O que você já viveu' })).toBeInTheDocument();
+      expect(screen.getByText(/1 descartado\)/)).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /escrever a história|atualizar a história/i })).not.toBeInTheDocument();
+    });
+
+    it('mostra a história já salva sem gerar de novo e oferece atualizar o que ficou velho', async () => {
+      (apiService.getNumerologyStory as jest.Mock).mockResolvedValue({
+        partes: [{ ...prontas[0], estado: 'desatualizada' }, { ...ausentes[1] }],
+        completa: false,
+      });
+      await openReport();
+      expect(await screen.findByText(/Você busca liberdade/)).toBeInTheDocument();
+      expect(screen.getByText(/desatualizada/i)).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /atualizar a história/i })).toBeEnabled();
+      expect(apiService.generateNumerologyStory).not.toHaveBeenCalled();
+    });
+
+    it('avisa quando não consegue escrever e permite tentar de novo', async () => {
+      (apiService.generateNumerologyStory as jest.Mock).mockRejectedValue(new Error('x'));
+      await openReport();
+      await userEvent.click(await screen.findByRole('button', { name: /escrever a história do meu mapa/i }));
+      await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent(/não foi possível escrever a história/i));
+      expect(screen.getByRole('button', { name: /escrever a história do meu mapa/i })).toBeEnabled();
+    });
   });
 });

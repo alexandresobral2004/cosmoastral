@@ -1,9 +1,15 @@
 import type { HttpClient } from './http-client';
-import type { NumerologyAiInterpretation, NumerologyReport } from './types';
+import type { NumerologyReport, NumerologyStory } from './types';
 
 export const createNumerologyApi = (http: HttpClient) => ({
-  async getNumerologyReportInterpretation(): Promise<NumerologyAiInterpretation> {
-    return await http.request<NumerologyAiInterpretation>('/api/numerology/report/interpretation', { method: 'POST' }, 120000);
+  /** História do mapa já salva (não gera nada). */
+  async getNumerologyStory(): Promise<NumerologyStory> {
+    return await http.request<NumerologyStory>('/api/numerology/report/story', {}, 30000);
+  },
+
+  /** Escreve só as partes ausentes ou desatualizadas e devolve o estado completo. */
+  async generateNumerologyStory(): Promise<NumerologyStory> {
+    return await http.request<NumerologyStory>('/api/numerology/report/story', { method: 'POST' }, 240000);
   },
 
   async getNumerologyReport(): Promise<NumerologyReport> {

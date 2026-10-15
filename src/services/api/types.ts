@@ -149,9 +149,20 @@ export interface NumerologyReport {
   secoes: NumerologyReportSection[];
 }
 
-export interface NumerologyAiInterpretation {
-  interpretacao: string;
-  descartados: number;
-  gerado_por: string;
-  fontes: Array<{ id: string; citacao: string; obra: string }>;
+export interface NumerologyStoryPart {
+  id: string;
+  titulo: string;
+  /** Seção do relatório depois da qual a parte aparece. */
+  secao: string;
+  estado: 'pronta' | 'desatualizada' | 'ausente';
+  texto?: string;
+  descartados?: number;
+  verificado_por_jev?: boolean;
+  fontes?: Array<{ id: string; citacao: string; obra: string }>;
+  gerado_por?: string | null;
+}
+
+export interface NumerologyStory {
+  partes: NumerologyStoryPart[];
+  completa: boolean;
 }
