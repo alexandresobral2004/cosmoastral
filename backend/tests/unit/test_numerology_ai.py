@@ -128,7 +128,7 @@ def test_parte_sem_fonte_suficiente_para_a_cadeia_e_guarda_o_que_ja_foi_escrito(
 
     def generate(**kwargs):
         n["i"] += 1
-        return "Texto solto sem fonte.\n\nOutro solto." if n["i"] == 2 else "Com fonte. [F1]\n\nOutra com fonte. [F1]"
+        return "Texto solto sem fonte.\n\nOutro solto." if n["i"] in (2, 3, 4) else "Com fonte. [F1]\n\nOutra com fonte. [F1]"
 
     changed, error = ai.refresh(report, {}, generate)
     assert list(changed) == ["retrato"] and "Passado" not in (error or "") and "O que você já viveu" in error
@@ -174,3 +174,28 @@ def test_cada_parte_da_historia_diz_o_que_veio_mostrar_e_o_fecho_nao_reconta():
     assert "sem recontar" in fio.tarefa and "Não repita" in fio.tarefa
     # a frase da tela não entra no prompt nem no hash
     assert all(p.proposito not in p.tarefa for p in ai.PARTS)
+
+
+def test_uma_geracao_ruim_nao_derruba_a_parte_mas_duas_sim():
+    report = _report()
+    part = ai.PARTS[0]
+    sources = [s for s in ai.build_sources(report) if s["secao"] in part.fontes]
+    answers = iter(["Sem fonte.\n\nOutra sem fonte.", "Ainda sem.\n\nSem fonte.", "Com fonte. [F1]\n\nOutra com fonte. [F1]"])
+    result = ai.write_part(part, report, sources, [], lambda **_: next(answers))
+    assert result["texto"].count("Woodward") == 0 and "Com fonte." in result["texto"]
+    try:
+        ai.write_part(part, report, sources, [], lambda **_: "Sem fonte.\n\nOutra sem fonte.")
+    except ValueError:
+        return
+    raise AssertionError("duas gerações sem fonte devem falhar")
+
+
+def test_cada_parte_ve_so_as_partes_anteriores_mesmo_com_posteriores_velhas():
+    report = _report()
+    saved, _ = ai.refresh(report, {}, _gen(report, []))
+    stale = {k: {**v, "input_hash": "velho"} for k, v in saved.items()}
+    calls = []
+    ai.refresh(report, stale, _gen(report, calls))
+    futuro = next(c["user_prompt"] for c, p in zip(calls, ai.PARTS) if p.id == "futuro")
+    assert "O fio da sua história" not in futuro and "O que vem pela frente" not in futuro
+    assert "O que você vive agora" in futuro

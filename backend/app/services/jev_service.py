@@ -14,7 +14,7 @@ from app.core.config import settings
 logger = logging.getLogger(__name__)
 
 URL = "https://api.typesafe.ai/v1/systemone"
-MIN_CONFIDENCE = 0.6
+MIN_CONFIDENCE = 0.7
 
 QUESTION = {
     "type": "choice",

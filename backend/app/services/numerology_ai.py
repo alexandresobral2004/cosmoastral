@@ -22,7 +22,7 @@ REGRAS INEGOCIÁVEIS
 8. Se houver JÁ ESCRITO, é o que as outras partes da história já contaram: não repita as ideias nem as frases; continue a história a partir delas.
 
 FORMATO
-Português do Brasil, em Markdown, sem títulos e sem listas: de 2 a 4 parágrafos curtos. Todo parágrafo que traz significado termina com marcador(es) de fonte no formato [F3]; nunca cite autor ou página entre parênteses."""
+Português do Brasil, em Markdown, sem títulos e sem listas: de 3 a 4 parágrafos curtos. Todo parágrafo que traz significado termina com marcador(es) de fonte no formato [F3]; nunca cite autor ou página entre parênteses."""
 
 
 @dataclass(frozen=True)
@@ -55,7 +55,7 @@ PARTS: Tuple[Part, ...] = (
          "sem previsões de fatos.",
          proposito="Mostra as tendências das próximas fases, para você se preparar."),
     Part("fio", "O fio da sua história", "foco", (),
-         "Escreva o FECHAMENTO, sem recontar as fases: em 2 ou 3 parágrafos curtos, mostre SÓ o que liga o retrato, o passado, o "
+         "Escreva o FECHAMENTO, sem recontar as fases: em 3 parágrafos curtos, mostre SÓ o que liga o retrato, o passado, o "
          "presente e o futuro (o que se repete de uma fase para outra e o que muda) e termine com uma orientação para levar. "
          "Não repita ciclos, desafios nem anos já citados nas outras partes. Use só as fontes listadas (as já citadas nas outras "
          "partes); não traga significados novos. Cada parágrafo é construído sobre 2 ou 3 fontes e termina com os marcadores "
@@ -219,12 +219,15 @@ def write_part(part: Part, report: Dict, sources: List[Dict], written: List[Tupl
     """Pede uma parte à IA e valida. `generate` é provider.generate_text; `check_many` (o Jev) é opcional;
     `facts` substitui os dados padrão da história (usado pelas dívidas cármicas)."""
     facts = facts if facts is not None else build_facts(report, part)
-    raw = generate(system_prompt=RULES, user_prompt=build_user_prompt(part, facts, sources, written),
-                   temperature=0.3, max_tokens=1200)
-    verdicts = jev_verdicts(raw, sources, facts, check_many) if check_many else None
-    text, dropped = validate(raw, sources, verdicts)
-    body = [b for b in re.split(r"\n\s*\n", text) if b.strip() and not b.lstrip().startswith("#")]
-    if len(body) < 2:
+    prompt = build_user_prompt(part, facts, sources, written)
+    for attempt in range(3):  # uma geração ruim isolada não derruba a parte: tenta de novo
+        raw = generate(system_prompt=RULES, user_prompt=prompt, temperature=0.3, max_tokens=1200)
+        verdicts = jev_verdicts(raw, sources, facts, check_many) if check_many else None
+        text, dropped = validate(raw, sources, verdicts)
+        body = [b for b in re.split(r"\n\s*\n", text) if b.strip() and not b.lstrip().startswith("#")]
+        if len(body) >= 2:
+            break
+    else:
         raise ValueError(f"A IA não devolveu a parte '{part.titulo}' com fonte suficiente")
     used = sorted({i for i in MARKER.findall(raw)}, key=int)
     return {
@@ -261,8 +264,9 @@ def refresh(report: Dict, saved: Dict[str, Dict], generate: Callable[..., str],
         row = rows.get(part.id)
         if row and row["input_hash"] == current[part.id]:
             continue
-        mine = part_sources(part, sources, [rows[p.id] for p in PARTS if p.id in rows and p.id != part.id])
-        written = [(p.titulo, rows[p.id]["texto"]) for p in PARTS if p.id in rows and p.id != part.id]
+        earlier = [p for p in PARTS[:PARTS.index(part)] if p.id in rows]  # só o que vem antes; as posteriores podem estar velhas
+        mine = part_sources(part, sources, [rows[p.id] for p in earlier])
+        written = [(p.titulo, rows[p.id]["texto"]) for p in earlier]
         try:
             result = write_part(part, report, mine, written, generate, check_many)
         except ValueError as e:
