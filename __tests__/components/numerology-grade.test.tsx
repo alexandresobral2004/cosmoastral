@@ -53,6 +53,8 @@ describe('Grade', () => {
     render(<Grade grade={grade} />);
     const svg = screen.getByRole('img', { name: /losango do mapa/i });
     expect(svg).toHaveAttribute('aria-label', expect.stringContaining('Realização 1: 3, até 32 anos · 2013'));
+    expect(svg).toHaveAttribute('aria-label', expect.stringContaining('Realização 4: 2, a partir dos 51 anos · 2032'));
+    expect(svg).toHaveAttribute('aria-label', expect.not.stringContaining('59'));
     expect(svg).toHaveAttribute('aria-label', expect.stringContaining('Desafios: 1, 1, 0, 0'));
   });
 });

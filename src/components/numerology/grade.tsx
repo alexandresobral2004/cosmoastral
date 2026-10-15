@@ -1,5 +1,5 @@
 import React from 'react';
-import type { NumerologyGrade } from '../../services/api';
+import type { NumerologyGrade, NumerologyGradePinnacle } from '../../services/api';
 
 const chain = (numbers: number[]) => numbers.join(' → ');
 
@@ -18,7 +18,9 @@ const Diamond = ({ grade }: { grade: NumerologyGrade }) => {
     ['month', 'r4'], ['year', 'r4'], ['month', 'd1'], ['day', 'd1'], ['day', 'd2'], ['year', 'd2'],
     ['d1', 'd3'], ['d2', 'd3'], ['d3', 'd4'],
   ];
-  const label = (p?: { number: number; end_age: number; end_year: number }) => (p ? `até ${p.end_age} anos · ${p.end_year}` : '');
+  // as três primeiras terminam em idades fixas; a quarta segue até o fim da vida (o desenho do PDF marca 59, mas o relatório não)
+  const label = (p?: NumerologyGradePinnacle, last = false) =>
+    p ? (last ? `a partir dos ${p.start_age} anos · ${p.start_year}` : `até ${p.end_age} anos · ${p.end_year}`) : '';
   const draw = (id: keyof typeof nodes, value: number | undefined, kind: 'base' | 'real' | 'desafio', caption?: string, side: 'left' | 'right' | 'center' = 'center') => {
     const { x, y } = nodes[id];
     return (
@@ -31,13 +33,13 @@ const Diamond = ({ grade }: { grade: NumerologyGrade }) => {
       </g>
     );
   };
-  const summary = grade.realizacoes.map((p, i) => `Realização ${i + 1}: ${p.number}, ${label(p)}`).join('; ');
+  const summary = grade.realizacoes.map((p, i) => `Realização ${i + 1}: ${p.number}, ${label(p, i === grade.realizacoes.length - 1)}`).join('; ');
   return (
     <svg viewBox="-70 0 460 470" className="nr-diamond" role="img" aria-label={`Losango do mapa. ${summary}. Desafios: ${grade.desafios.join(', ')}.`}>
       {links.map(([a, b]) => (
         <line key={`${a}-${b}`} x1={nodes[a].x} y1={nodes[a].y} x2={nodes[b].x} y2={nodes[b].y} className="nr-dia-line" />
       ))}
-      {draw('r4', r4?.number, 'real', label(r4), 'right')}
+      {draw('r4', r4?.number, 'real', label(r4, true), 'right')}
       {draw('r3', r3?.number, 'real', label(r3), 'right')}
       {draw('r1', r1?.number, 'real', label(r1), 'left')}
       {draw('r2', r2?.number, 'real', label(r2), 'right')}
@@ -148,7 +150,7 @@ export const Grade = ({ grade }: { grade: NumerologyGrade }) => {
         <div className="nr-grade-card nr-grade-diamond">
           <h4 className="nr-block-title">Losango do mapa</h4>
           <Diamond grade={grade} />
-          <p className="nr-cite">Em cima, as quatro realizações com a idade em que terminam; no meio, as partes da data de nascimento (mês, dia e ano); embaixo, os desafios.</p>
+          <p className="nr-cite">Em cima, as quatro realizações com a idade em que terminam (a quarta segue até o fim da vida); no meio, as partes da data de nascimento (mês, dia e ano); embaixo, os desafios.</p>
         </div>
       </div>
     </section>
