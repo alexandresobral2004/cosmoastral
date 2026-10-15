@@ -42,4 +42,24 @@ describe('modo de autenticação', () => {
     expect(init.credentials).toBe('include');
     expect(init.headers.Authorization).toBeUndefined();
   });
+
+  it("modo 'cookie' consulta usuário e mapa mesmo sem token legível (regressão: ficava em 'complete o cadastro')", async () => {
+    const api = await carregar('cookie');
+    (global.fetch as jest.Mock).mockClear();
+
+    await api.getCurrentUser();
+    await api.getUserBirthChart();
+
+    expect((global.fetch as jest.Mock).mock.calls.map((c) => c[0])).toEqual(
+      expect.arrayContaining([expect.stringContaining('/api/auth/me'), expect.stringContaining('/api/auth/birth-chart')])
+    );
+  });
+
+  it("modo 'token' sem token não chama a API", async () => {
+    const api = await carregar();
+    (global.fetch as jest.Mock).mockClear();
+
+    expect(await api.getUserBirthChart()).toBeNull();
+    expect(global.fetch).not.toHaveBeenCalled();
+  });
 });

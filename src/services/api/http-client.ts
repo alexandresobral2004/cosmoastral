@@ -50,6 +50,11 @@ export class HttpClient {
     return localStorage.getItem('auth_token');
   }
 
+  /** Há credencial para tentar? No modo cookie o JS não vê o token, então sempre vale tentar. */
+  hasCredentials(): boolean {
+    return AUTH_MODE === 'cookie' || this.getAuthToken() !== null;
+  }
+
   /** Guarda o token só no modo 'token'; no modo 'cookie' o backend já definiu o cookie httpOnly. */
   storeToken(token: string): void {
     if (AUTH_MODE === 'token') {

@@ -57,8 +57,7 @@ export const createAuthApi = (http: HttpClient) => ({
   },
 
   async getCurrentUser(): Promise<any> {
-    const token = http.getAuthToken();
-    if (!token) {
+    if (!http.hasCredentials()) {
       return null;
     }
 
@@ -70,8 +69,7 @@ export const createAuthApi = (http: HttpClient) => ({
   },
 
   async getUserBirthChart(): Promise<BirthChartResponse | null> {
-    const token = http.getAuthToken();
-    if (!token) {
+    if (!http.hasCredentials()) {
       return null;
     }
 
