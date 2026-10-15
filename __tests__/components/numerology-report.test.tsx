@@ -5,7 +5,7 @@ import { NumerologyReportView } from '@/components/numerology-report';
 import { apiService } from '@/services/api';
 
 jest.mock('@/services/api', () => ({
-  apiService: { getNumerologyReport: jest.fn(), getNumerologyStory: jest.fn(), generateNumerologyStory: jest.fn() },
+  apiService: { getNumerologyReport: jest.fn(), getNumerologyStory: jest.fn(), generateNumerologyStory: jest.fn(), getKarmicDebts: jest.fn() },
 }));
 
 const fonte = { obra: 'Numerologia Pitagórica', autor: 'Roberto Machado (ABRAN)', paginas: 'pp. 34-35' };
@@ -77,12 +77,13 @@ const report = {
 beforeEach(() => {
   jest.clearAllMocks();
   (apiService.getNumerologyStory as jest.Mock).mockResolvedValue({ partes: [], completa: false });
+  (apiService.getKarmicDebts as jest.Mock).mockResolvedValue({ conceito: null, dividas: [] });
 });
 
 const openReport = async () => {
   (apiService.getNumerologyReport as jest.Mock).mockResolvedValue(report);
   render(<NumerologyReportView />);
-  await userEvent.click(screen.getByRole('button', { name: /ver relatório detalhado/i }));
+  await userEvent.click(screen.getByRole('button', { name: /gerar o meu mapa numerológico/i }));
   await waitFor(() => expect(screen.getByRole('heading', { level: 2, name: 'Ana Maria Lima' })).toBeInTheDocument());
 };
 
@@ -91,7 +92,7 @@ describe('NumerologyReportView', () => {
     (apiService.getNumerologyReport as jest.Mock).mockResolvedValue(report);
     render(<NumerologyReportView />);
     expect(apiService.getNumerologyReport).not.toHaveBeenCalled();
-    expect(screen.getByRole('heading', { name: /relatório detalhado: passado, presente e futuro/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: /os números que regem a sua vida/i })).toBeInTheDocument();
   });
 
   it('mostra a capa com os quatro números principais e a data de nascimento', async () => {
@@ -146,9 +147,9 @@ describe('NumerologyReportView', () => {
   it('mostra erro e permite tentar de novo', async () => {
     (apiService.getNumerologyReport as jest.Mock).mockRejectedValue(new Error('falha'));
     render(<NumerologyReportView />);
-    await userEvent.click(screen.getByRole('button', { name: /ver relatório detalhado/i }));
+    await userEvent.click(screen.getByRole('button', { name: /gerar o meu mapa numerológico/i }));
     await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent(/não foi possível montar o relatório/i));
-    expect(screen.getByRole('button', { name: /ver relatório detalhado/i })).toBeEnabled();
+    expect(screen.getByRole('button', { name: /gerar o meu mapa numerológico/i })).toBeEnabled();
   });
 
   describe('história do mapa por IA', () => {

@@ -2,34 +2,14 @@ import React, { useState } from 'react';
 import { apiService } from '../services/api';
 import type { NumerologyReport } from '../services/api';
 import { StoryControl, StoryPart, useNumerologyStory } from './numerology/story';
+import { KarmicDebts } from './numerology/karmic-debts';
+import { NumerologyLanding } from './numerology/landing';
 import { LifeTimeline } from './numerology/life-timeline';
 import { ReportHero } from './numerology/report-hero';
 import { ReportNav } from './numerology/report-nav';
 import { ReportSection } from './numerology/report-section';
 import { shortAuthor } from './numerology/report-meta';
 import '../styles/numerology-report.css';
-
-const Teaser = ({ loading, failed, onOpen }: { loading: boolean; failed: boolean; onOpen: () => void }) => (
-  <section className="nr-teaser" aria-labelledby="nr-teaser-title">
-    <div className="nr-teaser-bg" aria-hidden="true" />
-    <div className="nr-teaser-inner">
-      <p className="nr-eyebrow">Numerologia pitagórica</p>
-      <h2 id="nr-teaser-title" className="nr-teaser-title">Relatório detalhado: passado, presente e futuro</h2>
-      <p className="nr-teaser-text">
-        Uma leitura completa do seu mapa, com o que está nas entrelinhas de cada número, a leitura pelo seu nome e a orientação para
-        o seu momento atual. Cada trecho traz a obra e a página de origem.
-      </p>
-      <button type="button" className="nr-btn nr-btn-primary" onClick={onOpen} disabled={loading} aria-busy={loading}>
-        {loading ? 'Montando relatório…' : 'Ver relatório detalhado'}
-      </button>
-      {failed && (
-        <p className="nr-error" role="alert">
-          Não foi possível montar o relatório agora. Tente novamente.
-        </p>
-      )}
-    </div>
-  </section>
-);
 
 /** Obras citadas no relatório, sem repetição, para a lista de referências. */
 const citedWorks = (report: NumerologyReport): Array<{ key: string; autor: string; obra: string }> => {
@@ -87,6 +67,7 @@ export const ReportContent = ({ report }: { report: NumerologyReport }) => {
     {orphanParts.map(part => (
       <StoryPart key={part.id} part={part} />
     ))}
+    <KarmicDebts />
     <section className="nr-refs" aria-labelledby="nr-refs-title">
       <h3 id="nr-refs-title" className="nr-block-title">Obras citadas</h3>
       <ul>
@@ -102,7 +83,13 @@ export const ReportContent = ({ report }: { report: NumerologyReport }) => {
   );
 };
 
-export const NumerologyReportView = () => {
+interface NumerologyReportViewProps {
+  language?: 'pt' | 'en';
+  onBack?: () => void;
+}
+
+/** Página da numerologia: a página inicial e, depois de pedir, o relatório detalhado. */
+export const NumerologyReportView = ({ language = 'pt', onBack = () => undefined }: NumerologyReportViewProps) => {
   const [report, setReport] = useState<NumerologyReport | null>(null);
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -120,8 +107,26 @@ export const NumerologyReportView = () => {
   };
 
   if (!report) {
-    return <Teaser loading={loading} failed={failed} onOpen={load} />;
+    return (
+      <NumerologyLanding
+        language={language}
+        loading={loading}
+        error={failed ? 'Não foi possível montar o relatório agora. Tente novamente.' : ''}
+        onGenerate={load}
+        onBack={onBack}
+      />
+    );
   }
 
-  return <ReportContent report={report} />;
+  return (
+    <>
+      <div className="nr-backbar">
+        <button type="button" className="nr-btn nr-btn-outline" onClick={onBack}>
+          <span aria-hidden="true">← </span>
+          Voltar
+        </button>
+      </div>
+      <ReportContent report={report} />
+    </>
+  );
 };
