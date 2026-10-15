@@ -1,5 +1,5 @@
 import type { HttpClient } from './http-client';
-import type { NumerologyReport, NumerologyStory } from './types';
+import type { NumerologyKarmicDebt, NumerologyKarmicDebts, NumerologyReport, NumerologyStory } from './types';
 
 export const createNumerologyApi = (http: HttpClient) => ({
   /** História do mapa já salva (não gera nada). */
@@ -10,6 +10,17 @@ export const createNumerologyApi = (http: HttpClient) => ({
   /** Escreve só as partes ausentes ou desatualizadas e devolve o estado completo. */
   async generateNumerologyStory(): Promise<NumerologyStory> {
     return await http.request<NumerologyStory>('/api/numerology/report/story', { method: 'POST' }, 240000);
+  },
+
+  /** Dívidas cármicas: o que a obra diz de cada uma e a interpretação por IA já salva (não gera nada). */
+  async getKarmicDebts(): Promise<NumerologyKarmicDebts> {
+    return await http.request<NumerologyKarmicDebts>('/api/numerology/karmic-debts', {}, 30000);
+  },
+
+  /** Escreve (ou devolve a já salva) a interpretação de uma dívida cármica. */
+  async interpretKarmicDebt(number: number): Promise<NumerologyKarmicDebt> {
+    return await http.request<NumerologyKarmicDebt>(
+      `/api/numerology/karmic-debts/${number}/interpretation`, { method: 'POST' }, 120000);
   },
 
   async getNumerologyReport(): Promise<NumerologyReport> {

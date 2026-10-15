@@ -166,3 +166,28 @@ export interface NumerologyStory {
   partes: NumerologyStoryPart[];
   completa: boolean;
 }
+
+export interface NumerologyKarmicDebtBlock {
+  titulo: string;
+  texto: string;
+  fonte: { obra: string; autor: string; paginas: string };
+}
+
+export interface NumerologyKarmicDebt {
+  numero: number;
+  fracao: string;
+  tema: string;
+  origens: string[];
+  blocos: NumerologyKarmicDebtBlock[];
+  estado: 'pronta' | 'desatualizada' | 'ausente';
+  texto?: string;
+  descartados?: number;
+  verificado_por_jev?: boolean;
+  fontes?: Array<{ id: string; citacao: string; obra: string }>;
+  gerado_por?: string | null;
+}
+
+export interface NumerologyKarmicDebts {
+  conceito: NumerologyKarmicDebtBlock;
+  dividas: NumerologyKarmicDebt[];
+}
