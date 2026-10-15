@@ -118,7 +118,7 @@ export interface NumerologyReportItem {
 export interface NumerologyReportSection {
   id: string;
   titulo: string;
-  introducao?: { texto: string; fonte: NumerologyReportSource };
+  introducao?: { texto: string; fonte?: NumerologyReportSource };
   itens: NumerologyReportItem[];
 }
 
@@ -127,6 +127,7 @@ export interface NumerologyReport {
   data_nascimento: string;
   idade: number;
   metodo: string;
+  nota_metodo?: { texto: string; fonte: NumerologyReportSource };
   aviso: string;
   fonte: { obra: string; autor: string; edicao: string; natureza: string };
   mapa: Record<string, unknown>;

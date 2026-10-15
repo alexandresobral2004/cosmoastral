@@ -14,13 +14,21 @@ from typing import Dict, List, Optional
 
 from app.services.numerology_calculator import NumerologyCalculator as N
 
-BOOK_PATH = Path(__file__).resolve().parents[2] / "docs" / "numerologia" / "sintese_numerologia_pitagorica.json"
+DOCS_DIR = Path(__file__).resolve().parents[2] / "docs" / "numerologia"
+BOOK_PATH = DOCS_DIR / "sintese_numerologia_pitagorica.json"
+SYMBOLISM_PATH = DOCS_DIR / "sintese_simbolismo_numerico.json"
 MASTER = (11, 22)
 
 
 @lru_cache(maxsize=1)
 def load_book() -> Dict:
     with open(BOOK_PATH, encoding="utf-8") as f:
+        return json.load(f)
+
+
+@lru_cache(maxsize=1)
+def load_symbolism() -> Dict:
+    with open(SYMBOLISM_PATH, encoding="utf-8") as f:
         return json.load(f)
 
 
@@ -130,11 +138,22 @@ def current_age(birth_date: datetime, today: date) -> int:
 
 # ---------------------------------------------------------------- textos (sempre do livro)
 
-def _cite(pages: List[int]) -> Dict:
-    book = load_book()["fonte"]
-    pages = sorted(set(pages))
-    label = f"p. {pages[0]}" if len(pages) == 1 or pages[0] == pages[-1] else f"pp. {pages[0]}-{pages[-1]}"
-    return {"obra": book["obra"], "autor": book["autor"], "paginas": label}
+def _pages_label(pages: List[int]) -> str:
+    """Agrupa só páginas seguidas: [15, 16, 138] -> "pp. 15-16 e 138"."""
+    runs: List[List[int]] = []
+    for page in sorted(set(pages)):
+        if runs and page == runs[-1][-1] + 1:
+            runs[-1].append(page)
+        else:
+            runs.append([page])
+    parts = [str(r[0]) if len(r) == 1 else f"{r[0]}-{r[-1]}" for r in runs]
+    label = parts[0] if len(parts) == 1 else ", ".join(parts[:-1]) + " e " + parts[-1]
+    return ("p. " if len(runs) == 1 and len(runs[0]) == 1 else "pp. ") + label
+
+
+def _cite(pages: List[int], source: Optional[Dict] = None) -> Dict:
+    source = source or load_book()["fonte"]
+    return {"obra": source["obra"], "autor": source["autor"], "paginas": _pages_label(pages)}
 
 
 def vibration_blocks(number: int) -> List[Dict]:
@@ -223,6 +242,29 @@ def build_report(full_name: str, birth_date: datetime, today: Optional[date] = N
         "itens": [number_item("Caminho do Destino", mapa["caminho_do_destino"])],
     })
 
+    symbolism = load_symbolism()
+    where: Dict[int, List[str]] = {}
+    for label, key in (("Motivação", "motivacao"), ("Eu Íntimo", "eu_intimo"), ("Expressão", "expressao"),
+                       ("Caminho do Destino", "caminho_do_destino")):
+        where.setdefault(mapa[key], []).append(label)
+    symbolic_items = []
+    for number, labels in sorted(where.items()):
+        entry = symbolism["numeros"].get(str(number))
+        if not entry:
+            continue
+        symbolic_items.append({
+            "rotulo": f"Número {number}: " + ", ".join(labels),
+            "numero": number,
+            "blocos": [{"tipo": "simbolo", "titulo": "Leitura simbólica", "texto": entry["simbolo"],
+                        "fonte": _cite(entry["paginas"], symbolism["fonte"])}],
+        })
+    sections.append({
+        "id": "simbolismo", "titulo": "Leitura simbólica dos seus números",
+        "introducao": {"texto": "Complemento de outra tradição (hermética, de base cabalística) sobre o significado simbólico "
+                                "dos números. Não altera o cálculo, que segue a numerologia pitagórica."},
+        "itens": symbolic_items,
+    })
+
     phases = (("passado", "O que já foi vivido (passado)"), ("presente", "O que você vive agora (presente)"),
               ("futuro", "O que vem pela frente (futuro)"))
     for kind_filter, title in phases:
@@ -261,6 +303,11 @@ def build_report(full_name: str, birth_date: datetime, today: Optional[date] = N
         "metodo": "Cálculo conforme o capítulo 3 da obra citada (págs. 51-59): cada nome reduzido a 1 dígito antes de somar; "
                   "11 e 22 não são reduzidos no fim da soma; Anos Pessoais de aniversário a aniversário.",
         "fonte": book["fonte"],
+        "nota_metodo": {
+            "texto": load_symbolism()["nota_metodo"]["texto"]
+            + " Por isso este relatório mantém a tabela pitagórica para calcular e usa outras tradições apenas como leitura simbólica.",
+            "fonte": _cite(load_symbolism()["nota_metodo"]["paginas"], load_symbolism()["nota_metodo"]),
+        },
         "aviso": aviso,
         "mapa": mapa,
         "secoes": sections,

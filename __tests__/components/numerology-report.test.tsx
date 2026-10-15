@@ -15,6 +15,7 @@ const report = {
   idade: 36,
   metodo: 'Cálculo conforme o capítulo 3.',
   aviso: 'Os textos sintetizam a obra.',
+  nota_metodo: { texto: 'Outras escolas usam outra tabela.', fonte: { obra: 'Numerologia Fácil', autor: 'Regina Maria Azevedo', paginas: 'pp. 14-18' } },
   fonte: { obra: 'x', autor: 'y', edicao: 'z', natureza: 'Síntese em palavras próprias.' },
   mapa: {},
   secoes: [
@@ -45,6 +46,8 @@ describe('NumerologyReportView', () => {
     expect(screen.getByText('O que você vive agora (presente)')).toBeInTheDocument();
     expect(screen.getByText('Texto de síntese.')).toBeInTheDocument();
     expect(screen.getByText(/pp\. 34-35/)).toBeInTheDocument();
+    expect(screen.getByText('Por que a tabela pitagórica')).toBeInTheDocument();
+    expect(screen.getByText(/pp\. 14-18/)).toBeInTheDocument();
     expect(screen.getByText('Nenhum período nesta fase.')).toBeInTheDocument();
   });
 

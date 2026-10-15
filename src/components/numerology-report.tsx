@@ -73,6 +73,16 @@ export const NumerologyReportView = () => {
         <h2 className="numreport-title">Relatório detalhado de {report.nome}</h2>
         <p className="numreport-text">{report.aviso}</p>
         <p className="numreport-method">{report.metodo}</p>
+        {report.nota_metodo && (
+          <div className="numreport-intro">
+            <h5 className="numreport-block-title">
+              <span className="numreport-marker" aria-hidden="true" />
+              Por que a tabela pitagórica
+            </h5>
+            <p className="numreport-text">{report.nota_metodo.texto}</p>
+            <Source fonte={report.nota_metodo.fonte} />
+          </div>
+        )}
       </AstroCard>
       {report.secoes.map(section => (
         <AstroCard key={section.id}>
@@ -80,7 +90,7 @@ export const NumerologyReportView = () => {
           {section.introducao && (
             <div className="numreport-intro">
               <p className="numreport-text">{section.introducao.texto}</p>
-              <Source fonte={section.introducao.fonte} />
+              {section.introducao.fonte && <Source fonte={section.introducao.fonte} />}
             </div>
           )}
           {section.itens.length === 0 && <p className="numreport-text">Nenhum período nesta fase.</p>}

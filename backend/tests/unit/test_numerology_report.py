@@ -64,3 +64,25 @@ def test_desafio_zero_tem_topico_proprio():
     blocks = nr.vibration_blocks(0)
     assert blocks[0]["titulo"] == "Desafio com Zero"
     assert blocks[0]["fonte"]["paginas"] == "pp. 173-174"
+
+
+def test_camada_simbolica_cita_outra_obra_e_nao_muda_o_calculo():
+    report = nr.build_report("Ana Maria Lima", datetime(1990, 3, 5), today=date(2026, 10, 15))
+    section = next(s for s in report["secoes"] if s["id"] == "simbolismo")
+    assert section["itens"]
+    for item in section["itens"]:
+        block = item["blocos"][0]
+        assert block["tipo"] == "simbolo"
+        assert block["fonte"]["autor"] == "José Laércio do Egito"
+        assert block["fonte"]["paginas"].startswith("p")
+    # o cálculo segue a mesma tabela pitagórica
+    assert report["mapa"] == nr.calculate_map("Ana Maria Lima", datetime(1990, 3, 5))
+    assert "pitagórica" in report["nota_metodo"]["texto"]
+    assert report["nota_metodo"]["fonte"]["autor"] == "Regina Maria Azevedo"
+
+
+def test_rotulo_de_paginas_nao_inventa_intervalo():
+    assert nr._pages_label([15, 16, 138]) == "pp. 15-16 e 138"
+    assert nr._pages_label([34]) == "p. 34"
+    assert nr._pages_label([34, 35]) == "pp. 34-35"
+    assert nr._pages_label([14, 18]) == "pp. 14 e 18"

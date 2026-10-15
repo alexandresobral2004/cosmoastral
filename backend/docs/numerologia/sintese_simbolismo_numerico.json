@@ -1,0 +1,68 @@
+{
+ "fonte": {
+  "obra": "Os Números",
+  "autor": "José Laércio do Egito",
+  "tradicao": "Hermetismo e tradição esotérica de base cabalística, usada aqui só como leitura simbólica complementar; o cálculo continua pitagórico.",
+  "natureza": "Síntese em palavras próprias das ideias da obra; não reproduz o texto original."
+ },
+ "numeros": {
+  "0": {
+   "simbolo": "O imanifesto: o plano em que nada existe para ser contado nem detectado. A tradição o vê como o nada cósmico de onde tudo procede.",
+   "paginas": [138, 151]
+  },
+  "1": {
+   "simbolo": "O princípio que existe, mas ainda não se manifesta nem é percebido por si só, porque falta um contraste que o revele. Todos os demais números são desdobramentos aparentes dele.",
+   "paginas": [12, 18]
+  },
+  "2": {
+   "simbolo": "A polaridade: o contraste que torna perceptível o que estava oculto no 1. Tem a mesma natureza do 1, em extremo oposto, como claro e escuro ou grande e pequeno, e sem o oposto nada tem existência para a consciência.",
+   "paginas": [14, 15]
+  },
+  "3": {
+   "simbolo": "A conscientização: do contraste entre dois polos nasce a percepção do todo. É a base do triângulo e da trindade, e também de passado, presente e futuro. Não existe sozinho, precisa de algo em que se manifestar, e rege sentimentos, sensações e intelecto.",
+   "paginas": [15, 16, 138]
+  },
+  "4": {
+   "simbolo": "A existência concreta no mundo material: estruturação, estabilidade e equilíbrio das coisas densas. Resulta de dois pares de polos e aparece nos quatro elementos, nos quatro pontos cardeais e nos quatro estados da matéria.",
+   "paginas": [82, 83, 138]
+  },
+  "5": {
+   "simbolo": "A vida e a interação do ser com o mundo. Quando um quinto elemento se soma aos quatro da matéria, surge o orgânico. É o símbolo da humanidade e, segundo a obra, um número que tende ao positivo.",
+   "paginas": [101, 102, 120]
+  },
+  "6": {
+   "simbolo": "O aperfeiçoamento do caráter: o ser humano como pedra bruta que, lapidada, vira um cubo de seis faces, e a primeira face é a percepção. Fala do trabalho de polir as próprias arestas.",
+   "paginas": [120, 121]
+  },
+  "7": {
+   "simbolo": "A natureza vibratória do universo e da criação. Une o 3, espiritual, ao 4, material, e é o número mais presente em mitos, lendas e fábulas.",
+   "paginas": [120, 138, 152]
+  },
+  "8": {
+   "simbolo": "O direcionamento e a orientação. É o dobro do 4, uma dose dupla de materialidade, e também novo começo e símbolo do infinito. Representa a sucessão de oitavas em que se pode subir ou descer, e a obra alerta que descer é mais fácil que subir.",
+   "paginas": [153, 154]
+  },
+  "9": {
+   "simbolo": "A vida como um todo e a plenitude: tripla manifestação (3 × 3), número da gestação humana e da inspiração. Multiplicado por si mesmo (81) volta a ser 9. Para a tradição cabalística, representa as sucessivas emanações do divino até o plano denso.",
+   "paginas": [157, 158]
+  },
+  "10": {
+   "simbolo": "A completitude: o fim de um ciclo e o retorno à unidade num novo ciclo. Soma 1+2+3+4, e também 4+6 (matéria e harmonia) e 3+7 (criador e criação).",
+   "paginas": [167, 168]
+  },
+  "11": {
+   "simbolo": "A segunda polarização: um novo ponto de partida, equivalente ao 2, mas com a experiência dos números anteriores. A obra o chama de número de poder e de força, mas também de luta interior, e observa que a numerologia pitagórica o trata como número mestre.",
+   "paginas": [168, 169]
+  },
+  "12": {
+   "simbolo": "O 3 vezes o 4: o espiritual que se manifesta no material, ligado à comunicação e ao ensinamento.",
+   "paginas": [160, 160]
+  }
+ },
+ "nota_metodo": {
+  "texto": "Além da escola pitagórica existem outras, como a hebraica (cabalística) e a caldeia. A cabalística atribui a certas letras valores de dezenas e até centenas, o que altera muito o resultado final depois da redução. A autora lembra ainda que cabala é uma tradição esotérica mais ampla e que a numerologia seria apenas uma de suas aplicações, não sinônimo dela.",
+  "obra": "Numerologia Fácil",
+  "autor": "Regina Maria Azevedo",
+  "paginas": [14, 18]
+ }
+}
