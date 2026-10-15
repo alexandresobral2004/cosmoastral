@@ -5,7 +5,6 @@ import { useLanguage } from '../i18n';
 import { OnboardingData } from './onboarding';
 import { AstroCard } from './astro-card';
 import { AstroButton } from './astro-button';
-import { formatGroqText } from '../utils/formatGroqText';
 import { NumerologyReportView } from './numerology-report';
 import { KarmicDebts } from './numerology/karmic-debts';
 import '../styles/numerology-section.css';
@@ -89,9 +88,7 @@ interface NumerologyMap {
 export const NumerologySection = ({ userData, onBack }: NumerologySectionProps) => {
   const { t, language } = useLanguage();
   const [numerologyMap, setNumerologyMap] = useState<NumerologyMap | null>(null);
-  const [interpretation, setInterpretation] = useState<string>('');
   const [isLoading, setIsLoading] = useState(false);
-  const [isLoadingInterpretation, setIsLoadingInterpretation] = useState(false);
   const [error, setError] = useState<string>('');
   const [quantitiesExplanation, setQuantitiesExplanation] = useState<string>('');
   const [isLoadingQuantities, setIsLoadingQuantities] = useState(false);
@@ -101,7 +98,6 @@ export const NumerologySection = ({ userData, onBack }: NumerologySectionProps) 
     try {
       setIsLoading(true);
       setError('');
-      setInterpretation(''); // Limpar interpretação anterior
       
       const result = await apiService.getNumerologyMap();
       setNumerologyMap(result);
@@ -115,37 +111,6 @@ export const NumerologySection = ({ userData, onBack }: NumerologySectionProps) 
         : 'Error calculating numerology map'));
     } finally {
       setIsLoading(false);
-    }
-  };
-
-  // Buscar interpretação numerológica
-  const fetchInterpretation = async () => {
-    if (!numerologyMap) {
-      setError(language === 'pt' 
-        ? 'Primeiro gere o mapa numerológico' 
-        : 'First generate the numerology map');
-      return;
-    }
-
-    try {
-      setIsLoadingInterpretation(true);
-      setError('');
-      
-      const result = await apiService.getNumerologyInterpretation({
-        language: language
-      });
-      
-      setInterpretation(result.interpretation);
-    } catch (err: any) {
-      // Log apenas em desenvolvimento
-      if (process.env.NODE_ENV === 'development') {
-        console.error('[Numerology] Erro ao buscar interpretação:', err);
-      }
-      setError(err.message || (language === 'pt' 
-        ? 'Erro ao gerar interpretação numerológica' 
-        : 'Error generating numerology interpretation'));
-    } finally {
-      setIsLoadingInterpretation(false);
     }
   };
 
@@ -1062,75 +1027,6 @@ export const NumerologySection = ({ userData, onBack }: NumerologySectionProps) 
               </div>
             </AstroCard>
           )}
-
-          {/* Botão para Gerar Interpretação */}
-          {!interpretation && !isLoadingInterpretation && (
-            <AstroCard>
-              <div style={{ textAlign: 'center', padding: '2rem' }}>
-                <div style={{ marginBottom: '1.5rem' }}>
-                  <UIIcons.BookOpen size={48} className="text-accent" style={{ margin: '0 auto 1rem' }} />
-                  <h3 style={{ 
-                    fontSize: '1.25rem', 
-                    fontWeight: '600', 
-                    color: 'hsl(var(--foreground))',
-                    marginBottom: '0.5rem'
-                  }}>
-                    {language === 'pt' ? 'Interpretação Numerológica Completa' : 'Complete Numerology Interpretation'}
-                  </h3>
-                  <p style={{ 
-                    fontSize: '0.875rem', 
-                    color: 'hsl(var(--muted-foreground))',
-                    lineHeight: '1.6',
-                    maxWidth: '500px',
-                    margin: '0 auto'
-                  }}>
-                    {language === 'pt' 
-                      ? 'Obtenha uma análise detalhada e inspiradora do seu mapa numerológico, incluindo pontos positivos, desafios e orientações práticas para cada número.'
-                      : 'Get a detailed and inspiring analysis of your numerology map, including positive points, challenges and practical guidance for each number.'}
-                  </p>
-                </div>
-                <AstroButton
-                  onClick={fetchInterpretation}
-                  variant="primary"
-                  size="md"
-                  disabled={isLoadingInterpretation}
-                >
-                  {isLoadingInterpretation ? (
-                    <>
-                      <UIIcons.Loader size={20} className="animate-spin" />
-                      {language === 'pt' ? 'Gerando...' : 'Generating...'}
-                    </>
-                  ) : (
-                    <>
-                      <UIIcons.Sparkles size={20} />
-                      {language === 'pt' ? 'Gerar Interpretação Completa' : 'Generate Complete Interpretation'}
-                    </>
-                  )}
-                </AstroButton>
-              </div>
-            </AstroCard>
-          )}
-
-          {/* Interpretação */}
-          {isLoadingInterpretation ? (
-            <AstroCard>
-              <div style={{ textAlign: 'center', padding: '2rem' }}>
-                <UIIcons.Loader size={24} className="animate-spin text-accent" style={{ margin: '0 auto' }} />
-                <p style={{ marginTop: '1rem', color: 'hsl(var(--muted-foreground))' }}>
-                  {language === 'pt' ? 'Gerando interpretação...' : 'Generating interpretation...'}
-                </p>
-              </div>
-            </AstroCard>
-          ) : interpretation ? (
-            <AstroCard>
-              <h2 className="numerology-interpretation-title">
-                {language === 'pt' ? 'Interpretação Numerológica' : 'Numerology Interpretation'}
-              </h2>
-              <div className="numerology-interpretation-content">
-                {formatGroqText(interpretation, language)}
-              </div>
-            </AstroCard>
-          ) : null}
 
           <NumerologyReportView />
         </div>

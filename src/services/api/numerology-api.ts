@@ -103,24 +103,6 @@ export const createNumerologyApi = (http: HttpClient) => ({
     }, 120000);
   },
 
-  async getNumerologyInterpretation(params: {
-    language?: string;
-  }): Promise<{
-    interpretation: string;
-    sources: Array<{
-      source: string;
-      page: number;
-      relevance: number;
-    }>;
-    query_used: string;
-    generated_by?: string;
-  }> {
-    return await http.request('/api/numerology/interpretation', {
-      method: 'POST',
-      body: JSON.stringify(params),
-    }, 120000); // Timeout maior para interpretações completas
-  },
-
   async getBirthGridQuantitiesInterpretation(params: {
     grid: Record<number, number>;
     language?: string;
