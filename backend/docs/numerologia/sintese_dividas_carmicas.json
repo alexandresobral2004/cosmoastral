@@ -1,0 +1,54 @@
+{
+ "fonte": {
+  "obra": "O Livro da Numerologia",
+  "autor": "Joy Woodward",
+  "edicao": "Rockridge Press, 2019; tradução de Daniel Moreira Miranda",
+  "natureza": "Síntese em palavras próprias das ideias da obra; não reproduz o texto original."
+ },
+ "conceito": {
+  "texto": "A dívida cármica nasce das escolhas feitas em um ciclo de vida anterior. Quatro números a indicam: 13, 14, 16 e 19. Ela pode aparecer em qualquer número do perfil: caminho de vida, aniversário, destino, alma ou personalidade. Para descobri-la, olha-se o total da soma antes de reduzi-lo a um dígito: se for 13 (reduzido a 4), 14 (a 5), 16 (a 7) ou 19 (a 1), há dívida, e ela se escreve como fração, como 13/4, para mostrar o total anterior à redução. O 1 presente em todas representa o \"eu\": em uma vida passada houve egoísmo, e o segundo número aponta o objeto desse egoísmo. O 10 também é um número cármico, mas indica carma quitado, uma ficha limpa. Segundo a obra, quem tem uma dívida é testado de novo e de novo nas mesmas situações até aprender a lição e quitá-la.",
+  "paginas": [26, 27]
+ },
+ "dividas": {
+  "13": {
+   "fracao": "13/4",
+   "tema": "Trabalho e disciplina",
+   "texto": "As lições vêm da preguiça de uma vida passada: agora é preciso aprender o trabalho duro, a disciplina e a superação da procrastinação. A obra diz que, quando a pessoa prova ao Universo que é capaz de completar o que começa, os testes cessam e a vida fica mais fácil; o trabalho duro e a sua conclusão são bem recompensados.",
+   "licao": "Concluir o que se começa, com disciplina.",
+   "paginas": [27],
+   "aniversario": {
+    "texto": "No número de aniversário 4, a dívida 13/4 incentiva a pessoa a enfrentar a procrastinação.",
+    "paginas": [28]
+   }
+  },
+  "14": {
+   "fracao": "14/5",
+   "tema": "Excessos e vícios",
+   "texto": "Origina-se do excesso de indulgência e do abuso dos prazeres em uma vida passada. Este número rege os vícios, por isso é importante evitar substâncias e comportamentos viciantes. A lição também pode chegar por outro lado, ao amar profundamente alguém com vícios graves.",
+   "licao": "A moderação.",
+   "paginas": [27],
+   "aniversario": {
+    "texto": "No número de aniversário 5, a dívida 14/5 convida, cada vez mais, a lutar contra os vícios e o excesso de indulgência.",
+    "paginas": [29]
+   }
+  },
+  "16": {
+   "fracao": "16/7",
+   "tema": "Amor, comunicação e ciúme",
+   "texto": "Surge da irresponsabilidade com o amor em uma vida passada, associada pela obra a excessos passionais. Quem a carrega costuma ter dificuldade de se comunicar e de ser honesto com quem ama, e tende a guardar segredos, o que prejudica os relacionamentos e muitas vezes leva à separação ou ao divórcio.",
+   "licao": "Superar o ciúme e buscar uma comunicação franca e honesta.",
+   "paginas": [27],
+   "aniversario": {
+    "texto": "No número de aniversário 7, a dívida 16/7 terá muitas lições a ensinar enquanto a pessoa lida com o amor.",
+    "paginas": [29]
+   }
+  },
+  "19": {
+   "fracao": "19/1",
+   "tema": "Poder e autoridade",
+   "texto": "Segundo a obra, aparece apenas em almas muito antigas, que abusaram do poder de forma épica em vidas passadas. Leva a problemas com figuras de autoridade, que começam com os pais e passam pelos professores e pelos chefes, e à dificuldade de se dar bem com os outros. A obra sugere que defender os oprimidos ou expor práticas duvidosas ajuda a desfazer esse carma.",
+   "licao": "Lidar de outro modo com o poder e a autoridade, a serviço de quem precisa.",
+   "paginas": [27]
+  }
+ }
+}

@@ -65,11 +65,10 @@ class BirthGridQuantitiesResponse(BaseModel):
 
 
 
-def _user_and_report(authorization: Optional[str], db: Session):
-    """Usuário autenticado e o relatório numerológico dele (compartilhado pelos endpoints do relatório)."""
+def _user_and_chart(authorization: Optional[str], db: Session):
+    """Usuário autenticado, nome e data de nascimento do mapa principal (base dos endpoints do relatório)."""
     from datetime import date as date_cls
     from app.api.auth import get_current_user
-    from app.services.numerology_report import build_report
 
     user = get_current_user(authorization, db)
     if not user:
@@ -90,7 +89,15 @@ def _user_and_report(authorization: Optional[str], db: Session):
         birth_date = datetime.combine(birth_date, datetime.min.time())
     elif isinstance(birth_date, str):
         birth_date = datetime.fromisoformat(birth_date.replace("Z", "+00:00")[:19])
-    return user, build_report(birth_chart.name, birth_date)
+    return user, birth_chart.name, birth_date
+
+
+def _user_and_report(authorization: Optional[str], db: Session):
+    """Usuário autenticado e o relatório numerológico dele (compartilhado pelos endpoints do relatório)."""
+    from app.services.numerology_report import build_report
+
+    user, name, birth_date = _user_and_chart(authorization, db)
+    return user, build_report(name, birth_date)
 
 
 def _report_for_user(authorization: Optional[str], db: Session) -> Dict[str, Any]:
@@ -190,6 +197,84 @@ async def generate_numerology_story(authorization: Optional[str] = Header(None),
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Erro ao gerar a história do mapa"
         )
+
+
+def _debt_item(number: int, unified_map: Dict[str, Any], name: str, birth_date: str, row) -> Dict[str, Any]:
+    """Uma dívida cármica: o que a obra diz (sempre), onde aparece no mapa e a interpretação salva, se houver."""
+    import json
+    from app.services import numerology_karma as karma
+
+    debt = karma.load_karma()["dividas"][str(number)]
+    item = {"numero": number, "fracao": debt["fracao"], "tema": debt["tema"],
+            "origens": karma.origins(unified_map, number), "blocos": karma.debt_blocks(number), "estado": "ausente"}
+    if row:
+        dados = json.loads(row.dados)
+        item.update(
+            estado="pronta" if row.input_hash == karma.input_hash(unified_map, name, birth_date, number) else "desatualizada",
+            texto=row.texto, descartados=dados["descartados"], verificado_por_jev=dados["verificado_por_jev"],
+            fontes=dados["fontes"], gerado_por=dados.get("gerado_por"),
+        )
+    return item
+
+
+def _karma_context(authorization: Optional[str], db: Session):
+    from app.services import numerology_karma as karma
+    from app.services.numerology_report import calculate_unified_map
+
+    user, name, birth_date = _user_and_chart(authorization, db)
+    return user, name, birth_date.date().isoformat(), calculate_unified_map(name, birth_date), karma
+
+
+@router.get("/numerology/karmic-debts")
+async def get_karmic_debts(authorization: Optional[str] = Header(None), db: Session = Depends(get_db)):
+    """Dívidas cármicas do mapa: o que a obra diz de cada uma e a interpretação por IA já salva (sem gerar nada)."""
+    from app.models.database import NumerologyPart
+
+    user, name, birth, unified_map, karma = _karma_context(authorization, db)
+    rows = {r.part: r for r in db.query(NumerologyPart).filter(NumerologyPart.user_id == user.id)}
+    return {
+        "conceito": karma.concept_block(),
+        "dividas": [_debt_item(n, unified_map, name, birth, rows.get(f"karma{n}")) for n in karma.debts_of(unified_map)],
+    }
+
+
+@router.post("/numerology/karmic-debts/{number}/interpretation", dependencies=[Depends(llm_rate_limit)])
+async def interpret_karmic_debt(number: int, authorization: Optional[str] = Header(None), db: Session = Depends(get_db)):
+    """Escreve, por demanda, a interpretação de UMA dívida cármica da pessoa e guarda no banco (não repete se já está pronta)."""
+    import json
+    from app.models.database import NumerologyPart
+    from app.services import jev_service
+    from app.services.ai_provider_service import get_ai_provider
+
+    user, name, birth, unified_map, karma = _karma_context(authorization, db)
+    if number not in karma.debts_of(unified_map):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Esta dívida cármica não está no seu mapa")
+    part_id = f"karma{number}"
+    try:
+        row = db.query(NumerologyPart).filter_by(user_id=user.id, part=part_id).first()
+        if not row or row.input_hash != karma.input_hash(unified_map, name, birth, number):
+            provider = get_ai_provider()
+            if not provider:
+                raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Serviço de IA não disponível")
+            try:
+                result = karma.interpret(unified_map, name, birth, number, provider.generate_text, jev_service.check_many)
+            except ValueError as e:
+                print(f"[WARN] Dívida cármica {number} rejeitada: {e}")
+                raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY,
+                                    detail="A IA não conseguiu montar uma interpretação confiável agora. Tente novamente.")
+            dados = json.dumps({**{k: result[k] for k in ("descartados", "verificado_por_jev", "fontes", "fontes_chaves")},
+                                "gerado_por": provider.get_provider_name()}, ensure_ascii=False)
+            row = row or NumerologyPart(user_id=user.id, part=part_id)
+            row.input_hash, row.texto, row.dados = result["input_hash"], result["texto"], dados
+            db.add(row)
+            db.commit()
+        return _debt_item(number, unified_map, name, birth, row)
+    except HTTPException:
+        raise
+    except Exception as e:
+        db.rollback()
+        print(f"[ERROR] Erro ao interpretar a dívida cármica {number}: {e}")
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Erro ao gerar a interpretação da dívida cármica")
 
 
 @router.get("/numerology/map", response_model=NumerologyMapResponse)

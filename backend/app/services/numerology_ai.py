@@ -205,9 +205,11 @@ def input_hash(part: Part, facts: str, sources: List[Dict], previous_hashes: Lis
 
 def write_part(part: Part, report: Dict, sources: List[Dict], written: List[Tuple[str, str]],
                generate: Callable[..., str],
-               check_many: Optional[Callable[[List[tuple]], List[Optional[bool]]]] = None) -> Dict:
-    """Pede uma parte à IA e valida. `generate` é provider.generate_text; `check_many` (o Jev) é opcional."""
-    facts = build_facts(report, part)
+               check_many: Optional[Callable[[List[tuple]], List[Optional[bool]]]] = None,
+               facts: Optional[str] = None) -> Dict:
+    """Pede uma parte à IA e valida. `generate` é provider.generate_text; `check_many` (o Jev) é opcional;
+    `facts` substitui os dados padrão da história (usado pelas dívidas cármicas)."""
+    facts = facts if facts is not None else build_facts(report, part)
     raw = generate(system_prompt=RULES, user_prompt=build_user_prompt(part, facts, sources, written),
                    temperature=0.3, max_tokens=1200)
     verdicts = jev_verdicts(raw, sources, facts, check_many) if check_many else None
