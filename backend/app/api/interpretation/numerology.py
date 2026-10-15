@@ -65,15 +65,8 @@ class BirthGridQuantitiesResponse(BaseModel):
 
 
 
-@router.get("/numerology/report")
-async def get_numerology_report(
-    authorization: Optional[str] = Header(None),
-    db: Session = Depends(get_db)
-):
-    """
-    Relatório numerológico detalhado (passado, presente e futuro) do usuário autenticado,
-    montado só com sínteses da obra citada em cada trecho (sem geração por IA).
-    """
+def _report_for_user(authorization: Optional[str], db: Session) -> Dict[str, Any]:
+    """Relatório numerológico do usuário autenticado (compartilhado pelos endpoints do relatório)."""
     from datetime import date as date_cls
     from app.api.auth import get_current_user
     from app.services.numerology_report import build_report
@@ -97,14 +90,73 @@ async def get_numerology_report(
         birth_date = datetime.combine(birth_date, datetime.min.time())
     elif isinstance(birth_date, str):
         birth_date = datetime.fromisoformat(birth_date.replace("Z", "+00:00")[:19])
+    return build_report(birth_chart.name, birth_date)
 
+
+@router.get("/numerology/report")
+async def get_numerology_report(
+    authorization: Optional[str] = Header(None),
+    db: Session = Depends(get_db)
+):
+    """
+    Relatório numerológico detalhado (passado, presente e futuro) do usuário autenticado,
+    montado só com sínteses da obra citada em cada trecho (sem geração por IA).
+    """
     try:
-        return build_report(birth_chart.name, birth_date)
+        return _report_for_user(authorization, db)
+    except HTTPException:
+        raise
     except Exception as e:
         print(f"[ERROR] Erro ao montar relatório numerológico: {e}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Erro ao montar o relatório numerológico"
+        )
+
+
+_AI_CACHE: Dict[tuple, Dict[str, Any]] = {}
+
+
+@router.post("/numerology/report/interpretation", dependencies=[Depends(llm_rate_limit)])
+async def get_numerology_report_interpretation(
+    authorization: Optional[str] = Header(None),
+    db: Session = Depends(get_db)
+):
+    """
+    Interpretação do mapa por IA atuando como numeróloga, presa aos trechos citados do relatório:
+    cada parágrafo precisa apontar uma fonte válida, e o que vier sem fonte é descartado.
+    """
+    from datetime import date as date_cls
+    from app.services.ai_provider_service import get_ai_provider
+    from app.services.numerology_ai import interpret
+
+    try:
+        report = _report_for_user(authorization, db)
+        key = (report["nome"], report["data_nascimento"], date_cls.today().isoformat())
+        if key in _AI_CACHE:
+            return _AI_CACHE[key]
+
+        provider = get_ai_provider()
+        if not provider:
+            raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Serviço de IA não disponível")
+
+        result = interpret(report, provider.generate_text)
+        result["gerado_por"] = provider.get_provider_name()
+        _AI_CACHE[key] = result
+        return result
+    except HTTPException:
+        raise
+    except ValueError as e:
+        print(f"[WARN] Interpretação numerológica rejeitada: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="A IA não conseguiu montar uma interpretação confiável agora. Tente novamente."
+        )
+    except Exception as e:
+        print(f"[ERROR] Erro ao interpretar relatório numerológico: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Erro ao gerar a interpretação do relatório"
         )
 
 

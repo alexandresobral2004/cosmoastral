@@ -133,3 +133,10 @@ export interface NumerologyReport {
   mapa: Record<string, unknown>;
   secoes: NumerologyReportSection[];
 }
+
+export interface NumerologyAiInterpretation {
+  interpretacao: string;
+  descartados: number;
+  gerado_por: string;
+  fontes: Array<{ id: string; citacao: string; obra: string }>;
+}

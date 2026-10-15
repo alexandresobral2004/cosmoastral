@@ -5,7 +5,7 @@ import { NumerologyReportView } from '@/components/numerology-report';
 import { apiService } from '@/services/api';
 
 jest.mock('@/services/api', () => ({
-  apiService: { getNumerologyReport: jest.fn() },
+  apiService: { getNumerologyReport: jest.fn(), getNumerologyReportInterpretation: jest.fn() },
 }));
 
 const fonte = { obra: 'Numerologia Pitagórica', autor: 'Roberto Machado (ABRAN)', paginas: 'pp. 34-35' };
@@ -72,5 +72,24 @@ describe('NumerologyReportView', () => {
     await userEvent.click(screen.getByRole('button', { name: /ver relatório detalhado/i }));
     await waitFor(() => expect(screen.getByText(/não foi possível montar o relatório/i)).toBeInTheDocument());
     expect(screen.getByRole('button', { name: /ver relatório detalhado/i })).toBeEnabled();
+  });
+
+  it('gera a interpretação da IA sob demanda e mostra o aviso de fonte', async () => {
+    (apiService.getNumerologyReport as jest.Mock).mockResolvedValue(report);
+    (apiService.getNumerologyReportInterpretation as jest.Mock).mockResolvedValue({
+      interpretacao: '## Quem você é\n\nVocê busca liberdade (Machado, p. 39).',
+      descartados: 1,
+      gerado_por: 'openai',
+      fontes: [{ id: 'F1', citacao: 'Machado, p. 39', obra: 'x' }],
+    });
+    render(<NumerologyReportView />);
+    await userEvent.click(screen.getByRole('button', { name: /ver relatório detalhado/i }));
+    await waitFor(() => expect(screen.getByText('Interpretação da numeróloga (IA)')).toBeInTheDocument());
+    expect(apiService.getNumerologyReportInterpretation).not.toHaveBeenCalled();
+
+    await userEvent.click(screen.getByRole('button', { name: /pedir a interpretação/i }));
+    await waitFor(() => expect(screen.getByRole('heading', { name: 'Quem você é' })).toBeInTheDocument());
+    expect(screen.getByText(/Você busca liberdade \(Machado, p\. 39\)\./)).toBeInTheDocument();
+    expect(screen.getByText(/1 descartado\)/)).toBeInTheDocument();
   });
 });

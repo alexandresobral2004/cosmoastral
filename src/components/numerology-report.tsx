@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { apiService } from '../services/api';
-import type { NumerologyReport, NumerologyReportBlock, NumerologyReportItem } from '../services/api';
+import type { NumerologyAiInterpretation, NumerologyReport, NumerologyReportBlock, NumerologyReportItem } from '../services/api';
 import { AstroCard } from './astro-card';
 import { AstroButton } from './astro-button';
+import { AiText } from './ui/ai-text';
 import '../styles/numerology-report.css';
 
 const Source = ({ fonte }: { fonte: NonNullable<NumerologyReportBlock['fonte']> }) => (
@@ -56,6 +57,51 @@ const Item = ({ item }: { item: NumerologyReportItem }) => (
     ))}
   </article>
 );
+
+const AiInterpretation = () => {
+  const [result, setResult] = useState<NumerologyAiInterpretation | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  const generate = async () => {
+    setLoading(true);
+    setFailed(false);
+    try {
+      setResult(await apiService.getNumerologyReportInterpretation());
+    } catch {
+      setFailed(true);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <AstroCard>
+      <h3 className="numreport-section-title numreport-section-resumo">Interpretação da numeróloga (IA)</h3>
+      {!result ? (
+        <>
+          <p className="numreport-text">
+            Uma leitura integrada e em linguagem corrida, escrita por IA atuando como numeróloga pitagórica. Ela só pode usar
+            os trechos citados neste relatório, e cada afirmação traz a fonte entre parênteses.
+          </p>
+          <AstroButton onClick={generate} disabled={loading}>
+            {loading ? 'Escrevendo a interpretação…' : 'Pedir a interpretação'}
+          </AstroButton>
+          {failed && <p className="numreport-error">Não foi possível gerar a interpretação agora. Tente novamente.</p>}
+        </>
+      ) : (
+        <>
+          <AiText text={result.interpretacao} />
+          <p className="numreport-source">
+            Escrita por IA somente a partir dos trechos citados neste relatório; parágrafos sem fonte válida são descartados
+            ({result.descartados} descartado{result.descartados === 1 ? '' : 's'}). Se algo parecer fora do que a numerologia
+            diz, desconsidere e consulte as seções acima.
+          </p>
+        </>
+      )}
+    </AstroCard>
+  );
+};
 
 export const NumerologyReportView = () => {
   const [report, setReport] = useState<NumerologyReport | null>(null);
@@ -125,6 +171,7 @@ export const NumerologyReportView = () => {
           ))}
         </AstroCard>
       ))}
+      <AiInterpretation />
       <p className="numreport-source numreport-footer">{report.fonte.natureza}</p>
     </div>
   );

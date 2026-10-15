@@ -1,7 +1,11 @@
 import type { HttpClient } from './http-client';
-import type { NumerologyReport } from './types';
+import type { NumerologyAiInterpretation, NumerologyReport } from './types';
 
 export const createNumerologyApi = (http: HttpClient) => ({
+  async getNumerologyReportInterpretation(): Promise<NumerologyAiInterpretation> {
+    return await http.request<NumerologyAiInterpretation>('/api/numerology/report/interpretation', { method: 'POST' }, 120000);
+  },
+
   async getNumerologyReport(): Promise<NumerologyReport> {
     return await http.request<NumerologyReport>('/api/numerology/report', {}, 60000);
   },
