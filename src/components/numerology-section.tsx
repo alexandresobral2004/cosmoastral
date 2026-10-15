@@ -6,6 +6,7 @@ import { OnboardingData } from './onboarding';
 import { AstroCard } from './astro-card';
 import { AstroButton } from './astro-button';
 import { formatGroqText } from '../utils/formatGroqText';
+import { NumerologyReportView } from './numerology-report';
 import '../styles/numerology-section.css';
 
 interface NumerologySectionProps {
@@ -1298,6 +1299,8 @@ export const NumerologySection = ({ userData, onBack }: NumerologySectionProps) 
               </div>
             </AstroCard>
           ) : null}
+
+          <NumerologyReportView />
         </div>
       )}
       </div>

@@ -95,3 +95,40 @@ export interface BirthChartWheelData {
   planets: WheelPlanet[];
   aspects: WheelAspect[];
 }
+
+export interface NumerologyReportSource {
+  obra: string;
+  autor: string;
+  paginas: string;
+}
+
+export interface NumerologyReportBlock {
+  tipo: string;
+  titulo: string;
+  texto: string;
+  fonte: NumerologyReportSource;
+}
+
+export interface NumerologyReportItem {
+  rotulo: string;
+  numero: number | null;
+  blocos: NumerologyReportBlock[];
+}
+
+export interface NumerologyReportSection {
+  id: string;
+  titulo: string;
+  introducao?: { texto: string; fonte: NumerologyReportSource };
+  itens: NumerologyReportItem[];
+}
+
+export interface NumerologyReport {
+  nome: string;
+  data_nascimento: string;
+  idade: number;
+  metodo: string;
+  aviso: string;
+  fonte: { obra: string; autor: string; edicao: string; natureza: string };
+  mapa: Record<string, unknown>;
+  secoes: NumerologyReportSection[];
+}

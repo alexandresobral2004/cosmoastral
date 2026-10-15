@@ -65,6 +65,49 @@ class BirthGridQuantitiesResponse(BaseModel):
 
 
 
+@router.get("/numerology/report")
+async def get_numerology_report(
+    authorization: Optional[str] = Header(None),
+    db: Session = Depends(get_db)
+):
+    """
+    Relatório numerológico detalhado (passado, presente e futuro) do usuário autenticado,
+    montado só com sínteses da obra citada em cada trecho (sem geração por IA).
+    """
+    from datetime import date as date_cls
+    from app.api.auth import get_current_user
+    from app.services.numerology_report import build_report
+
+    user = get_current_user(authorization, db)
+    if not user:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Não autenticado")
+
+    birth_chart = db.query(BirthChart).filter(
+        BirthChart.user_id == user.id,
+        BirthChart.is_primary == True
+    ).first()
+    if not birth_chart:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Mapa astral não encontrado. Complete o onboarding primeiro."
+        )
+
+    birth_date = birth_chart.birth_date
+    if isinstance(birth_date, date_cls) and not isinstance(birth_date, datetime):
+        birth_date = datetime.combine(birth_date, datetime.min.time())
+    elif isinstance(birth_date, str):
+        birth_date = datetime.fromisoformat(birth_date.replace("Z", "+00:00")[:19])
+
+    try:
+        return build_report(birth_chart.name, birth_date)
+    except Exception as e:
+        print(f"[ERROR] Erro ao montar relatório numerológico: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Erro ao montar o relatório numerológico"
+        )
+
+
 @router.get("/numerology/map", response_model=NumerologyMapResponse)
 async def get_numerology_map(
     authorization: Optional[str] = Header(None),

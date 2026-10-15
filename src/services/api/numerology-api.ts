@@ -1,6 +1,11 @@
 import type { HttpClient } from './http-client';
+import type { NumerologyReport } from './types';
 
 export const createNumerologyApi = (http: HttpClient) => ({
+  async getNumerologyReport(): Promise<NumerologyReport> {
+    return await http.request<NumerologyReport>('/api/numerology/report', {}, 60000);
+  },
+
   async getNumerologyMap(): Promise<{
     full_name: string;
     birth_date: string;
