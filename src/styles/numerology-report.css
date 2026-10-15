@@ -124,12 +124,30 @@
 .nr-debt-block .nr-text { margin-bottom: 0.25rem; }
 .nr-debt-ai { display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem; padding: 1rem; border: 1px dashed hsl(var(--accent) / 0.6); border-radius: 1rem; background: hsl(var(--accent) / 0.05); }
 
+/* Página inicial da numerologia */
+.nr-landing { gap: 2rem; }
+.nr-landing-hero { position: relative; isolation: isolate; overflow: hidden; border: 1px solid hsl(var(--border)); border-radius: 1.75rem; color: #fff; min-height: min(70vh, 34rem); display: flex; flex-direction: column; justify-content: center; padding: clamp(1.25rem, 4vw, 3rem); }
+.nr-landing-bg { position: absolute; inset: 0; z-index: -2; background: url('/numerologia/hero.jpg') 30% center / cover no-repeat; }
+.nr-landing-hero::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(10, 8, 24, 0.94), rgba(10, 8, 24, 0.6) 60%, rgba(10, 8, 24, 0.3)); }
+.nr-landing-back { position: absolute; top: 1rem; left: 1rem; min-height: 44px; }
+.nr-landing-inner { max-width: 38rem; padding-top: 2.5rem; }
+.nr-landing-title { margin: 0 0 1rem; font-family: var(--font-serif); font-size: clamp(2rem, 6vw, 3.5rem); font-weight: 700; line-height: 1.08; text-wrap: balance; color: #fff; }
+.nr-landing-lead { margin: 0 0 2rem; max-width: 34rem; font-size: clamp(1rem, 2vw, 1.1875rem); line-height: 1.7; color: rgba(255, 255, 255, 0.9); }
+.nr-btn-lg { min-height: 52px; padding: 0.875rem 1.75rem; font-size: 1.0625rem; }
+.nr-landing-note { margin: 1rem 0 0; font-size: 0.875rem; color: rgba(255, 255, 255, 0.72); }
+.nr-landing-error { margin: 1rem 0 0; padding: 0.625rem 0.875rem; border-radius: 0.5rem; background: rgba(220, 38, 38, 0.2); border: 1px solid rgba(252, 165, 165, 0.6); color: #fff; }
+.nr-landing-features { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; margin: 0; padding: 0; list-style: none; }
+.nr-landing-card { display: flex; flex-direction: column; gap: 0.5rem; overflow: hidden; border: 1px solid hsl(var(--border)); border-radius: 1.25rem; background: hsl(var(--card)); padding-bottom: 1.25rem; }
+.nr-landing-card-image { height: 9rem; background-size: cover; background-position: center; }
+.nr-landing-card-title { margin: 0.5rem 1.25rem 0; font-family: var(--font-serif); font-size: 1.25rem; font-weight: 700; line-height: 1.25; color: hsl(var(--foreground)); }
+.nr-landing-card .nr-text { margin: 0 1.25rem; }
+
 /* Chamada inicial */
 .nr-teaser { position: relative; isolation: isolate; overflow: hidden; border: 1px solid hsl(var(--border)); border-radius: 1.5rem; color: #fff; }
 .nr-teaser-bg { position: absolute; inset: 0; z-index: -2; background: url('/numerologia/hero.jpg') 28% center / cover no-repeat; }
 .nr-teaser::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(10, 8, 24, 0.92), rgba(10, 8, 24, 0.55)); }
 .nr-teaser-inner { max-width: 38rem; padding: clamp(1.5rem, 5vw, 3rem); }
-.nr-teaser-title { margin: 0 0 0.75rem; font-family: var(--font-serif); font-size: clamp(1.5rem, 4vw, 2.25rem); font-weight: 700; line-height: 1.15; text-wrap: balance; }
+.nr-teaser-title { margin: 0 0 0.75rem; color: #fff; font-family: var(--font-serif); font-size: clamp(1.5rem, 4vw, 2.25rem); font-weight: 700; line-height: 1.15; text-wrap: balance; }
 .nr-teaser-text { margin: 0 0 1.5rem; line-height: 1.7; color: rgba(255, 255, 255, 0.88); }
 
 /* Celular */

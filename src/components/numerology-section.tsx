@@ -6,6 +6,7 @@ import { OnboardingData } from './onboarding';
 import { AstroCard } from './astro-card';
 import { AstroButton } from './astro-button';
 import { NumerologyReportView } from './numerology-report';
+import { NumerologyLanding } from './numerology/landing';
 import { KarmicDebts } from './numerology/karmic-debts';
 import '../styles/numerology-section.css';
 
@@ -127,6 +128,15 @@ export const NumerologySection = ({ userData, onBack }: NumerologySectionProps) 
     }
     return <span className="numerology-number">{num}</span>;
   };
+
+  // Antes de gerar o mapa: página inicial com a proposta, o botão e o que a pessoa recebe
+  if (!numerologyMap) {
+    return (
+      <div className="dashboard-section-container">
+        <NumerologyLanding language={language} loading={isLoading} error={error} onGenerate={fetchNumerologyMap} onBack={onBack} />
+      </div>
+    );
+  }
 
   return (
     <div className="dashboard-section-container">
