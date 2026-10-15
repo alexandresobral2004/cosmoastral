@@ -462,3 +462,14 @@ div[style*="backgroundColor"][style*="muted"]:not([style*="cursor"]):hover {
   }
 }
 
+
+.numerology-method-note {
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: hsl(var(--muted-foreground));
+  margin: 0 0 1.25rem;
+  padding: 0.75rem 1rem;
+  border-left: 3px solid hsl(var(--accent));
+  background: hsl(var(--muted) / 0.4);
+  border-radius: 0 0.5rem 0.5rem 0;
+}

@@ -251,6 +251,11 @@ export const NumerologySection = ({ userData, onBack }: NumerologySectionProps) 
       {/* Numerology Map Content */}
       {numerologyMap && !isLoading && (
         <div className="numerology-map-container">
+          <p className="numerology-method-note">
+            {language === 'pt'
+              ? 'Mapa rápido: soma o nome inteiro de uma vez, divide os pináculos por faixas fixas de idade e conta o ano pessoal de janeiro a dezembro. O relatório detalhado, mais abaixo, segue o método da ABRAN (cada nome reduzido antes de somar, ciclos aos 28 e 56 anos, ano pessoal de aniversário a aniversário), por isso alguns números podem diferir entre os dois.'
+              : 'Quick map: sums the whole name at once, splits pinnacles into fixed age ranges and counts the personal year from January to December. The detailed report below follows the ABRAN method (each name reduced before summing, cycles at 28 and 56, personal year from birthday to birthday), so some numbers may differ between the two.'}
+          </p>
           {/* Main Numbers Grid */}
           <div className="numerology-main-grid">
             {/* Life Path */}
