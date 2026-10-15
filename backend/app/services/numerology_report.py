@@ -573,15 +573,14 @@ def build_report(full_name: str, birth_date: datetime, today: Optional[date] = N
         "nome": "Mostra o que as letras do seu nome revelam: as letras-chave, os números que faltam ou sobram e o período da vida que cada nome cobre.",
         "passado": "Mostra as fases que você já viveu (ciclos, realizações, desafios e anos pessoais encerrados), para entender de onde vem quem você é hoje.",
         "presente": "Mostra o que está em curso agora: o ciclo, a realização, os desafios e o ano pessoal desta fase da sua vida.",
-        "futuro": "Mostra o que vem a seguir, como tendências para se preparar e não como previsões.",
-        "foco": "Reúne o que importa para agora: o ano que você vive, os próximos anos e perguntas para refletir. Não traz significados novos.",
+        "foco": "Reúne o que importa para agora: o ano que você vive, uma visão dos próximos anos e perguntas para refletir. Não traz significados novos.",
         "simbolismo": "Oferece outra leitura, simbólica, dos mesmos números. Não muda o cálculo.",
         "como_ler": "Explica como entender ciclos, desafios, realizações e ano pessoal. Consulte quando um termo parecer estranho.",
     }
     for key, text in purposes.items():
         sections[key]["proposito"] = text
 
-    order = ("resumo", "personalidade", "destino", "nome", "passado", "presente", "futuro", "foco", "simbolismo", "como_ler")
+    order = ("resumo", "personalidade", "destino", "nome", "passado", "presente", "foco", "simbolismo", "como_ler")
     return {
         "nome": full_name,
         "data_nascimento": birth_date.date().isoformat(),

@@ -22,7 +22,7 @@ const TEXT = {
     note: 'Leva alguns segundos. Cada trecho do relatório traz a obra e a página de origem.',
     features: [
       { image: 'n9', title: 'Seus números-chave', text: 'Caminho do Destino, Motivação, Eu Íntimo e Expressão, calculados pelo seu nome e data de nascimento.' },
-      { image: 'n5', title: 'Passado, presente e futuro', text: 'Ciclos, desafios, realizações e anos pessoais, com as idades de cada fase da sua vida.' },
+      { image: 'n5', title: 'Passado e presente', text: 'Ciclos, desafios, realizações e anos pessoais, com as idades de cada fase da sua vida.' },
       { image: 'n7', title: 'Nome e lições cármicas', text: 'O que as letras do seu nome revelam, o período que cada nome cobre e as dívidas cármicas do seu mapa.' },
     ],
   },
@@ -36,7 +36,7 @@ const TEXT = {
     note: 'It takes a few seconds. Each passage in the report shows its source work and page.',
     features: [
       { image: 'n9', title: 'Your key numbers', text: 'Life Path, Motivation, Inner Self and Expression, calculated from your name and birth date.' },
-      { image: 'n5', title: 'Past, present and future', text: 'Cycles, challenges, achievements and personal years, with the ages of each phase of your life.' },
+      { image: 'n5', title: 'Past and present', text: 'Cycles, challenges, achievements and personal years, with the ages of each phase of your life.' },
       { image: 'n7', title: 'Name and karmic lessons', text: 'What the letters of your name reveal, the period each name covers and the karmic debts in your map.' },
     ],
   },

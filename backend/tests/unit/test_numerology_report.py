@@ -44,8 +44,9 @@ def test_nome_reduz_cada_palavra_antes_de_somar():
 def test_relatorio_cita_a_obra_em_todos_os_trechos():
     report = nr.build_report("Ana Maria Lima", BIRTH, today=date(2026, 10, 15))
     assert [s["id"] for s in report["secoes"]] == [
-        "resumo", "personalidade", "destino", "nome", "passado", "presente", "futuro", "foco", "simbolismo", "como_ler"]
-    assert {"passado", "presente", "futuro"} <= {s["id"] for s in report["secoes"]}
+        "resumo", "personalidade", "destino", "nome", "passado", "presente", "foco", "simbolismo", "como_ler"]
+    assert {"passado", "presente"} <= {s["id"] for s in report["secoes"]}
+    assert "futuro" not in {s["id"] for s in report["secoes"]}
     for section in report["secoes"]:
         for item in section["itens"]:
             for block in item["blocos"]:

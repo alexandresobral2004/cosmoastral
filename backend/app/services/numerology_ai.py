@@ -50,17 +50,13 @@ PARTS: Tuple[Part, ...] = (
          "Escreva só o MOMENTO ATUAL: o ciclo, o desafio, a realização e o ano pessoal em curso, e como conversam com o retrato "
          "e com o que ficou para trás. Termine com a orientação das fontes para este momento.",
          proposito="Mostra o que a fase atual pede de você e como ela conversa com o retrato e com o passado."),
-    Part("futuro", "O que vem pela frente", "futuro", ("futuro",),
-         "Escreva só o que VEM A SEGUIR: os próximos ciclos, desafios, realizações e anos pessoais, como tendências para se preparar, "
-         "sem previsões de fatos.",
-         proposito="Mostra as tendências das próximas fases, para você se preparar."),
     Part("fio", "O fio da sua história", "foco", (),
-         "Escreva o FECHAMENTO, sem recontar as fases: em 3 parágrafos curtos, mostre SÓ o que liga o retrato, o passado, o "
-         "presente e o futuro (o que se repete de uma fase para outra e o que muda) e termine com uma orientação para levar. "
+         "Escreva o FECHAMENTO, sem recontar as fases: em 3 parágrafos curtos, mostre SÓ o que liga o retrato, o passado e o "
+         "presente (o que se repete de uma fase para outra e o que muda) e termine com uma orientação para levar. "
          "Não repita ciclos, desafios nem anos já citados nas outras partes. Use só as fontes listadas (as já citadas nas outras "
          "partes); não traga significados novos. Cada parágrafo é construído sobre 2 ou 3 fontes e termina com os marcadores "
          "delas, como [F12][F20]; um parágrafo sem marcador é descartado.",
-         proposito="Costura as quatro partes e mostra só o que as liga; não conta de novo o que já foi dito."),
+         proposito="Costura as três partes e mostra só o que as liga; não conta de novo o que já foi dito."),
 )
 
 FORBIDDEN = re.compile(

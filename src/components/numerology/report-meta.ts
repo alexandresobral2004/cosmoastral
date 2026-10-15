@@ -6,7 +6,6 @@ export const SECTION_META: Record<string, { label: string; banner?: string; posi
   nome: { label: 'Seu nome', banner: 'nome', position: 'center' },
   passado: { label: 'Passado', banner: 'tempo', position: 'left center' },
   presente: { label: 'Presente', banner: 'tempo', position: 'center' },
-  futuro: { label: 'Futuro', banner: 'tempo', position: 'right center' },
   foco: { label: 'Foco agora' },
   simbolismo: { label: 'Simbologia' },
   como_ler: { label: 'Como ler' },

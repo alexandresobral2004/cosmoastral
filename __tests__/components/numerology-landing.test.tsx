@@ -15,7 +15,7 @@ describe('NumerologyLanding', () => {
     const { onGenerate } = setup();
     expect(screen.getByRole('heading', { level: 1, name: /os números que regem a sua vida/i })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /seus números-chave/i })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: /passado, presente e futuro/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /passado e presente/i })).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: /gerar o meu mapa numerológico/i }));
     expect(onGenerate).toHaveBeenCalledTimes(1);
   });

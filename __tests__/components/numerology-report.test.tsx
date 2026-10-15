@@ -70,7 +70,6 @@ const report = {
         },
       ],
     },
-    { id: 'futuro', titulo: 'O que vem pela frente (futuro)', itens: [] },
   ],
 };
 
@@ -108,7 +107,7 @@ describe('NumerologyReportView', () => {
     await openReport();
     const nav = screen.getByRole('navigation', { name: /seções do relatório/i });
     const links = within(nav).getAllByRole('link');
-    expect(links.map(l => l.textContent)).toEqual(['Presente', 'Foco agora', 'Futuro']);
+    expect(links.map(l => l.textContent)).toEqual(['Presente', 'Foco agora']);
     for (const link of links) {
       const id = link.getAttribute('href')!.slice(1);
       expect(document.getElementById(id)).not.toBeNull();
@@ -153,7 +152,7 @@ describe('NumerologyReportView', () => {
   });
 
   describe('história do mapa por IA', () => {
-    const ausentes = ['retrato', 'passado', 'presente', 'futuro', 'fio'].map(id => ({ id, titulo: id, secao: 'destino', estado: 'ausente' }));
+    const ausentes = ['retrato', 'passado', 'presente', 'fio'].map(id => ({ id, titulo: id, secao: 'destino', estado: 'ausente' }));
     const prontas = [
       { id: 'retrato', titulo: 'Quem você é', proposito: 'Mostra quem você é por dentro e por fora.', secao: 'destino', estado: 'pronta', texto: 'Você busca liberdade (Machado, p. 39).', descartados: 1 },
       { id: 'passado', titulo: 'O que você já viveu', secao: 'passado', estado: 'pronta', texto: 'Fase vivida (Machado, p. 57).', descartados: 0 },

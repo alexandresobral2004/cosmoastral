@@ -196,6 +196,6 @@ def test_cada_parte_ve_so_as_partes_anteriores_mesmo_com_posteriores_velhas():
     stale = {k: {**v, "input_hash": "velho"} for k, v in saved.items()}
     calls = []
     ai.refresh(report, stale, _gen(report, calls))
-    futuro = next(c["user_prompt"] for c, p in zip(calls, ai.PARTS) if p.id == "futuro")
-    assert "O fio da sua história" not in futuro and "O que vem pela frente" not in futuro
-    assert "O que você vive agora" in futuro
+    presente = next(c["user_prompt"] for c, p in zip(calls, ai.PARTS) if p.id == "presente")
+    assert "O fio da sua história" not in presente and "O que você vive agora" not in presente.split("TAREFA")[0]
+    assert "O que você já viveu" in presente
