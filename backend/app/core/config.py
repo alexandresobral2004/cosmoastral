@@ -40,6 +40,7 @@ class Settings(BaseSettings):
     LLM_CACHE_TTL_DAYS: int = 30
     
     # Email Configuration (Brevo/SendinBlue)
+    EMAIL_VERIFICATION_ENABLED: bool = True  # False: cadastro sem email de verificação
     BREVO_API_KEY: str = ""
     # Email do remetente (deve ser um email verificado no Brevo)
     EMAIL_FROM: str = "noreply@cosmoastral.com.br"

@@ -69,8 +69,8 @@ def get_current_user(
     return user
 
 
-@router.post("/register", response_model=EmailVerificationResponse)
-def register(user_data: UserRegister, background_tasks: BackgroundTasks, db: Session = Depends(get_db)):
+@router.post("/register", response_model=None)
+def register(user_data: UserRegister, background_tasks: BackgroundTasks, response: Response, db: Session = Depends(get_db)):
     """
     Registra um novo usuário e calcula seu mapa astral.
     NÃO cria o usuário no banco até que o email seja verificado.
@@ -160,7 +160,16 @@ def register(user_data: UserRegister, background_tasks: BackgroundTasks, db: Ses
         try:
             db.commit()
             db.refresh(pending_reg)
-            
+
+            if not settings.EMAIL_VERIFICATION_ENABLED:
+                # Verificação de email desligada: conclui o cadastro na hora, sem enviar email
+                result = verify_email(
+                    EmailVerificationRequest(email=user_data.email, code=verification_code),
+                    response,
+                    db,
+                )
+                return {**result, "requires_verification": False, "email": user_data.email}
+
             # Enviar email de verificação em background (não bloqueia a resposta)
             background_tasks.add_task(
                 send_verification_email,
