@@ -50,6 +50,7 @@ def test_neutraliza_formulas_que_presumem_genero():
     assert ai.neutralize("Além disso, mantenha-se atenta às suas tendências.") == "Além disso, dê atenção às suas tendências."
     assert ai.neutralize("Fique atento ao seu ritmo.") == "Dê atenção ao seu ritmo."
     assert ai.neutralize("Esteja aberto às oportunidades.") == "Dê abertura às oportunidades."
+    assert ai.neutralize("Isso pode afastá-lo do mundo e ajudá-la a seguir.") == "Isso pode afastar você do mundo e ajudar você a seguir."
     assert ai.neutralize("Você tem facilidade para unir.") == "Você tem facilidade para unir."
 
 

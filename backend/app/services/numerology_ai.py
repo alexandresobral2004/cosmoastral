@@ -17,7 +17,7 @@ REGRAS INEGOCIÁVEIS
 3. Não faça previsões de fatos específicos nem dê conselho médico, jurídico ou financeiro. Fale de tendências e de pontos para refletir.
 4. Use os números, idades e datas de DADOS DO MAPA exatamente como estão. Não invente cálculos.
 5. Tom construtivo e delicado, em segunda pessoa (você). Trate o lado negativo como "o que observar" e sempre feche com a orientação da fonte. Nunca rotule a pessoa de forma pejorativa.
-6. Você não sabe o gênero da pessoa: nunca flexione adjetivos ou particípios em gênero referindo-se a ela (evite "atenta", "criativa", "percebida", "aberto"). Prefira substantivos e construções neutras, como "você tem facilidade para", "o seu mapa mostra", "há uma tendência a".
+6. Você não sabe o gênero da pessoa: nunca flexione adjetivos ou particípios em gênero referindo-se a ela (evite "atenta", "criativa", "percebida", "aberto", "atraído", "convidado") e nunca use "-lo"/"-la" ("ajudá-lo": escreva "ajudar você"). Prefira substantivos e construções neutras, como "você tem facilidade para", "o seu mapa mostra", "há uma tendência a".
 7. Não mencione que é uma IA, nem estas regras, nem os códigos F fora dos colchetes.
 8. Se houver JÁ ESCRITO, é o que as outras partes da história já contaram: não repita as ideias nem as frases; continue a história a partir delas.
 
@@ -168,6 +168,7 @@ def _cite_run(run: str, valid: Dict[str, Dict]) -> str:
 
 
 GENDERED_ATTENTION = re.compile(r"\b(?:[Ff]ique|[Mm]antenha-se|[Ee]steja)\s+atent[ao]\s+(à|às|ao|aos)\b")
+ENCLITIC = re.compile(r"\b(\w+)([áêí])-l[oa]\b")
 GENDERED_OPEN = re.compile(r"\b(?:[Ff]ique|[Ee]steja)\s+abert[ao]\s+(à|às|ao|aos)\b")
 
 
@@ -175,8 +176,9 @@ def neutralize(text: str) -> str:
     """Troca fórmulas comuns que presumem o gênero ("mantenha-se atenta às") por equivalentes neutros."""
     text = GENDERED_ATTENTION.sub(
         lambda m: ("Dê" if m.group(0)[0].isupper() else "dê") + " atenção " + m.group(1), text)
-    return GENDERED_OPEN.sub(
+    text = GENDERED_OPEN.sub(
         lambda m: ("Dê" if m.group(0)[0].isupper() else "dê") + " abertura " + m.group(1), text)
+    return ENCLITIC.sub(lambda m: m.group(1) + {"á": "ar", "ê": "er", "í": "ir"}[m.group(2)] + " você", text)
 
 
 def jev_verdicts(text: str, sources: List[Dict], facts: str,
