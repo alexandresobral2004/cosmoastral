@@ -30,7 +30,6 @@ async def get_synastry_interpretation(request: SynastryRequest):
     (app.services.synastry.context) e pede a interpretação à LLM (prompts em .prompts).
     """
     try:
-        from app.core.config import settings
         from app.services.ai_provider_service import get_ai_provider
         from app.services.rag_service_fastembed import get_rag_service
         from app.services.synastry.context import InsufficientContextError, build_synastry_context
@@ -58,8 +57,7 @@ async def get_synastry_interpretation(request: SynastryRequest):
             system_prompt=system_prompt,
             user_prompt=user_prompt,
             temperature=0.7,
-            max_tokens=4000,
-            model=getattr(settings, 'GROQ_MODEL', 'llama-3.1-8b-instant')
+            max_tokens=4000
         )
 
         return SynastryResponse(

@@ -261,7 +261,7 @@ def get_daily_advice(
         )
         
         # Se Groq não estiver disponível ou falhar, usar fallback
-        if interpretation.get('generated_by') != 'groq' and rag_service.groq_client:
+        if interpretation.get('generated_by') in (None, 'rag_only') and rag_service.llm_available():
             # Tentar gerar com Groq usando contexto mais específico
             try:
                 # Buscar documentos relevantes
@@ -274,7 +274,7 @@ def get_daily_advice(
                     # Aplicar filtro de deduplicação
                     interpretation_text = deduplicate_text(interpretation_text)
                     interpretation['interpretation'] = interpretation_text
-                    interpretation['generated_by'] = 'groq'
+                    interpretation['generated_by'] = 'llm'
             except Exception as e:
                 print(f"[WARNING] Erro ao gerar com Groq: {e}")
         

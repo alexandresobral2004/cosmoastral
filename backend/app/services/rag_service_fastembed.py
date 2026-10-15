@@ -74,6 +74,7 @@ def _chunk_text(text: str, chunk_size: int = 1000, chunk_overlap: int = 200) -> 
     
     return chunks
 
+from app.services.ai_provider_service import get_ai_provider
 
 class RAGServiceFastEmbed:
     """Serviço RAG usando FastEmbed e modelo BGE do Hugging Face."""
@@ -621,6 +622,10 @@ class RAGServiceFastEmbed:
             traceback.print_exc()
             return []
     
+    def llm_available(self) -> bool:
+        """Há algum provedor de IA configurado (Groq, OpenAI, DeepSeek...)?"""
+        return get_ai_provider() is not None
+
     def _generate_with_groq(
         self,
         query: str,
@@ -628,8 +633,9 @@ class RAGServiceFastEmbed:
         category: Optional[str] = None
     ) -> str:
         """Gera interpretação usando Groq baseada nos documentos recuperados."""
-        if not self.groq_client:
-            raise ValueError("Cliente Groq não disponível")
+        provider = get_ai_provider()
+        if provider is None:
+            raise ValueError("Nenhum provedor de IA disponível")
         
         # Determinar categoria se não especificada
         if category is None:
@@ -834,19 +840,13 @@ INSTRUÇÕES:
 7. Comece diretamente com a interpretação do PASSADO/KARMA"""
         
         try:
-            chat_completion = self.groq_client.chat.completions.create(
-                messages=[
-                    {"role": "system", "content": system_prompt},
-                    {"role": "user", "content": user_prompt}
-                ],
-                model="llama-3.1-8b-instant",
+            interpretation = provider.generate_text(
+                system_prompt=system_prompt,
+                user_prompt=user_prompt,
                 temperature=0.7,
                 max_tokens=2500 if (is_chart_ruler_query or is_synastry_query) else 2000,
-                top_p=0.9,
             )
-            
-            interpretation = chat_completion.choices[0].message.content
-            
+
             if interpretation:
                 interpretation = interpretation.strip()
                 interpretation = re.sub(r'\[Fonte:[^\]]+\]', '', interpretation)
@@ -974,7 +974,7 @@ INSTRUÇÕES:
             )
         
         # Gerar interpretação com Groq se disponível
-        if use_groq and self.groq_client and results:
+        if use_groq and self.llm_available() and results:
             try:
                 interpretation_text = self._generate_with_groq(query, results, category=category)
                 if interpretation_text and len(interpretation_text.strip()) > 50:
@@ -989,7 +989,7 @@ INSTRUÇÕES:
                             for r in results
                         ],
                         'query_used': query,
-                        'generated_by': 'groq'
+                        'generated_by': get_ai_provider().get_provider_name()
                     }
             except Exception as e:
                 print(f"[RAG-FastEmbed] Erro ao gerar com Groq: {e}")

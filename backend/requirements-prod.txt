@@ -42,4 +42,4 @@ sib-api-v3-sdk>=7.6.0  # Email service (Brevo/SendinBlue)
 
 # RAG Dependencies (consolidado no backend)
 fastembed>=0.2.0
-
+openai>=1.40.0  # Provedor OpenAI (e DeepSeek, API compatível)

@@ -70,6 +70,12 @@ RUN pip install --no-cache-dir --user \
     groq>=0.4.1 \
     sib-api-v3-sdk>=7.6.0
 
+# Batch 6b: OpenAI (provedor OpenAI e DeepSeek, que usa a API compatível)
+RUN pip install --no-cache-dir --user \
+    --timeout=180 \
+    --retries=3 \
+    "openai>=1.40.0"
+
 # Batch 7: Utilities & HTTP Client
 RUN pip install --no-cache-dir --user \
     --timeout=180 \

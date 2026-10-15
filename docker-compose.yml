@@ -1,7 +1,9 @@
 # Sistema completo local: Postgres + backend (FastAPI) + frontend (Next.js).
 #   docker compose up --build   -> front em http://localhost:${FRONTEND_PORT:-3000}, API em http://localhost:${BACKEND_PORT:-8000}/docs
 # O front acessa a API pelo proxy do Next (/api -> backend), então o login usa cookie httpOnly.
-# Variáveis opcionais (GROQ_API_KEY, BREVO_API_KEY, GOOGLE_CLIENT_ID...) podem vir de um arquivo .env na raiz.
+# Variáveis opcionais podem vir de um arquivo .env na raiz (não versionado): OPENAI_API_KEY, OPENAI_MODEL,
+# AI_PROVIDER (openai|groq|deepseek|anthropic|gemini), GROQ_API_KEY, BREVO_API_KEY, GOOGLE_CLIENT_ID.
+# Sem nenhuma chave de IA o mapa é calculado, mas as análises em texto respondem 503.
 
 services:
   db:
@@ -31,12 +33,14 @@ services:
       - DATABASE_URL=postgresql://cosmo:cosmo@db:5432/cosmoastral
       - SECRET_KEY=${SECRET_KEY:-dev-only-secret-change-me}
       - COOKIE_SECURE=false
+      - AI_PROVIDER=${AI_PROVIDER:-openai}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - OPENAI_MODEL=${OPENAI_MODEL:-gpt-4o-mini}
       - GROQ_API_KEY=${GROQ_API_KEY:-}
       - BREVO_API_KEY=${BREVO_API_KEY:-}
       - EMAIL_FROM=${EMAIL_FROM:-noreply@cosmoastral.com.br}
       - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID:-}
       - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET:-}
-      - AI_PROVIDER=${AI_PROVIDER:-groq}
       - DOCS_PATH=docs
       - INDEX_PATH=rag_index_fastembed
       - CORS_ORIGINS=http://localhost:3000

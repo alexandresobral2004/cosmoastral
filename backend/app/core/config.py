@@ -78,6 +78,8 @@ class Settings(BaseSettings):
     # - llama-3.3-70b-versatile (70B - pode estar bloqueado no projeto)
     # - mixtral-8x7b-32768 (56B - pode precisar ser habilitado no projeto)
     OPENAI_API_KEY: str = ""
+    # Modelo da OpenAI usado nas interpretações (qualquer modelo de chat; troque sem mexer no código)
+    OPENAI_MODEL: str = "gpt-4o-mini"
     ANTHROPIC_API_KEY: str = ""
     GEMINI_API_KEY: str = ""
     

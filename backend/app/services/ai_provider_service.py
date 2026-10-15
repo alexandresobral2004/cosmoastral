@@ -44,6 +44,11 @@ class AIProviderService(ABC):
         """Retorna o nome do provedor."""
         pass
 
+    @property
+    def model_name(self) -> str:
+        """Modelo usado por padrão (entra na chave do cache de respostas)."""
+        return ""
+
 
 class DeepSeekProvider(AIProviderService):
     """Implementação do provedor DeepSeek (compatível com OpenAI API)."""
@@ -179,6 +184,10 @@ class GroqProvider(AIProviderService):
     
     def get_provider_name(self) -> str:
         return "groq"
+
+    @property
+    def model_name(self) -> str:
+        return settings.GROQ_MODEL
     
     def generate_text(
         self,
@@ -186,12 +195,13 @@ class GroqProvider(AIProviderService):
         user_prompt: str,
         temperature: float = 0.7,
         max_tokens: int = 2000,
-        model: str = "llama-3.1-8b-instant",  # Modelo rápido e profissional (8B - sempre disponível)
+        model: Optional[str] = None,
         **kwargs
     ) -> str:
-        """Gera texto usando Groq."""
+        """Gera texto usando Groq (modelo padrão: GROQ_MODEL)."""
         if not self.is_available():
             raise ValueError("Groq não está disponível")
+        model = model or self.model_name
         
         try:
             chat_completion = self.client.chat.completions.create(
@@ -213,62 +223,93 @@ class GroqProvider(AIProviderService):
 
 
 class OpenAIProvider(AIProviderService):
-    """Implementação do provedor OpenAI."""
-    
+    """Implementação do provedor OpenAI (modelo configurável em OPENAI_MODEL)."""
+
+    # Modelos de raciocínio (o1/o3/o4/gpt-5...) só aceitam a temperatura padrão e não têm penalidades
+    _REASONING_PREFIXES = ("o1", "o3", "o4", "gpt-5")
+
     def __init__(self):
         self.client = None
         self._initialize()
-    
+
     def _initialize(self):
         """Inicializa o cliente OpenAI."""
         try:
             api_key = getattr(settings, "OPENAI_API_KEY", None) or os.getenv("OPENAI_API_KEY")
             if not api_key or not api_key.strip():
                 return
-            
+
             from openai import OpenAI
             self.client = OpenAI(api_key=api_key.strip())
         except Exception as e:
             print(f"[AI Provider] Erro ao inicializar OpenAI: {e}")
             self.client = None
-    
+
     def is_available(self) -> bool:
         """Verifica se OpenAI está disponível."""
         return self.client is not None
-    
+
     def get_provider_name(self) -> str:
         return "openai"
-    
+
+    @property
+    def model_name(self) -> str:
+        return settings.OPENAI_MODEL
+
+    @classmethod
+    def _accepts_sampling_params(cls, model: str) -> bool:
+        return not model.lower().startswith(cls._REASONING_PREFIXES)
+
     def generate_text(
         self,
         system_prompt: str,
         user_prompt: str,
         temperature: float = 0.7,
         max_tokens: int = 2000,
-        model: str = "gpt-4o-mini",
+        model: Optional[str] = None,
         **kwargs
     ) -> str:
-        """Gera texto usando OpenAI."""
+        """Gera texto usando OpenAI (modelo padrão: OPENAI_MODEL)."""
         if not self.is_available():
             raise ValueError("OpenAI não está disponível")
-        
-        try:
-            response = self.client.chat.completions.create(
-                model=model,
-                messages=[
-                    {"role": "system", "content": system_prompt},
-                    {"role": "user", "content": user_prompt}
-                ],
+        model = model or self.model_name
+
+        params: Dict[str, Any] = {
+            "model": model,
+            "messages": [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt},
+            ],
+            # max_tokens está obsoleto; max_completion_tokens vale para todos os modelos de chat atuais
+            # (em modelos de raciocínio o limite também cobre os tokens de raciocínio)
+            "max_completion_tokens": max_tokens,
+        }
+        if self._accepts_sampling_params(model):
+            params.update(
                 temperature=temperature,
-                max_tokens=max_tokens,
                 top_p=kwargs.get("top_p", 0.9),
                 frequency_penalty=kwargs.get("frequency_penalty", 0.1),
-                presence_penalty=kwargs.get("presence_penalty", 0.1)
+                presence_penalty=kwargs.get("presence_penalty", 0.1),
             )
-            
-            return response.choices[0].message.content
+
+        try:
+            try:
+                response = self.client.chat.completions.create(**params)
+            except Exception as first_error:
+                # Modelo novo que recusa algum parâmetro de amostragem: repete só com o essencial
+                if not self._is_unsupported_parameter_error(first_error):
+                    raise
+                for key in ("temperature", "top_p", "frequency_penalty", "presence_penalty"):
+                    params.pop(key, None)
+                response = self.client.chat.completions.create(**params)
+            return response.choices[0].message.content or ""
         except Exception as e:
             raise Exception(f"Erro ao gerar texto com OpenAI: {str(e)}")
+
+    @staticmethod
+    def _is_unsupported_parameter_error(error: Exception) -> bool:
+        text = str(error).lower()
+        return "unsupported" in text or "does not support" in text or "unrecognized request argument" in text
 
 
 class AnthropicProvider(AIProviderService):
@@ -389,65 +430,33 @@ class GeminiProvider(AIProviderService):
 
 def _resolve_provider(provider_name: Optional[str] = None) -> Optional[AIProviderService]:
     """
-    Retorna o provedor de IA configurado.
-    Ordem de prioridade: Groq (padrão) -> DeepSeek (fallback) -> outros
-    
-    Args:
-        provider_name: Nome do provedor (groq, deepseek, openai, anthropic, gemini).
-                      Se None, usa Groq como padrão, com DeepSeek como fallback.
-    
-    Returns:
-        Instância do provedor de IA ou None se nenhum estiver disponível.
+    Retorna o provedor de IA a usar.
+
+    Ordem: o pedido explícito (provider_name) ou AI_PROVIDER; se ele não estiver disponível
+    (sem chave), tenta os demais na ordem Groq, DeepSeek, OpenAI, Anthropic, Gemini.
     """
-    # Ordem de prioridade: Groq primeiro, depois DeepSeek, depois outros
-    priority_order = [
+    registry = [
         ("groq", GroqProvider),
         ("deepseek", DeepSeekProvider),
         ("openai", OpenAIProvider),
         ("anthropic", AnthropicProvider),
         ("gemini", GeminiProvider),
     ]
-    
-    # Se um provedor específico foi solicitado, tentar apenas ele primeiro
-    if provider_name:
-        provider_name = provider_name.lower()
-        # Reordenar para tentar o solicitado primeiro
-        priority_order = [
-            (name, cls) for name, cls in priority_order if name == provider_name
-        ] + [
-            (name, cls) for name, cls in priority_order if name != provider_name
-        ]
-    else:
-        # Padrão: Groq primeiro, DeepSeek como fallback
-        # Verificar se Groq está disponível
-        try:
-            groq = GroqProvider()
-            if groq.is_available():
-                print(f"[AI Provider] Usando provedor padrão: Groq")
-                return groq
-        except Exception as e:
-            print(f"[AI Provider] Erro ao inicializar Groq: {e}")
-        
-        # Se Groq não estiver disponível, tentar DeepSeek
-        try:
-            deepseek = DeepSeekProvider()
-            if deepseek.is_available():
-                print(f"[AI Provider] Groq não disponível, usando fallback: DeepSeek")
-                return deepseek
-        except Exception as e:
-            print(f"[AI Provider] Erro ao inicializar DeepSeek: {e}")
-    
-    # Tentar todos os provedores na ordem de prioridade
-    for name, provider_class in priority_order:
+    preferred = (provider_name or settings.AI_PROVIDER or "groq").strip().lower()
+    ordered = [item for item in registry if item[0] == preferred] + [item for item in registry if item[0] != preferred]
+
+    for name, provider_class in ordered:
         try:
             provider = provider_class()
             if provider.is_available():
-                print(f"[AI Provider] Usando provedor: {provider.get_provider_name()}")
+                if name != preferred:
+                    print(f"[AI Provider] '{preferred}' indisponível (sem chave?); usando '{name}'")
+                else:
+                    print(f"[AI Provider] Usando provedor: {name} ({provider.model_name or 'modelo padrão'})")
                 return provider
         except Exception as e:
             print(f"[AI Provider] Erro ao inicializar {name}: {e}")
-            continue
-    
+
     print("[AI Provider] ⚠️ Nenhum provedor de IA disponível")
     return None
 

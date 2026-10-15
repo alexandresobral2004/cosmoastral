@@ -41,29 +41,19 @@ async def get_planet_interpretation(request: PlanetInterpretationRequest, author
         system_prompt = "Você é um astrólogo experiente."
         user_prompt = f"Explique o que significa ter {request.planet} em {request.sign}{f' na Casa {request.house}' if request.house else ''} no mapa astral."
         
-        # Usar modelo profissional do Groq (configurável via GROQ_MODEL)
-        from app.core.config import settings
-        groq_model = getattr(settings, 'GROQ_MODEL', 'llama-3.1-8b-instant')
-        # Modelo padrão: llama-3.1-8b-instant (8B - rápido e sempre disponível)
-        # Modelos disponíveis no Groq (verificar quais estão habilitados em console.groq.com):
-        # - llama-3.1-8b-instant (8B - rápido, padrão, sempre disponível)
-        # - llama-3.3-70b-versatile (70B - pode estar bloqueado no projeto)
-        # - mixtral-8x7b-32768 (56B - pode precisar ser habilitado)
-        
-        print(f"[PLANET API] Gerando com modelo profissional Groq: {groq_model}")
-        
+        print(f"[PLANET API] Gerando com {provider_name} ({provider.model_name})")
+
         interpretation = provider.generate_text(
             system_prompt=system_prompt,
             user_prompt=user_prompt,
             temperature=0.7,
-            max_tokens=3000,  # Tokens suficientes para texto completo e profissional
-            model=groq_model
+            max_tokens=3000  # Tokens suficientes para texto completo e profissional
         )
         
         return {
             "interpretation": interpretation,
             "generated_by": provider_name,
-            "model_used": groq_model
+            "model_used": provider.model_name
         }
         
     except Exception as e:
@@ -201,15 +191,11 @@ Estruture explicando:
 
 Formate a resposta de forma didática, usando quebras de linha e estruturação adequada."""
         
-        from app.core.config import settings
-        groq_model = getattr(settings, 'GROQ_MODEL', 'llama-3.1-8b-instant')
-        
         interpretation = provider.generate_text(
             system_prompt=system_prompt,
             user_prompt=user_prompt,
             temperature=0.7,
-            max_tokens=3000,
-            model=groq_model
+            max_tokens=3000
         )
         
         return {

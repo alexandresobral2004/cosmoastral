@@ -66,7 +66,8 @@ class TestAutenticacaoObrigatoria:
 
 
 class FakeRag:
-    groq_client = None
+    def llm_available(self):
+        return False
 
     def get_interpretation(self, **kwargs):
         return {

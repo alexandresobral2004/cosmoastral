@@ -70,7 +70,7 @@ class CachedAIProvider(AIProviderService):
 
     def generate_text(self, system_prompt: str, user_prompt: str, temperature: float = 0.7,
                       max_tokens: int = 2000, **kwargs) -> str:
-        key = build_cache_key(self._inner.get_provider_name(), system_prompt, user_prompt,
+        key = build_cache_key(f"{self._inner.get_provider_name()}:{self._inner.model_name}", system_prompt, user_prompt,
                               temperature, max_tokens, kwargs)
         try:
             cached = self._store.get(key, self._ttl)
@@ -93,3 +93,7 @@ class CachedAIProvider(AIProviderService):
 
     def get_provider_name(self) -> str:
         return self._inner.get_provider_name()
+
+    @property
+    def model_name(self) -> str:
+        return self._inner.model_name
