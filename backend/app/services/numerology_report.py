@@ -12,6 +12,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Dict, List, Optional
 
+from app.services import numerology_letters as nl
 from app.services import numerology_narrative as nar
 from app.services.numerology_calculator import NumerologyCalculator as N
 
@@ -19,6 +20,7 @@ DOCS_DIR = Path(__file__).resolve().parents[2] / "docs" / "numerologia"
 BOOK_PATH = DOCS_DIR / "sintese_numerologia_pitagorica.json"
 SYMBOLISM_PATH = DOCS_DIR / "sintese_simbolismo_numerico.json"
 PAIRS_PATH = DOCS_DIR / "sintese_conjuncoes_e_repeticoes.json"
+LETTERS_PATH = DOCS_DIR / "sintese_leitura_do_nome.json"
 MASTER = (11, 22)
 
 
@@ -37,6 +39,12 @@ def load_symbolism() -> Dict:
 @lru_cache(maxsize=1)
 def load_pairs() -> Dict:
     with open(PAIRS_PATH, encoding="utf-8") as f:
+        return json.load(f)
+
+
+@lru_cache(maxsize=1)
+def load_letters() -> Dict:
+    with open(LETTERS_PATH, encoding="utf-8") as f:
         return json.load(f)
 
 
@@ -215,9 +223,171 @@ def _status(item: Dict, age: int) -> str:
     return "futuro"
 
 
+def dedupe_sections(sections: List[Dict]) -> List[Dict]:
+    """Garante que nenhum texto apareça duas vezes no relatório.
+
+    O primeiro lugar mantém o texto completo; as demais ocorrências viram uma remissão curta.
+    """
+    seen: Dict[str, str] = {}
+    for section in sections:
+        intro = section.get("introducao")
+        if intro:
+            if intro["texto"] in seen:
+                del section["introducao"]
+            else:
+                seen[intro["texto"]] = section["titulo"]
+        for item in section["itens"]:
+            kept, refs, first_removed = [], [], None
+            for block in item["blocos"]:
+                if block["texto"] in seen:
+                    if seen[block["texto"]] not in refs:
+                        refs.append(seen[block["texto"]])
+                    if first_removed is None:
+                        first_removed = len(kept)
+                    continue
+                seen[block["texto"]] = item["rotulo"]
+                kept.append(block)
+            if refs:
+                where = "; ".join(f"«{r}»" for r in refs)
+                what = f"os significados da vibração {item['numero']}" if item.get("numero") else "os demais trechos"
+                kept.insert(first_removed, _system(
+                    "Já apresentado", f"Em «{item['rotulo']}», {what} já foram apresentados em {where}."))
+            item["blocos"] = kept
+    return sections
+
+
+CYCLE_NAMES = {"C1": "Formativo", "C2": "Produtivo", "C3": "Colheita"}
+
+
+def _age_range(item: Dict) -> str:
+    if item["fim"] is None:
+        return "Toda a vida" if item["inicio"] == 0 else f"{item['inicio']}+ anos"
+    return f"{item['inicio']}-{item['fim']} anos"
+
+
+def calculate_unified_map(full_name: str, birth_date: datetime, today: Optional[date] = None) -> Dict:
+    """Mapa no formato da tela rápida, mas com o mesmo cálculo do relatório (método da ABRAN).
+
+    Mantém as chaves do mapa antigo (life_path, destiny, soul, pinnacles...) para a tela não mudar,
+    e preserva o que o relatório não calcula (aniversário, grade de nascimento).
+    """
+    today = today or date.today()
+    base = N.calculate_full_numerology_map(full_name, birth_date)
+    m = calculate_map(full_name, birth_date)
+    age = current_age(birth_date, today)
+
+    day, month = reduce_single(birth_date.day), reduce_single(birth_date.month)
+    year = reduce_single(sum(int(d) for d in str(birth_date.year)))
+    vowels, consonants = _name_total(full_name, True), _name_total(full_name, False)
+
+    def number_info(number: int, raw: int) -> Dict:
+        return {"number": number, "raw_total": raw, "is_master": number in MASTER}
+
+    base["life_path"] = {**number_info(m["caminho_do_destino"], day + month + year), "day": birth_date.day,
+                         "day_reduced": day, "month": birth_date.month, "month_reduced": month,
+                         "year": birth_date.year, "year_reduced": year}
+    base["soul"] = number_info(m["motivacao"], vowels)
+    base["personality"] = number_info(m["eu_intimo"], consonants)
+    base["destiny"] = number_info(m["expressao"], vowels + consonants)
+    base["maturity"] = N.calculate_maturity_number(m["caminho_do_destino"], m["expressao"])
+    base["pinnacles"] = [{"number": r["numero"], "period": _age_range(r), "start_age": r["inicio"], "end_age": r["fim"]}
+                         for r in m["realizacoes"]]
+    base["challenges"] = [{"number": d["numero"], "period": _age_range(d), "start_age": d["inicio"], "end_age": d["fim"]}
+                          for d in m["desafios"]]
+    current = next(p for p in personal_year_periods(birth_date, today, before=0, after=0) if p["atual"])
+    ap_raw = day + month + reduce_single(sum(int(d) for d in str(current["ano"])))
+    base["personal_year"] = {**number_info(current["numero"], ap_raw), "year": current["ano"]}
+    cycle = next(c for c in m["ciclos"] if c["inicio"] <= age and (c["fim"] is None or age <= c["fim"]))
+    base["life_cycle"] = {"cycle": CYCLE_NAMES[cycle["id"]], "cycle_number": cycle["numero"], "age": age}
+    base["karmic_debts"] = N.check_karmic_debt(
+        [base["life_path"]["raw_total"], vowels + consonants, vowels, consonants, birth_date.day])
+    return base
+
+
 def _system(titulo: str, texto: str, tipo: str = "sistema") -> Dict:
     """Texto composto pelo sistema a partir dos dados do mapa; nunca leva citação de livro."""
     return {"tipo": tipo, "titulo": titulo, "texto": texto, "fonte": None}
+
+
+def _letters_section(full_name: str, birth_date: datetime, age: int, book: Dict) -> Dict:
+    data = load_letters()
+    src = data["fonte"]
+    keys = nl.key_letters(full_name)
+    inc = nl.inclusion(full_name)
+    roles = data["letras_chave"]
+
+    def number_blocks(number: int) -> List[Dict]:
+        return [b for b in vibration_blocks(number) if b["tipo"] in ("palavras", "orientacao")]
+
+    def role_item(label: str, key: str, number: int, what: str) -> Dict:
+        return {"rotulo": label, "numero": number, "blocos": [
+            {"tipo": "texto", "titulo": "O que significa", "texto": roles[key]["texto"], "fonte": _cite(roles[key]["paginas"], src)},
+            _system("No seu nome", what), *number_blocks(number)]}
+
+    pedra, chave, sobre = keys["pedra_angular"], keys["numero_chave"], keys["sobrenome"]
+    items = [role_item(f"Pedra angular: a letra {pedra['letra']}", "pedra_angular", pedra["numero"],
+                       f"A primeira letra do seu nome é {pedra['letra']}, de valor {pedra['numero']}.")]
+    if keys["desejo_instintivo"]:
+        vogal = keys["desejo_instintivo"]
+        items.append(role_item(f"Desejo instintivo: a vogal {vogal['letra']}", "desejo_instintivo", vogal["numero"],
+                               f"A primeira vogal do seu primeiro nome é {vogal['letra']}, de valor {vogal['numero']}."))
+    items.append(role_item(f"Número-chave: {chave['nome'].capitalize()}", "numero_chave", chave["numero"],
+                           f"As letras de {chave['nome'].capitalize()} somam, reduzidas, {chave['numero']}."))
+    items.append(role_item(f"Sobrenome: {sobre['nome']}", "sobrenome", sobre["numero"],
+                           f"O seu último nome ({sobre['nome']}) resulta, reduzido, em {sobre['numero']}."))
+
+    counts = inc["contagem"]
+    table = "; ".join(f"{d}: {q}" for d, q in counts.items())
+    inclusion_blocks = [_system("Letras do seu nome por número", f"Quantas letras valem cada número: {table}.")]
+    if inc["ausentes"]:
+        lessons = "; ".join(f"{n} ({nar.keywords(book, n, 2)})" for n in inc["ausentes"])
+        inclusion_blocks += [
+            {"tipo": "texto", "titulo": "Números ausentes (carma)", "texto": data["inclusao"]["ausentes"]["texto"],
+             "fonte": _cite(data["inclusao"]["ausentes"]["paginas"], src)},
+            _system("Os seus números ausentes", f"Não aparecem no seu nome: {lessons}."),
+        ]
+    if inc["ocultas"]:
+        hidden = "; ".join(f"{n} ({nar.keywords(book, n, 2)})" for n in inc["ocultas"])
+        inclusion_blocks += [
+            {"tipo": "texto", "titulo": "Tendências ocultas", "texto": data["inclusao"]["ocultas"]["texto"],
+             "fonte": _cite(data["inclusao"]["ocultas"]["paginas"], src)},
+            _system("As suas tendências ocultas", f"Aparecem mais de três vezes no seu nome: {hidden}."),
+        ]
+    plan = nl.planes(counts, data["planos"]["grupos"])
+    names = {"fisico": "físico", "mental": "mental", "emocional": "emocional", "intuitivo": "intuitivo"}
+    top = ", ".join(names[p] for p in plan["dominantes"])
+    meaning = "; ".join(data["planos"]["significado"][p] for p in plan["dominantes"])
+    totals = "; ".join(f"{names[k]}: {v}" for k, v in plan["totais"].items())
+    inclusion_blocks += [
+        {"tipo": "texto", "titulo": "Planos de expressão", "texto": data["planos"]["texto"],
+         "fonte": _cite(data["planos"]["paginas"], src)},
+        _system("O seu plano mais forte", f"Letras por plano: {totals}. Pesa mais o plano {top}: {meaning}."),
+    ]
+    items.append({"rotulo": "Tabela de inclusão e planos de expressão", "numero": None, "blocos": inclusion_blocks})
+
+    timeline = nl.letter_timeline(full_name, birth_date.year)
+    idx = nl.current_letter(timeline, age)
+    time_blocks = []
+    if idx is not None:
+        cur = timeline[idx]
+        time_blocks.append(_system("A letra que rege você agora", (
+            f"Aos {age} anos a letra regente é {cur['letra']} (valor {cur['numero']}), do nome {cur['nome']}, "
+            f"dos {cur['inicio']} aos {cur['fim']} anos ({cur['ano_inicio']} a {cur['ano_fim']}). "
+            f"Palavras do número {cur['numero']}: {nar.keywords(book, cur['numero'], 4)}.")))
+        before = timeline[max(0, idx - 2):idx]
+        after = timeline[idx + 1:idx + 4]
+        def fmt(t): return f"{t['letra']} ({t['numero']}), dos {t['inicio']} aos {t['fim']} anos"
+        if before:
+            time_blocks.append(_system("Letras anteriores", "; ".join(fmt(t) for t in before) + "."))
+        if after:
+            time_blocks.append(_system("Próximas letras", "; ".join(fmt(t) for t in after) + "."))
+    time_blocks.append(_system("Sobre esta leitura", (
+        "Cada letra do nome rege um período da vida com a duração do seu valor, começando no nascimento. É uma prática de "
+        "numerólogos, mas as obras que consultamos não detalham como interpretá-la; por isso mostramos a letra, o número e as "
+        "palavras-chave dele, sem acrescentar significado.")))
+    items.append({"rotulo": "Seu nome ao longo da vida (trânsito de letras)", "numero": None, "blocos": time_blocks})
+
+    return {"id": "nome", "titulo": "Leitura pelo seu nome, letra a letra", "itens": items}
 
 
 def build_report(full_name: str, birth_date: datetime, today: Optional[date] = None) -> Dict:
@@ -279,6 +449,8 @@ def build_report(full_name: str, birth_date: datetime, today: Optional[date] = N
                   {"rotulo": f"Caminho do Destino {mapa['caminho_do_destino']} com Motivação {mapa['motivacao']}",
                    "numero": None, "blocos": conj_blocks}],
     }
+
+    sections["nome"] = _letters_section(full_name, birth_date, age, book)
 
     rule = pairs["repeticao"]
     phases = (("passado", "O que já foi vivido (passado)"), ("presente", "O que você vive agora (presente)"),
@@ -366,7 +538,7 @@ def build_report(full_name: str, birth_date: datetime, today: Optional[date] = N
                                            ("realizacoes", "Realizações na vida"), ("ano_pessoal", "Ano Pessoal"))],
     }
 
-    order = ("resumo", "personalidade", "destino", "passado", "presente", "futuro", "foco", "simbolismo", "como_ler")
+    order = ("resumo", "personalidade", "destino", "nome", "passado", "presente", "futuro", "foco", "simbolismo", "como_ler")
     return {
         "nome": full_name,
         "data_nascimento": birth_date.date().isoformat(),
@@ -381,5 +553,5 @@ def build_report(full_name: str, birth_date: datetime, today: Optional[date] = N
         },
         "aviso": aviso,
         "mapa": mapa,
-        "secoes": [sections[key] for key in order],
+        "secoes": dedupe_sections([sections[key] for key in order]),
     }

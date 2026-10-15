@@ -142,9 +142,6 @@ export const NumerologyReportView = () => {
         <h2 className="numreport-title">Relatório detalhado de {report.nome}</h2>
         <p className="numreport-text">{report.aviso}</p>
         <p className="numreport-method">{report.metodo}</p>
-        <p className="numreport-method">
-          Este relatório segue o método da ABRAN e pode diferir do mapa rápido mostrado acima, que usa um cálculo simplificado.
-        </p>
         {report.nota_metodo && (
           <div className="numreport-intro">
             <h5 className="numreport-block-title">

@@ -44,7 +44,7 @@ def test_nome_reduz_cada_palavra_antes_de_somar():
 def test_relatorio_cita_a_obra_em_todos_os_trechos():
     report = nr.build_report("Ana Maria Lima", BIRTH, today=date(2026, 10, 15))
     assert [s["id"] for s in report["secoes"]] == [
-        "resumo", "personalidade", "destino", "passado", "presente", "futuro", "foco", "simbolismo", "como_ler"]
+        "resumo", "personalidade", "destino", "nome", "passado", "presente", "futuro", "foco", "simbolismo", "como_ler"]
     assert {"passado", "presente", "futuro"} <= {s["id"] for s in report["secoes"]}
     for section in report["secoes"]:
         for item in section["itens"]:
@@ -141,3 +141,53 @@ def test_nenhum_texto_do_sistema_afirma_significado_novo():
                 if block["tipo"] == "sistema" and "palavras do ano" in block["texto"]:
                     words = block["texto"].split("palavras do ano:")[1].strip(" .").split(", ")
                     assert all(w.split(" e ")[0].lower() in allowed for w in words)
+
+
+def _all_texts(report):
+    texts = []
+    for section in report["secoes"]:
+        if section.get("introducao"):
+            texts.append(section["introducao"]["texto"])
+        for item in section["itens"]:
+            texts.extend(block["texto"] for block in item["blocos"])
+    return texts
+
+
+def test_nenhum_texto_se_repete_no_relatorio():
+    for name, birth in (("Ana Maria Lima", datetime(1990, 3, 5)), ("José da Silva", datetime(1966, 5, 20)),
+                        ("Francisco Alexandre Araujo Rocha", datetime(1981, 10, 20))):
+        report = nr.build_report(name, birth, today=date(2026, 10, 15))
+        texts = _all_texts(report)
+        duplicated = {t for t in texts if texts.count(t) > 1}
+        assert not duplicated, f"textos repetidos para {name}: {[d[:60] for d in duplicated]}"
+
+
+def test_repeticao_vira_remissao_para_o_primeiro_lugar():
+    report = nr.build_report("Ana Maria Lima", datetime(1990, 3, 5), today=date(2026, 10, 15))
+    refs = [b for s in report["secoes"] for i in s["itens"] for b in i["blocos"] if b["titulo"] == "Já apresentado"]
+    assert refs and all("já foram apresentados em «" in b["texto"] and b["fonte"] is None for b in refs)
+
+
+def test_secao_do_nome_traz_letras_chave_inclusao_e_transito():
+    report = nr.build_report("Ana Maria Lima", datetime(1990, 3, 5), today=date(2026, 10, 15))
+    nome = next(s for s in report["secoes"] if s["id"] == "nome")
+    labels = [i["rotulo"] for i in nome["itens"]]
+    assert labels[0].startswith("Pedra angular: a letra A") and "Tabela de inclusão e planos de expressão" in labels
+    time_item = nome["itens"][-1]
+    assert any("letra regente é" in b["texto"] for b in time_item["blocos"])
+    assert any(b["titulo"] == "Sobre esta leitura" and b["fonte"] is None for b in time_item["blocos"])
+
+
+def test_mapa_rapido_usa_o_mesmo_calculo_do_relatorio():
+    birth = datetime(1990, 3, 5)
+    quick = nr.calculate_unified_map("Ana Maria Lima", birth, today=date(2026, 10, 15))
+    core = nr.calculate_map("Ana Maria Lima", birth)
+    assert quick["life_path"]["number"] == core["caminho_do_destino"] == 9
+    assert (quick["soul"]["number"], quick["personality"]["number"], quick["destiny"]["number"]) == (
+        core["motivacao"], core["eu_intimo"], core["expressao"])
+    assert [p["number"] for p in quick["pinnacles"]] == [r["numero"] for r in core["realizacoes"]] and len(quick["pinnacles"]) == 4
+    assert [c["number"] for c in quick["challenges"]] == [d["numero"] for d in core["desafios"]]
+    assert quick["personal_year"]["number"] == 9 and quick["life_cycle"] == {"cycle": "Produtivo", "cycle_number": 5, "age": 36}
+    # formato antigo preservado para a tela
+    for key in ("birthday", "maturity", "birth_grid", "karmic_debts", "full_name", "birth_date"):
+        assert key in quick

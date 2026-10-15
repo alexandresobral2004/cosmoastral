@@ -1,0 +1,85 @@
+{
+ "fonte": {
+  "obra": "Numerologia Fácil",
+  "autor": "Regina Maria Azevedo",
+  "natureza": "Síntese em palavras próprias; não reproduz o texto original. Os planos de expressão seguem o método de Lloyd Strayhorn, relatado pela autora."
+ },
+ "letras_chave": {
+  "pedra_angular": {
+   "texto": "A primeira letra do nome é a pedra angular (ou pedra fundamental): mostra a sua postura diante da vida como um todo, por exemplo se ela tende à confiança, à timidez ou ao sonho.",
+   "paginas": [
+    22,
+    22
+   ]
+  },
+  "desejo_instintivo": {
+   "texto": "A primeira vogal do primeiro nome é o desejo instintivo: revela como você reage a imprevistos, a emergências e a situações em que precisa agir sob pressão. Alguns estudiosos veem nela também o primeiro contato espiritual da vida.",
+   "paginas": [
+    22,
+    22
+   ]
+  },
+  "numero_chave": {
+   "texto": "A soma de todas as letras do primeiro nome, reduzida a um dígito, é o número-chave: destaca a sua individualidade dentro da família e a sua vocação profissional.",
+   "paginas": [
+    22,
+    22
+   ]
+  },
+  "sobrenome": {
+   "texto": "O último nome (o sobrenome), reduzido a um dígito, acrescenta informações sobre a personalidade e as tendências vocacionais, reforçando ou complementando o número-chave.",
+   "paginas": [
+    22,
+    23
+   ]
+  }
+ },
+ "inclusao": {
+  "ausentes": {
+   "texto": "Os números que não aparecem nenhuma vez no nome completo são os números do carma: refletem lições que devem ser aprendidas nesta vida e merecem atenção à parte.",
+   "paginas": [
+    23,
+    23
+   ]
+  },
+  "ocultas": {
+   "texto": "Os números que aparecem mais de três vezes no nome revelam tendências ocultas: segundo a obra, desejos a que a pessoa foi exposta em vidas passadas e que, se viram obsessivos, podem atrapalhar a vida atual. Vale ficar atento a eles.",
+   "paginas": [
+    23,
+    23
+   ]
+  }
+ },
+ "planos": {
+  "texto": "Os números do nome se agrupam em quatro planos de expressão: físico (4 e 5), mental (1 e 8), emocional (2, 3 e 6) e intuitivo (7 e 9). O plano com mais letras mostra o principal impulso que orienta as ações: a matéria, o raciocínio, os sentimentos ou o sexto sentido. A obra lembra que os autores variam na forma de determinar os planos.",
+  "grupos": {
+   "fisico": [
+    4,
+    5
+   ],
+   "mental": [
+    1,
+    8
+   ],
+   "emocional": [
+    2,
+    3,
+    6
+   ],
+   "intuitivo": [
+    7,
+    9
+   ]
+  },
+  "significado": {
+   "fisico": "a busca de bens materiais",
+   "mental": "o uso do raciocínio",
+   "emocional": "as paixões e os sentimentos",
+   "intuitivo": "a intuição"
+  },
+  "paginas": [
+   27,
+   29
+  ]
+ }
+}

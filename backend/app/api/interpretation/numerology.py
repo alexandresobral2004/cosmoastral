@@ -204,11 +204,8 @@ async def get_numerology_map(
         else:
             raise ValueError(f"Tipo de data não suportado: {type(birth_chart.birth_date)}")
         
-        calculator = NumerologyCalculator()
-        numerology_map = calculator.calculate_full_numerology_map(
-            full_name=birth_chart.name,
-            birth_date=birth_date
-        )
+        from app.services.numerology_report import calculate_unified_map
+        numerology_map = calculate_unified_map(birth_chart.name, birth_date)
         
         return NumerologyMapResponse(**numerology_map)
         
@@ -262,11 +259,8 @@ async def get_numerology_interpretation(
             )
         
         # Calcular mapa numerológico
-        calculator = NumerologyCalculator()
-        numerology_map = calculator.calculate_full_numerology_map(
-            full_name=birth_chart.name,
-            birth_date=birth_chart.birth_date
-        )
+        from app.services.numerology_report import calculate_unified_map
+        numerology_map = calculate_unified_map(birth_chart.name, birth_chart.birth_date)
         
         # Obter serviços
         rag_service = get_rag_service()
