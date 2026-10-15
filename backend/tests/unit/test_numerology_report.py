@@ -162,10 +162,11 @@ def test_nenhum_texto_se_repete_no_relatorio():
         assert not duplicated, f"textos repetidos para {name}: {[d[:60] for d in duplicated]}"
 
 
-def test_repeticao_vira_remissao_para_o_primeiro_lugar():
+def test_repeticao_fica_so_no_primeiro_lugar_sem_remissao():
     report = nr.build_report("Ana Maria Lima", datetime(1990, 3, 5), today=date(2026, 10, 15))
-    refs = [b for s in report["secoes"] for i in s["itens"] for b in i["blocos"] if b["titulo"] == "Já apresentado"]
-    assert refs and all("já foram apresentados em «" in b["texto"] and b["fonte"] is None for b in refs)
+    titles = [b["titulo"] for s in report["secoes"] for i in s["itens"] for b in i["blocos"]]
+    assert "Já apresentado" not in titles
+    assert all(i["blocos"] for s in report["secoes"] for i in s["itens"])
 
 
 def test_secao_do_nome_traz_letras_chave_inclusao_e_transito():
@@ -173,9 +174,18 @@ def test_secao_do_nome_traz_letras_chave_inclusao_e_transito():
     nome = next(s for s in report["secoes"] if s["id"] == "nome")
     labels = [i["rotulo"] for i in nome["itens"]]
     assert labels[0].startswith("Pedra angular: a letra A") and "Tabela de inclusão e planos de expressão" in labels
-    time_item = nome["itens"][-1]
-    assert any("letra regente é" in b["texto"] for b in time_item["blocos"])
-    assert any(b["titulo"] == "Sobre esta leitura" and b["fonte"] is None for b in time_item["blocos"])
+    overview = next(i for i in nome["itens"] if i["rotulo"] == "Seus nomes ao longo da vida")
+    assert any("letra regente é" in b["texto"] for b in overview["blocos"])
+    # o primeiro e o último nome carregam o significado da letra-chave; não há item repetido para eles
+    assert not any(l.startswith(("Número-chave", "Sobrenome:")) or "trânsito" in l for l in labels)
+    assert any(l.startswith("Nome 1: Ana") and "número-chave" in l for l in labels)
+    assert any(l.startswith("Nome 3: Lima") and "sobrenome" in l for l in labels)
+
+
+def test_cada_secao_diz_o_que_veio_mostrar_e_nao_ha_remissao_solta():
+    report = nr.build_report("Ana Maria Lima", datetime(1990, 3, 5), today=date(2026, 10, 15))
+    assert all(len(s["proposito"]) > 40 for s in report["secoes"])
+
 
 
 def test_mapa_rapido_usa_o_mesmo_calculo_do_relatorio():

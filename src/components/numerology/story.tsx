@@ -84,6 +84,11 @@ export const StoryPart = ({ part }: { part: NumerologyStoryPart }) => {
           <h3 id={titleId} className="nr-section-title">{part.titulo}</h3>
         </div>
       </div>
+      {part.proposito && (
+        <p className="nr-purpose">
+          <strong>O que esta parte mostra:</strong> {part.proposito}
+        </p>
+      )}
       <div className="nr-ai-body">
         <AiText text={part.texto} />
       </div>

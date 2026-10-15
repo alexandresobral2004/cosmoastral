@@ -33,27 +33,34 @@ class Part:
     fontes: Tuple[str, ...]  # seções do relatório de onde saem as fontes; vazio = as das partes anteriores
     tarefa: str
     idade: bool = True  # se a idade e o momento atual entram nos dados (invalidam a parte com o tempo)
+    proposito: str = ""  # frase fixa, mostrada na tela, do que a parte veio mostrar (não entra no prompt nem no hash)
 
 
 PARTS: Tuple[Part, ...] = (
     Part("retrato", "Quem você é", "destino", ("personalidade", "destino", "nome", "simbolismo"),
          "Escreva só o RETRATO da pessoa: o que move (Motivação), o que sente por dentro (Eu Íntimo), como se mostra (Expressão) e "
          "o caminho que veio trilhar (Caminho do Destino), relacionando esses números entre si e com as repetições. "
-         "Não fale de ciclos, desafios, realizações nem de anos: isso vem nas partes seguintes.", idade=False),
+         "Não fale de ciclos, desafios, realizações nem de anos: isso vem nas partes seguintes.", idade=False,
+         proposito="Mostra quem você é por dentro e por fora, juntando Motivação, Eu Íntimo, Expressão e Caminho do Destino."),
     Part("passado", "O que você já viveu", "passado", ("passado",),
          "Escreva só o que JÁ FOI VIVIDO: os ciclos, desafios, realizações e anos pessoais já encerrados, com as idades, "
-         "como fases que ajudam a entender a pessoa de hoje. Não repita o retrato."),
+         "como fases que ajudam a entender a pessoa de hoje. Não repita o retrato.",
+         proposito="Mostra como as fases que você já viveu ajudam a entender quem você é hoje."),
     Part("presente", "O que você vive agora", "presente", ("presente", "foco"),
          "Escreva só o MOMENTO ATUAL: o ciclo, o desafio, a realização e o ano pessoal em curso, e como conversam com o retrato "
-         "e com o que ficou para trás. Termine com a orientação das fontes para este momento."),
+         "e com o que ficou para trás. Termine com a orientação das fontes para este momento.",
+         proposito="Mostra o que a fase atual pede de você e como ela conversa com o retrato e com o passado."),
     Part("futuro", "O que vem pela frente", "futuro", ("futuro",),
          "Escreva só o que VEM A SEGUIR: os próximos ciclos, desafios, realizações e anos pessoais, como tendências para se preparar, "
-         "sem previsões de fatos."),
+         "sem previsões de fatos.",
+         proposito="Mostra as tendências das próximas fases, para você se preparar."),
     Part("fio", "O fio da sua história", "foco", (),
-         "Escreva o FECHAMENTO: costure em poucos parágrafos o fio que liga o retrato, o passado, o presente e o futuro, apontando o que "
-         "se repete e o que muda de uma fase para outra, e feche com as orientações para levar. Use só as fontes listadas "
-         "(as já citadas nas outras partes); não traga significados novos. Cada parágrafo é construído sobre 2 ou 3 fontes e "
-         "termina com os marcadores delas, como [F12][F20]; um parágrafo sem marcador é descartado."),
+         "Escreva o FECHAMENTO, sem recontar as fases: em 2 ou 3 parágrafos curtos, mostre SÓ o que liga o retrato, o passado, o "
+         "presente e o futuro (o que se repete de uma fase para outra e o que muda) e termine com uma orientação para levar. "
+         "Não repita ciclos, desafios nem anos já citados nas outras partes. Use só as fontes listadas (as já citadas nas outras "
+         "partes); não traga significados novos. Cada parágrafo é construído sobre 2 ou 3 fontes e termina com os marcadores "
+         "delas, como [F12][F20]; um parágrafo sem marcador é descartado.",
+         proposito="Costura as quatro partes e mostra só o que as liga; não conta de novo o que já foi dito."),
 )
 
 FORBIDDEN = re.compile(

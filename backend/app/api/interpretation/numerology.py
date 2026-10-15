@@ -136,7 +136,7 @@ def _story_state(user_id: int, report: Dict[str, Any], db: Session) -> Dict[str,
     partes = []
     for part in ai.PARTS:
         row = rows.get(part.id)
-        item = {"id": part.id, "titulo": part.titulo, "secao": part.secao, "estado": "ausente"}
+        item = {"id": part.id, "titulo": part.titulo, "proposito": part.proposito, "secao": part.secao, "estado": "ausente"}
         if row:
             dados = json.loads(row.dados)
             item.update(

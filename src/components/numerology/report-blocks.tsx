@@ -31,10 +31,6 @@ const SYSTEM_TYPES = new Set(['sistema', 'pergunta']);
 export const Block = ({ block, showCite = true }: { block: NumerologyReportBlock; showCite?: boolean }) => {
   const lines = block.texto.split('\n').filter(line => line.trim());
 
-  if (block.titulo === 'Já apresentado') {
-    return <p className="nr-xref">{block.texto}</p>;
-  }
-
   if (block.tipo === 'palavras') {
     return (
       <div className="nr-block nr-block-palavras">

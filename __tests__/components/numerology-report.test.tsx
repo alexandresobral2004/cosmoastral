@@ -45,6 +45,7 @@ const report = {
   secoes: [
     {
       id: 'presente',
+      proposito: 'Mostra o que está em curso agora.',
       titulo: 'O que você vive agora (presente)',
       introducao: { texto: 'Texto de abertura da seção.', fonte },
       itens: [
@@ -54,7 +55,6 @@ const report = {
           blocos: [
             { tipo: 'palavras', titulo: 'Palavras da Vibração 9', texto: 'solicitude, compreensão', fonte },
             { tipo: 'negativo', titulo: 'O que observar', texto: 'Texto de síntese.', fonte },
-            { tipo: 'sistema', titulo: 'Já apresentado', texto: 'Em «X», os significados já foram apresentados em «Y».', fonte: null },
           ],
         },
       ],
@@ -122,16 +122,15 @@ describe('NumerologyReportView', () => {
     expect(timeline.querySelector('.nr-tl-seg-current')).toHaveTextContent('C2');
   });
 
-  it('mostra palavras como chips, cada trecho com a fonte e a remissão sem citação', async () => {
+  it('mostra palavras como chips, cada trecho com a fonte', async () => {
     await openReport();
     const presente = screen.getByRole('region', { name: /o que você vive agora/i });
     const chip = within(presente).getByText('solicitude');
     expect(chip.closest('ul')).toHaveClass('nr-chips');
+    expect(within(presente).getByText(/O que esta parte mostra:/).closest('p')).toHaveTextContent('Mostra o que está em curso agora.');
     // citação curta (Machado, pp. 34-35) só uma vez enquanto a fonte não muda no item
     const article = within(within(presente).getByRole('article'));
     expect(article.getAllByText('Machado, pp. 34-35')).toHaveLength(1);
-    const xref = within(presente).getByText(/já foram apresentados em «Y»/);
-    expect(xref).toHaveClass('nr-xref');
   });
 
   it('mantém aviso, método e nota sobre a tabela pitagórica', async () => {
@@ -155,7 +154,7 @@ describe('NumerologyReportView', () => {
   describe('história do mapa por IA', () => {
     const ausentes = ['retrato', 'passado', 'presente', 'futuro', 'fio'].map(id => ({ id, titulo: id, secao: 'destino', estado: 'ausente' }));
     const prontas = [
-      { id: 'retrato', titulo: 'Quem você é', secao: 'destino', estado: 'pronta', texto: 'Você busca liberdade (Machado, p. 39).', descartados: 1 },
+      { id: 'retrato', titulo: 'Quem você é', proposito: 'Mostra quem você é por dentro e por fora.', secao: 'destino', estado: 'pronta', texto: 'Você busca liberdade (Machado, p. 39).', descartados: 1 },
       { id: 'passado', titulo: 'O que você já viveu', secao: 'passado', estado: 'pronta', texto: 'Fase vivida (Machado, p. 57).', descartados: 0 },
     ];
 
@@ -172,6 +171,7 @@ describe('NumerologyReportView', () => {
       expect(await screen.findByRole('heading', { name: 'Quem você é' })).toBeInTheDocument();
       expect(screen.getByRole('heading', { name: 'O que você já viveu' })).toBeInTheDocument();
       expect(screen.getByText(/1 descartado\)/)).toBeInTheDocument();
+      expect(screen.getByText('Mostra quem você é por dentro e por fora.')).toBeInTheDocument();
       expect(screen.queryByRole('button', { name: /escrever a história|atualizar a história/i })).not.toBeInTheDocument();
     });
 

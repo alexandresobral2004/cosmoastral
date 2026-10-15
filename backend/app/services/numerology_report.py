@@ -226,33 +226,26 @@ def _status(item: Dict, age: int) -> str:
 def dedupe_sections(sections: List[Dict]) -> List[Dict]:
     """Garante que nenhum texto apareça duas vezes no relatório.
 
-    O primeiro lugar mantém o texto completo; as demais ocorrências viram uma remissão curta.
+    O primeiro lugar mantém o texto completo; as demais ocorrências são retiradas (sem remissões soltas,
+    que também cansam a leitura).
     """
-    seen: Dict[str, str] = {}
+    seen = set()
     for section in sections:
         intro = section.get("introducao")
         if intro:
             if intro["texto"] in seen:
                 del section["introducao"]
             else:
-                seen[intro["texto"]] = section["titulo"]
+                seen.add(intro["texto"])
         for item in section["itens"]:
-            kept, refs, first_removed = [], [], None
+            kept = []
             for block in item["blocos"]:
-                if block["texto"] in seen:
-                    if seen[block["texto"]] not in refs:
-                        refs.append(seen[block["texto"]])
-                    if first_removed is None:
-                        first_removed = len(kept)
-                    continue
-                seen[block["texto"]] = item["rotulo"]
-                kept.append(block)
-            if refs:
-                where = "; ".join(f"«{r}»" for r in refs)
-                what = f"os significados da vibração {item['numero']}" if item.get("numero") else "os demais trechos"
-                kept.insert(first_removed, _system(
-                    "Já apresentado", f"Em «{item['rotulo']}», {what} já foram apresentados em {where}."))
+                if block["texto"] not in seen:
+                    seen.add(block["texto"])
+                    kept.append(block)
             item["blocos"] = kept
+        # item que só repetiria texto já apresentado some; cada texto fica no primeiro lugar em que aparece
+        section["itens"] = [i for i in section["itens"] if i["blocos"]]
     return sections
 
 
@@ -309,7 +302,8 @@ def _system(titulo: str, texto: str, tipo: str = "sistema") -> Dict:
     return {"tipo": tipo, "titulo": titulo, "texto": texto, "fonte": None}
 
 
-def _name_items(full_name: str, birth_date: datetime, age: int, book: Dict, keys: Dict) -> List[Dict]:
+def _name_items(full_name: str, birth_date: datetime, age: int, book: Dict, keys: Dict,
+                role_blocks: Dict[str, List[Dict]], now_block: Optional[Dict]) -> List[Dict]:
     """Um item por nome (todos, não só o primeiro e o último), com o período da vida que as letras dele cobrem."""
     periods = nl.name_periods(full_name, birth_date.year)
 
@@ -329,23 +323,25 @@ def _name_items(full_name: str, birth_date: datetime, age: int, book: Dict, keys
         _system("Como ler", (
             "Cada letra vale tantos anos quanto o seu número e a contagem começa no nascimento. Cada nome é lido pelo "
             "número em que a soma das suas letras se reduz; o que o nome traz vem das palavras e da orientação "
-            "dessa vibração, as mesmas do restante do relatório.")),
+            "dessa vibração, as mesmas do restante do relatório. É uma prática de numerólogos, mas as obras consultadas "
+            "não detalham como interpretá-la; por isso o sistema mostra a letra, o número e as palavras-chave, sem acrescentar significado.")),
+        *([now_block] if now_block else []),
     ]}]
-    first_name, last_name = keys["numero_chave"]["nome"], keys["sobrenome"]["nome"]
     for i, p in enumerate(periods):
         letters = "; ".join(f"{t['letra']} ({t['numero']}) {span(t['inicio'], t['fim'])}" for t in p["letras"])
         blocks = [_system("Período do nome", (
             f"{p['nome']} cobre {span(p['inicio'], p['fim'])} ({p['ano_inicio']} a {p['ano_fim']}); situação: "
             f"{status(p)}. Suas letras somam {p['soma']}, reduzidas a {p['numero']}.")),
             _system("Letra a letra", letters + ".")]
-        key = p["nome"].split(" ")[-1]
-        if key.lower() in (first_name.lower(), last_name.split(" ")[-1].lower()) and i in (0, len(periods) - 1):
-            blocks.append(_system("Significado", (
-                f"As palavras e a orientação do número {p['numero']} estão em «Número-chave» ou «Sobrenome», acima; "
-                "aqui vale o período da vida que este nome cobre.")))
+        roles = [r for r, here in (("numero_chave", i == 0), ("sobrenome", i == len(periods) - 1)) if here]
+        if roles:  # o primeiro e o último nome já trazem o significado da letra-chave, sem repetir o item
+            for role in roles:
+                blocks += role_blocks[role]
         else:
             blocks += [b for b in vibration_blocks(p["numero"]) if b["tipo"] in ("palavras", "orientacao")]
-        items.append({"rotulo": f"Nome {i + 1}: {p['nome']} (número {p['numero']})", "numero": p["numero"], "blocos": blocks})
+        tags = {"numero_chave": "número-chave", "sobrenome": "sobrenome"}
+        label = f"Nome {i + 1}: {p['nome']} (número {p['numero']})" + "".join(f" · {tags[r]}" for r in roles)
+        items.append({"rotulo": label, "numero": p["numero"], "blocos": blocks})
     return items
 
 
@@ -359,10 +355,13 @@ def _letters_section(full_name: str, birth_date: datetime, age: int, book: Dict)
     def number_blocks(number: int) -> List[Dict]:
         return [b for b in vibration_blocks(number) if b["tipo"] in ("palavras", "orientacao")]
 
+    def role_blocks(key: str, number: int) -> List[Dict]:
+        return [{"tipo": "texto", "titulo": "O que significa", "texto": roles[key]["texto"], "fonte": _cite(roles[key]["paginas"], src)},
+                *number_blocks(number)]
+
     def role_item(label: str, key: str, number: int, what: str) -> Dict:
-        return {"rotulo": label, "numero": number, "blocos": [
-            {"tipo": "texto", "titulo": "O que significa", "texto": roles[key]["texto"], "fonte": _cite(roles[key]["paginas"], src)},
-            _system("No seu nome", what), *number_blocks(number)]}
+        return {"rotulo": label, "numero": number, "blocos": [role_blocks(key, number)[0], _system("No seu nome", what),
+                                                                  *number_blocks(number)]}
 
     pedra, chave, sobre = keys["pedra_angular"], keys["numero_chave"], keys["sobrenome"]
     items = [role_item(f"Pedra angular: a letra {pedra['letra']}", "pedra_angular", pedra["numero"],
@@ -371,10 +370,8 @@ def _letters_section(full_name: str, birth_date: datetime, age: int, book: Dict)
         vogal = keys["desejo_instintivo"]
         items.append(role_item(f"Desejo instintivo: a vogal {vogal['letra']}", "desejo_instintivo", vogal["numero"],
                                f"A primeira vogal do seu primeiro nome é {vogal['letra']}, de valor {vogal['numero']}."))
-    items.append(role_item(f"Número-chave: {chave['nome'].capitalize()}", "numero_chave", chave["numero"],
-                           f"As letras de {chave['nome'].capitalize()} somam, reduzidas, {chave['numero']}."))
-    items.append(role_item(f"Sobrenome: {sobre['nome']}", "sobrenome", sobre["numero"],
-                           f"O seu último nome ({sobre['nome']}) resulta, reduzido, em {sobre['numero']}."))
+    # número-chave (primeiro nome) e sobrenome (último) aparecem dentro de «Nome 1» e do último nome, abaixo
+    name_roles = {"numero_chave": role_blocks("numero_chave", chave["numero"]), "sobrenome": role_blocks("sobrenome", sobre["numero"])}
 
     counts = inc["contagem"]
     table = "; ".join(f"{d}: {q}" for d, q in counts.items())
@@ -407,19 +404,14 @@ def _letters_section(full_name: str, birth_date: datetime, age: int, book: Dict)
 
     timeline = nl.letter_timeline(full_name, birth_date.year)
     idx = nl.current_letter(timeline, age)
-    time_blocks = []
+    now_block = None
     if idx is not None:
         cur = timeline[idx]
-        time_blocks.append(_system("A letra que rege você agora", (
+        now_block = _system("A letra que rege você agora", (
             f"Aos {age} anos a letra regente é {cur['letra']} (valor {cur['numero']}), do nome {cur['nome']}, "
             f"dos {cur['inicio']} aos {cur['fim']} anos ({cur['ano_inicio']} a {cur['ano_fim']}). "
-            f"Palavras do número {cur['numero']}: {nar.keywords(book, cur['numero'], 4)}.")))
-    items.extend(_name_items(full_name, birth_date, age, book, keys))
-    time_blocks.append(_system("Sobre esta leitura", (
-        "Cada letra do nome rege um período da vida com a duração do seu valor, começando no nascimento. É uma prática de "
-        "numerólogos, mas as obras que consultamos não detalham como interpretá-la; por isso mostramos a letra, o número e as "
-        "palavras-chave dele, sem acrescentar significado.")))
-    items.append({"rotulo": "Seu nome ao longo da vida (trânsito de letras)", "numero": None, "blocos": time_blocks})
+            f"Palavras do número {cur['numero']}: {nar.keywords(book, cur['numero'], 4)}."))
+    items.extend(_name_items(full_name, birth_date, age, book, keys, name_roles, now_block))
 
     return {"id": "nome", "titulo": "Leitura pelo seu nome, letra a letra", "itens": items}
 
@@ -573,6 +565,21 @@ def build_report(full_name: str, birth_date: datetime, today: Optional[date] = N
                   for name, name_label in (("ciclos", "Ciclos da vida"), ("desafios", "Desafios na vida"),
                                            ("realizacoes", "Realizações na vida"), ("ano_pessoal", "Ano Pessoal"))],
     }
+
+    purposes = {
+        "resumo": "O mapa em um relance: o eixo, o que mais se repete e onde você está hoje. Os detalhes e as fontes vêm nas partes seguintes.",
+        "personalidade": "Mostra quem você é: o que move você (Motivação), o que você deseja por dentro (Eu Íntimo) e o que demonstra (Expressão), calculados pelo nome de registro.",
+        "destino": "Mostra o caminho que você veio trilhar, calculado pela data de nascimento, e como ele conversa com o que você é.",
+        "nome": "Mostra o que as letras do seu nome revelam: as letras-chave, os números que faltam ou sobram e o período da vida que cada nome cobre.",
+        "passado": "Mostra as fases que você já viveu (ciclos, realizações, desafios e anos pessoais encerrados), para entender de onde vem quem você é hoje.",
+        "presente": "Mostra o que está em curso agora: o ciclo, a realização, os desafios e o ano pessoal desta fase da sua vida.",
+        "futuro": "Mostra o que vem a seguir, como tendências para se preparar e não como previsões.",
+        "foco": "Reúne o que importa para agora: o ano que você vive, os próximos anos e perguntas para refletir. Não traz significados novos.",
+        "simbolismo": "Oferece outra leitura, simbólica, dos mesmos números. Não muda o cálculo.",
+        "como_ler": "Explica como entender ciclos, desafios, realizações e ano pessoal. Consulte quando um termo parecer estranho.",
+    }
+    for key, text in purposes.items():
+        sections[key]["proposito"] = text
 
     order = ("resumo", "personalidade", "destino", "nome", "passado", "presente", "futuro", "foco", "simbolismo", "como_ler")
     return {

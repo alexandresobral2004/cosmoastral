@@ -118,6 +118,8 @@ export interface NumerologyReportItem {
 export interface NumerologyReportSection {
   id: string;
   titulo: string;
+  /** O que esta parte do relatório veio mostrar. */
+  proposito?: string;
   introducao?: { texto: string; fonte?: NumerologyReportSource };
   itens: NumerologyReportItem[];
 }
@@ -152,6 +154,8 @@ export interface NumerologyReport {
 export interface NumerologyStoryPart {
   id: string;
   titulo: string;
+  /** O que a parte veio mostrar (frase fixa). */
+  proposito?: string;
   /** Seção do relatório depois da qual a parte aparece. */
   secao: string;
   estado: 'pronta' | 'desatualizada' | 'ausente';

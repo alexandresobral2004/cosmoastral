@@ -23,6 +23,11 @@ export const ReportSection = ({ section, index }: { section: NumerologyReportSec
           {section.titulo}
         </h3>
       </header>
+      {section.proposito && (
+        <p className="nr-purpose">
+          <strong>O que esta parte mostra:</strong> {section.proposito}
+        </p>
+      )}
       {section.introducao && (
         <div className="nr-lead">
           <p className="nr-text">{section.introducao.texto}</p>

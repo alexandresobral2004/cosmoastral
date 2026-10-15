@@ -166,3 +166,11 @@ def test_texto_ja_escrito_vai_sem_citacoes_entre_parenteses():
     part = ai.PARTS[1]
     prompt = ai.build_user_prompt(part, "dados", [], [("Quem você é", "Você busca liberdade (Machado, pp. 39-40).")])
     assert "Você busca liberdade." in prompt and "Machado" not in prompt
+
+
+def test_cada_parte_da_historia_diz_o_que_veio_mostrar_e_o_fecho_nao_reconta():
+    assert all(len(p.proposito) > 30 for p in ai.PARTS)
+    fio = ai.PARTS[-1]
+    assert "sem recontar" in fio.tarefa and "Não repita" in fio.tarefa
+    # a frase da tela não entra no prompt nem no hash
+    assert all(p.proposito not in p.tarefa for p in ai.PARTS)
