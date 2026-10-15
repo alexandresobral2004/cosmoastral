@@ -122,6 +122,20 @@ export interface NumerologyReportSection {
   itens: NumerologyReportItem[];
 }
 
+export interface NumerologyReportHighlight {
+  chave: string;
+  rotulo: string;
+  numero: number;
+  palavras: string;
+}
+
+export interface NumerologyReportCycle {
+  id: string;
+  numero: number;
+  inicio: number;
+  fim: number | null;
+}
+
 export interface NumerologyReport {
   nome: string;
   data_nascimento: string;
@@ -129,8 +143,9 @@ export interface NumerologyReport {
   metodo: string;
   nota_metodo?: { texto: string; fonte: NumerologyReportSource };
   aviso: string;
+  capa: { destaques: NumerologyReportHighlight[] };
   fonte: { obra: string; autor: string; edicao: string; natureza: string };
-  mapa: Record<string, unknown>;
+  mapa: { ciclos: NumerologyReportCycle[]; realizacoes: NumerologyReportCycle[]; desafios: NumerologyReportCycle[] } & Record<string, unknown>;
   secoes: NumerologyReportSection[];
 }
 

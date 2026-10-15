@@ -424,7 +424,9 @@ def build_report(full_name: str, birth_date: datetime, today: Optional[date] = N
     sections["resumo"] = {
         "id": "resumo", "titulo": "O essencial do seu mapa",
         "itens": [{"rotulo": "Em poucas linhas", "numero": None, "blocos": [
-            _system("Resumo", text) for text in nar.summary_paragraphs(book, mapa, recs, age, today, birth_year, current_ap)
+            _system(title, text) for title, text in zip(
+                ("O eixo do seu mapa", "O que mais se repete", "Onde você está hoje"),
+                nar.summary_paragraphs(book, mapa, recs, age, today, birth_year, current_ap))
         ]}],
     }
 
@@ -552,6 +554,12 @@ def build_report(full_name: str, birth_date: datetime, today: Optional[date] = N
             "fonte": _cite(symbolism["nota_metodo"]["paginas"], symbolism["nota_metodo"]),
         },
         "aviso": aviso,
+        "capa": {"destaques": [
+            {"chave": key, "rotulo": label, "numero": mapa[key],
+             "palavras": nar.keywords(book, mapa[key], 3)}
+            for label, key in (("Caminho do Destino", "caminho_do_destino"), ("Motivação", "motivacao"),
+                               ("Eu Íntimo", "eu_intimo"), ("Expressão", "expressao"))
+        ]},
         "mapa": mapa,
         "secoes": dedupe_sections([sections[key] for key in order]),
     }

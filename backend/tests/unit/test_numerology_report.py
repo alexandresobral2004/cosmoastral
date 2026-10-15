@@ -191,3 +191,10 @@ def test_mapa_rapido_usa_o_mesmo_calculo_do_relatorio():
     # formato antigo preservado para a tela
     for key in ("birthday", "maturity", "birth_grid", "karmic_debts", "full_name", "birth_date"):
         assert key in quick
+
+
+def test_capa_traz_os_quatro_numeros_principais_com_palavras():
+    report = nr.build_report("Ana Maria Lima", datetime(1990, 3, 5), today=date(2026, 10, 15))
+    destaques = report["capa"]["destaques"]
+    assert [d["chave"] for d in destaques] == ["caminho_do_destino", "motivacao", "eu_intimo", "expressao"]
+    assert [d["numero"] for d in destaques] == [9, 5, 7, 3] and all(d["palavras"] for d in destaques)
