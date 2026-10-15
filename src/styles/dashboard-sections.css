@@ -2813,3 +2813,60 @@
     font-size: 0.9375rem;
   }
 }
+
+/* ============================================================================
+ * AI TEXT (títulos, listas e parágrafos do texto Markdown da IA)
+ * ============================================================================ */
+.ai-text-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  margin: 1.5rem 0 0.5rem 0;
+  font-weight: 600;
+  line-height: 1.3;
+  color: hsl(var(--foreground));
+}
+.ai-text > .ai-text-heading:first-child { margin-top: 0; }
+.ai-text-heading-1 { font-size: 1.25rem; }
+.ai-text-heading-2 { font-size: 1.125rem; }
+.ai-text-heading-3 { font-size: 1rem; }
+
+.ai-text-heading-marker {
+  flex-shrink: 0;
+  width: 0.25rem;
+  align-self: stretch;
+  min-height: 1.25rem;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, hsl(var(--primary)), hsl(var(--accent)));
+}
+
+.ai-text-paragraph {
+  margin: 0 0 1rem 0;
+  line-height: 1.7;
+  color: hsl(var(--muted-foreground));
+}
+
+.ai-text-list {
+  list-style: none;
+  margin: 0 0 1rem 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.ai-text-list-item {
+  position: relative;
+  padding-left: 1.25rem;
+  line-height: 1.6;
+  color: hsl(var(--muted-foreground));
+}
+.ai-text-list-item::before {
+  content: '';
+  position: absolute;
+  left: 0.125rem;
+  top: 0.55rem;
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 9999px;
+  background: hsl(var(--accent));
+}

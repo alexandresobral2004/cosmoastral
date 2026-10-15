@@ -6,6 +6,7 @@ import { planets } from '../planet-icons';
 import { apiService } from '../../services/api';
 import { useLanguage } from '../../i18n';
 import { OnboardingData } from '../onboarding';
+import { AiText } from '../ui/ai-text';
 
 // ===== PLANETAS =====
 interface PlanetsSectionProps {
@@ -222,11 +223,7 @@ const FormattedPlanetInterpretation = ({
           </h4>
           <div className="planet-interpretation-sections-card">
             <div className="planet-interpretation-section">
-              {paragraphs.map((paragraph, index) => (
-                <p key={index} className="planet-interpretation-subsection-content" style={{ marginBottom: '1rem' }}>
-                  {paragraph.trim()}
-                </p>
-              ))}
+              <AiText text={text} />
             </div>
           </div>
         </div>

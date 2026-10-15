@@ -1,4 +1,5 @@
 import React from 'react';
+import { AiText } from '../ui/ai-text';
 import { useState } from 'react';
 import { UIIcons } from '../ui-icons';
 import { apiService } from '../../services/api';
@@ -189,6 +190,10 @@ export const HousesSection = ({ userData, onBack }: HousesSectionProps) => {
               <div className="house-interpretation-divider"></div>
               <div className="house-interpretation-text">
                 {interpretation.split('\n\n').map((paragraph, idx) => {
+                  // Markdown da IA (# Título, **negrito**, listas): renderiza sem mostrar os marcadores
+                  if (/(^|\n)#{1,6}\s/.test(paragraph)) {
+                    return <AiText key={idx} text={paragraph} />;
+                  }
                   // Detecta se é um título/tópico (linhas que começam com maiúscula e terminam com :)
                   const isHeading = paragraph.match(/^[A-ZÁÀÂÃÉÊÍÓÔÕÚÇ][^.!?]*:$/);
                   // Detecta listas com marcadores
