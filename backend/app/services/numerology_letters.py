@@ -78,3 +78,35 @@ def letter_timeline(full_name: str, birth_year: int) -> List[Dict]:
 
 def current_letter(timeline: List[Dict], age: int) -> Optional[int]:
     return next((i for i, t in enumerate(timeline) if t["inicio"] <= age <= t["fim"]), None)
+
+
+def name_periods(full_name: str, birth_year: int) -> List[Dict]:
+    """Cada nome do nome completo com as letras e o período da vida que as suas letras cobrem.
+
+    Partículas (da, de, dos...) ficam junto do nome seguinte. O período vem da mesma regra do trânsito
+    de letras: cada letra vale tantos anos quanto o seu número, em sequência desde o nascimento.
+    """
+    groups: List[List[str]] = []
+    pending: List[str] = []
+    for word in _words(full_name):
+        if word in PARTICLES:
+            pending.append(word)
+            continue
+        groups.append(pending + [word])
+        pending = []
+    if pending:  # nome terminado em partícula: junta ao último grupo
+        groups[-1].extend(pending)
+    timeline = letter_timeline(full_name, birth_year)
+    cursor, result = 0, []
+    for group in groups:
+        letters = sum(1 for w in group for c in w if c in N.LETTER_TO_NUMBER)
+        part = timeline[cursor:cursor + letters]
+        cursor += letters
+        total = sum(t["numero"] for t in part)
+        result.append({
+            "nome": " ".join(w.lower() if w in PARTICLES else w.capitalize() for w in group),
+            "soma": total, "numero": reduce_single(total), "letras": part,
+            "inicio": part[0]["inicio"], "fim": part[-1]["fim"],
+            "ano_inicio": part[0]["ano_inicio"], "ano_fim": part[-1]["ano_fim"],
+        })
+    return result

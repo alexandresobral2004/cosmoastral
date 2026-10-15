@@ -309,6 +309,46 @@ def _system(titulo: str, texto: str, tipo: str = "sistema") -> Dict:
     return {"tipo": tipo, "titulo": titulo, "texto": texto, "fonte": None}
 
 
+def _name_items(full_name: str, birth_date: datetime, age: int, book: Dict, keys: Dict) -> List[Dict]:
+    """Um item por nome (todos, não só o primeiro e o último), com o período da vida que as letras dele cobrem."""
+    periods = nl.name_periods(full_name, birth_date.year)
+
+    def status(p: Dict) -> str:
+        if age > p["fim"]:
+            return "já vivido"
+        return "em curso" if age >= p["inicio"] else "ainda por vir"
+
+    def span(a: int, b: int) -> str:
+        return f"aos {a} anos" if a == b else f"dos {a} aos {b} anos"
+
+    overview = "; ".join(
+        f"{p['nome']} (número {p['numero']}): {span(p['inicio'], p['fim'])}, {status(p)}" for p in periods)
+    items = [{"rotulo": "Seus nomes ao longo da vida", "numero": None, "blocos": [
+        _system("Cada nome, um período", (
+            f"As letras do seu nome completo cobrem {periods[-1]['fim'] + 1} anos, na ordem em que aparecem. {overview}.")),
+        _system("Como ler", (
+            "Cada letra vale tantos anos quanto o seu número e a contagem começa no nascimento. Cada nome é lido pelo "
+            "número em que a soma das suas letras se reduz; o que o nome traz vem das palavras e da orientação "
+            "dessa vibração, as mesmas do restante do relatório.")),
+    ]}]
+    first_name, last_name = keys["numero_chave"]["nome"], keys["sobrenome"]["nome"]
+    for i, p in enumerate(periods):
+        letters = "; ".join(f"{t['letra']} ({t['numero']}) {span(t['inicio'], t['fim'])}" for t in p["letras"])
+        blocks = [_system("Período do nome", (
+            f"{p['nome']} cobre {span(p['inicio'], p['fim'])} ({p['ano_inicio']} a {p['ano_fim']}); situação: "
+            f"{status(p)}. Suas letras somam {p['soma']}, reduzidas a {p['numero']}.")),
+            _system("Letra a letra", letters + ".")]
+        key = p["nome"].split(" ")[-1]
+        if key.lower() in (first_name.lower(), last_name.split(" ")[-1].lower()) and i in (0, len(periods) - 1):
+            blocks.append(_system("Significado", (
+                f"As palavras e a orientação do número {p['numero']} estão em «Número-chave» ou «Sobrenome», acima; "
+                "aqui vale o período da vida que este nome cobre.")))
+        else:
+            blocks += [b for b in vibration_blocks(p["numero"]) if b["tipo"] in ("palavras", "orientacao")]
+        items.append({"rotulo": f"Nome {i + 1}: {p['nome']} (número {p['numero']})", "numero": p["numero"], "blocos": blocks})
+    return items
+
+
 def _letters_section(full_name: str, birth_date: datetime, age: int, book: Dict) -> Dict:
     data = load_letters()
     src = data["fonte"]
@@ -374,13 +414,7 @@ def _letters_section(full_name: str, birth_date: datetime, age: int, book: Dict)
             f"Aos {age} anos a letra regente é {cur['letra']} (valor {cur['numero']}), do nome {cur['nome']}, "
             f"dos {cur['inicio']} aos {cur['fim']} anos ({cur['ano_inicio']} a {cur['ano_fim']}). "
             f"Palavras do número {cur['numero']}: {nar.keywords(book, cur['numero'], 4)}.")))
-        before = timeline[max(0, idx - 2):idx]
-        after = timeline[idx + 1:idx + 4]
-        def fmt(t): return f"{t['letra']} ({t['numero']}), dos {t['inicio']} aos {t['fim']} anos"
-        if before:
-            time_blocks.append(_system("Letras anteriores", "; ".join(fmt(t) for t in before) + "."))
-        if after:
-            time_blocks.append(_system("Próximas letras", "; ".join(fmt(t) for t in after) + "."))
+    items.extend(_name_items(full_name, birth_date, age, book, keys))
     time_blocks.append(_system("Sobre esta leitura", (
         "Cada letra do nome rege um período da vida com a duração do seu valor, começando no nascimento. É uma prática de "
         "numerólogos, mas as obras que consultamos não detalham como interpretá-la; por isso mostramos a letra, o número e as "

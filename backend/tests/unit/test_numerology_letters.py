@@ -33,3 +33,12 @@ def test_transito_de_letras_segue_o_valor_de_cada_letra():
     assert {by_age[a]["letra"] for a in (44, 45, 46)} == {"L"} and by_age[47]["letra"] == "E"
     assert line[0]["inicio"] == 0 and all(b["inicio"] == a["fim"] + 1 for a, b in zip(line, line[1:]))
     assert nl.current_letter(line, 45) is not None and nl.current_letter(line, 500) is None
+
+
+def test_periodos_de_cada_nome_cobrem_a_vida_sem_lacunas():
+    periods = nl.name_periods("Ana Maria da Lima Souza", 1990)
+    assert [p["nome"] for p in periods] == ["Ana", "Maria", "da Lima", "Souza"]
+    assert [(p["inicio"], p["fim"]) for p in periods] == [(0, 6), (7, 30), (31, 52), (53, 71)]
+    assert [p["numero"] for p in periods] == [7, 6, 4, 1]
+    timeline = nl.letter_timeline("Ana Maria da Lima Souza", 1990)
+    assert periods[-1]["fim"] == timeline[-1]["fim"]
