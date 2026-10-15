@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { apiService } from '../services/api';
 import type { NumerologyReport } from '../services/api';
-import { AiInterpretation } from './numerology/ai-interpretation';
 import { LifeTimeline } from './numerology/life-timeline';
 import { ReportHero } from './numerology/report-hero';
 import { ReportNav } from './numerology/report-nav';
@@ -73,7 +72,6 @@ export const ReportContent = ({ report }: { report: NumerologyReport }) => (
     {report.secoes.map((section, index) => (
       <ReportSection key={section.id} section={section} index={index} />
     ))}
-    <AiInterpretation />
     <section className="nr-refs" aria-labelledby="nr-refs-title">
       <h3 id="nr-refs-title" className="nr-block-title">Obras citadas</h3>
       <ul>
