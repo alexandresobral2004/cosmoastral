@@ -145,8 +145,6 @@
 .nr-landing-card-title { margin: 0.5rem 1.25rem 0; font-family: var(--font-serif); font-size: 1.25rem; font-weight: 700; line-height: 1.25; color: hsl(var(--foreground)); }
 .nr-landing-card .nr-text { margin: 0 1.25rem; }
 
-/* Chamada inicial */
-
 /* Celular */
 @media (max-width: 720px) {
   .nr-medallions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -154,14 +152,16 @@
   .nr-item-badge { position: relative; top: auto; }
   .nr-nav-link { min-height: 44px; }
   .nr-tl-seg { padding: 0.375rem; }
-  }
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .nr *, }
+  .nr * { transition: none !important; }
+}
 
 /* Impressão e PDF */
 @media print {
-  .nr-nav, .nr-hero-actions, .nr-btn,   .nr, .nr-section, .nr-timeline, .nr-ai { color: #000; background: #fff; border-color: #ccc; }
+  .nr-nav, .nr-hero-actions, .nr-btn, .nr-backbar { display: none !important; }
+  .nr, .nr-section, .nr-timeline, .nr-ai { color: #000; background: #fff; border-color: #ccc; }
   .nr-section, .nr-item, .nr-timeline { break-inside: avoid; }
   .nr-text, .nr-cite { color: #222; }
 }
