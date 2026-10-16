@@ -7,8 +7,7 @@ pydantic[email]==2.10.0
 python-jose[cryptography]==3.3.0
 bcrypt==4.2.0
 python-multipart==0.0.12
-ephem==4.1.5
-# Swiss Ephemeris via kerykeion - padrão ouro para cálculos astrológicos
+# Swiss Ephemeris (pyswisseph, vem com o kerykeion): único motor de cálculo astronômico do sistema
 kerykeion>=5.3.0
 pytz>=2024.1
 timezonefinder>=6.4.1

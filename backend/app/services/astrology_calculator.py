@@ -1,4 +1,5 @@
-import ephem
+import math
+from app.services.observer import Observer
 from datetime import datetime
 from typing import Dict, Optional, List
 
@@ -59,7 +60,7 @@ def shortest_angular_distance(angle1: float, angle2: float) -> float:
     return abs(diff)
 
 
-def calculate_planet_position(observer: ephem.Observer, planet_name: str) -> float:
+def calculate_planet_position(observer: Observer, planet_name: str) -> float:
     """Longitude eclíptica geocêntrica (tropical) de um astro, pela Swiss Ephemeris.
 
     Só o instante do observador é usado (o local não muda a posição geocêntrica). Antes esta função
@@ -73,165 +74,36 @@ def calculate_planet_position(observer: ephem.Observer, planet_name: str) -> flo
     return ephemeris.longitude(name, observer.date.datetime())
 
 
-def calculate_ascendant(observer: ephem.Observer) -> float:
-    """Calcula o ascendente em longitude eclíptica."""
-    import math
-    
-    # Calcular Local Sidereal Time (LST) - PyEphem retorna em radianos
-    lst_rad = float(observer.sidereal_time())
-    
-    # Latitude do observador em radianos
-    lat_rad = float(observer.lat)
-    
-    # Obter obliquidade da eclíptica
-    jd = ephem.julian_date(observer.date)
-    T = (jd - 2451545.0) / 36525.0
-    # Fórmula de obliquidade da eclíptica (em radianos)
-    obliquity_rad = math.radians(23.439291 - 0.0130042 * T - 1.64e-7 * T * T + 5.04e-7 * T * T * T)
-    
-    # Calcular ascendente usando fórmula astronômica correta
-    # A fórmula correta é: Ascendente = atan2(cos(LST), sin(LST) * cos(obliquity) + tan(lat) * sin(obliquity))
-    # Mas há uma variação: precisamos calcular a interseção do horizonte com a eclíptica
-    
-    sin_lst = math.sin(lst_rad)
-    cos_lst = math.cos(lst_rad)
-    sin_obl = math.sin(obliquity_rad)
-    cos_obl = math.cos(obliquity_rad)
-    tan_lat = math.tan(lat_rad)
-    
-    # Fórmula correta para o ascendente
-    # O ascendente é a longitude eclíptica do ponto que está no horizonte leste
-    # A fórmula correta é: ASC = atan2(cos(LST), -(sin(LST) * cos(obliquity) + tan(lat) * sin(obliquity)))
-    # Esta fórmula dá resultados mais precisos para latitudes do hemisfério sul
-    
-    numerator = cos_lst
-    denominator = -(sin_lst * cos_obl + tan_lat * sin_obl)
-    
-    asc_rad = math.atan2(numerator, denominator)
-    asc_deg = math.degrees(asc_rad)
-    
-    # Normalizar para 0-360
-    if asc_deg < 0:
-        asc_deg += 360
-    
-    return asc_deg
+def _observer_place(observer):
+    """(instante UTC, latitude em graus, longitude em graus) de um observador (próprio ou do PyEphem)."""
+    return (observer.date.datetime(), math.degrees(float(observer.lat)), math.degrees(float(observer.lon)))
 
 
-def calculate_midheaven(observer: ephem.Observer) -> float:
-    """Calcula o Meio do Céu (MC) em longitude eclíptica."""
-    import math
-
-    lst_rad = float(observer.sidereal_time())
-
-    jd = ephem.julian_date(observer.date)
-    T = (jd - 2451545.0) / 36525.0
-    obliquity_rad = math.radians(23.439291 - 0.0130042 * T - 1.64e-7 * T * T + 5.04e-7 * T * T * T)
-
-    numerator = math.sin(lst_rad) * math.cos(obliquity_rad)
-    denominator = math.cos(lst_rad)
-
-    mc_rad = math.atan2(numerator, denominator)
-    mc_deg = math.degrees(mc_rad)
-
-    if mc_deg < 0:
-        mc_deg += 360
-
-    return mc_deg
+def calculate_ascendant(observer) -> float:
+    """Ascendente (longitude eclíptica) pela Swiss Ephemeris."""
+    from app.services import ephemeris
+    when, lat, lon = _observer_place(observer)
+    return ephemeris.ascendant(when, lat, lon)
 
 
-def calculate_chiron(observer: ephem.Observer) -> float:
-    """
-    Calcula a posição de Quíron usando elementos orbitais.
-    
-    Quíron é um centauro (corpo menor) descoberto em 1977, conhecido como
-    "a ferida do curador" na astrologia. Sua órbita está entre Saturno e Urano.
-    
-    Elementos orbitais de Quíron (Epoch J2000):
-    - Período orbital: ~50.76 anos
-    - Semi-eixo maior: 13.65 UA
-    - Excentricidade: 0.3786
-    - Inclinação: 6.93°
-    """
-    import math
-    
-    # Data juliana
-    jd = ephem.julian_date(observer.date)
-    
-    # Dias desde J2000.0 (1 Jan 2000, 12:00 UT)
-    days_since_j2000 = jd - 2451545.0
-    
-    # Elementos orbitais de Quíron (simplificados para cálculo)
-    # Longitude média no epoch J2000.0 (em graus) - Quíron estava em ~102° (Câncer/Leão)
-    L0 = 102.5
-    
-    # Movimento médio diário (graus/dia)
-    # Período orbital de Quíron ≈ 50.76 anos ≈ 18537 dias
-    n = 360.0 / (50.76 * 365.25)  # ≈ 0.01942°/dia
-    
-    # Longitude média atual
-    mean_longitude = (L0 + n * days_since_j2000) % 360
-    
-    # Elementos para a equação do centro
-    e = 0.3786  # Excentricidade
-    omega = 339.56  # Longitude do perihélio (graus)
-    
-    # Anomalia média
-    M = mean_longitude - omega
-    M_rad = math.radians(M)
-    
-    # Equação do centro (aproximação para excentricidade moderada)
-    C = (2 * e - 0.25 * e**3) * math.sin(M_rad) + \
-        1.25 * e**2 * math.sin(2 * M_rad) + \
-        (13/12) * e**3 * math.sin(3 * M_rad)
-    C_deg = math.degrees(C)
-    
-    # Longitude verdadeira
-    true_longitude = (mean_longitude + C_deg) % 360
-    
-    if true_longitude < 0:
-        true_longitude += 360
-    
-    return true_longitude
+def calculate_midheaven(observer) -> float:
+    """Meio do Céu (longitude eclíptica) pela Swiss Ephemeris."""
+    from app.services import ephemeris
+    when, lat, lon = _observer_place(observer)
+    return ephemeris.midheaven(when, lat, lon)
 
 
-def calculate_lunar_nodes(observer: ephem.Observer) -> Dict[str, float]:
-    """
-    Calcula os Nodos Lunares (Norte e Sul) em longitude eclíptica.
-    O Nodo Norte (Cabeça do Dragão) é onde a Lua cruza a eclíptica para o norte.
-    O Nodo Sul (Cauda do Dragão) é exatamente oposto (180°).
-    """
-    import math
-    
-    # Calcular a posição da Lua
-    moon = ephem.Moon()
-    moon.compute(observer)
-    
-    # Obter a longitude do nodo ascendente da Lua
-    # PyEphem fornece isso através de moon.hlat (heliocentric lat) e cálculos
-    
-    # Usar a data juliana para calcular o nodo médio
-    jd = ephem.julian_date(observer.date)
-    
-    # Fórmula para o Nodo Lunar Médio (Mean Node)
-    # Baseado em fórmulas astronômicas padrão
-    T = (jd - 2451545.0) / 36525.0  # Séculos desde J2000
-    
-    # Longitude do Nodo Norte Médio (em graus)
-    # Fórmula de Meeus (Astronomical Algorithms)
-    omega = 125.04452 - 1934.136261 * T + 0.0020708 * T * T + T * T * T / 450000.0
-    
-    # Normalizar para 0-360
-    north_node = omega % 360
-    if north_node < 0:
-        north_node += 360
-    
-    # Nodo Sul é exatamente oposto
-    south_node = (north_node + 180) % 360
-    
-    return {
-        "north_node": north_node,
-        "south_node": south_node
-    }
+def calculate_chiron(observer) -> float:
+    """Quíron (longitude eclíptica) pela Swiss Ephemeris, com efemérides reais do corpo."""
+    from app.services import ephemeris
+    return ephemeris.longitude("chiron", observer.date.datetime())
+
+
+def calculate_lunar_nodes(observer) -> Dict[str, float]:
+    """Nodos Lunares (médios) pela Swiss Ephemeris. O Nodo Sul é o oposto do Norte."""
+    from app.services import ephemeris
+    north = ephemeris.longitude("mean_node", observer.date.datetime())
+    return {"north_node": north, "south_node": (north + 180) % 360}
 
 
 def calculate_birth_chart(
@@ -341,7 +213,7 @@ def calculate_birth_chart(
     combined_datetime = adjusted_date.replace(hour=utc_hour, minute=minute, second=0, microsecond=0)
     
     # Criar observador (local de nascimento)
-    observer = ephem.Observer()
+    observer = Observer()
     observer.lat = str(latitude)
     observer.lon = str(longitude)
     # PyEphem espera datetime em UTC
@@ -525,7 +397,7 @@ def calculate_solar_return(
     birth_datetime = adjusted_date.replace(hour=utc_hour, minute=minute, second=0, microsecond=0)
     
     # Criar observador para o nascimento
-    birth_observer = ephem.Observer()
+    birth_observer = Observer()
     birth_observer.lat = str(latitude)
     birth_observer.lon = str(longitude)
     birth_observer.date = birth_datetime.strftime('%Y/%m/%d %H:%M:%S')
@@ -564,7 +436,7 @@ def calculate_solar_return(
     for day_offset in range(-2, 3):
         test_date = solar_return_datetime + timedelta(days=day_offset)
         
-        test_observer = ephem.Observer()
+        test_observer = Observer()
         test_observer.lat = str(latitude)
         test_observer.lon = str(longitude)
         test_observer.date = test_date.strftime('%Y/%m/%d %H:%M:%S')
@@ -585,7 +457,7 @@ def calculate_solar_return(
     for hour_offset in range(-12, 13):
         test_date = best_date + timedelta(hours=hour_offset)
         
-        test_observer = ephem.Observer()
+        test_observer = Observer()
         test_observer.lat = str(latitude)
         test_observer.lon = str(longitude)
         test_observer.date = test_date.strftime('%Y/%m/%d %H:%M:%S')
@@ -598,7 +470,7 @@ def calculate_solar_return(
             final_date = test_date
     
     # Criar observador final para o momento exato da revolução solar
-    solar_return_observer = ephem.Observer()
+    solar_return_observer = Observer()
     solar_return_observer.lat = str(latitude)
     solar_return_observer.lon = str(longitude)
     solar_return_observer.date = final_date.strftime('%Y/%m/%d %H:%M:%S')

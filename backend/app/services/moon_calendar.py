@@ -3,14 +3,12 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List
 from zoneinfo import ZoneInfo
 
-import ephem
-
 from app.services import ephemeris
 from app.services.astrology_calculator import ZODIAC_SIGNS
 
 BRT = ZoneInfo("America/Sao_Paulo")
-PHASES = [("Lua Nova", ephem.next_new_moon), ("Quarto Crescente", ephem.next_first_quarter_moon),
-          ("Lua Cheia", ephem.next_full_moon), ("Quarto Minguante", ephem.next_last_quarter_moon)]
+# Fase pela elongação Sol-Lua: 0° Nova, 90° Quarto Crescente, 180° Cheia, 270° Quarto Minguante.
+PHASE_BY_QUADRANT = {0: "Lua Nova", 1: "Quarto Crescente", 2: "Lua Cheia", 3: "Quarto Minguante"}
 
 
 def _to_brt(utc_naive: datetime) -> datetime:
@@ -21,19 +19,32 @@ def moon_sign_at(utc_naive: datetime) -> str:
     return ZODIAC_SIGNS[int(ephemeris.longitude("moon", utc_naive) // 30)]
 
 
-def next_phases(start_utc: datetime, days: int = 90) -> List[Dict[str, Any]]:
-    end = start_utc + timedelta(days=days)
+def elongation(utc_naive: datetime) -> float:
+    """Distância angular da Lua ao Sol, de 0 a 360 (cresce ~12° por dia)."""
+    return (ephemeris.longitude("moon", utc_naive) - ephemeris.longitude("sun", utc_naive)) % 360
+
+
+def next_phases(start_utc: datetime, days: int = 90, step_hours: int = 6) -> List[Dict[str, Any]]:
+    """Instantes exatos das fases principais, achados pela Swiss Ephemeris (aproximação por bisseção até 1 min)."""
     out = []
-    for name, fn in PHASES:
-        cursor = ephem.Date(start_utc.strftime("%Y/%m/%d %H:%M:%S"))
-        while True:
-            d = ephem.Date(fn(cursor)).datetime()
-            if d > end:
-                break
-            out.append({"phase": name, "at": _to_brt(d).isoformat(timespec="minutes"),
-                        "moon_sign": moon_sign_at(d)})
-            cursor = ephem.Date(d + timedelta(hours=1))
-    out.sort(key=lambda x: x["at"])
+    end = start_utc + timedelta(days=days)
+    t = start_utc
+    quadrant = int(elongation(t) // 90)
+    while t < end:
+        nxt = t + timedelta(hours=step_hours)
+        q = int(elongation(nxt) // 90)
+        if q != quadrant:
+            lo, hi = t, nxt
+            while (hi - lo) > timedelta(minutes=1):
+                mid = lo + (hi - lo) / 2
+                if int(elongation(mid) // 90) == quadrant:
+                    lo = mid
+                else:
+                    hi = mid
+            out.append({"phase": PHASE_BY_QUADRANT[q], "at": _to_brt(hi).isoformat(timespec="minutes"),
+                        "moon_sign": moon_sign_at(hi)})
+            quadrant = q
+        t = nxt
     return out
 
 

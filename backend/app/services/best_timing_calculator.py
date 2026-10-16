@@ -3,7 +3,7 @@ Serviço para calcular os melhores momentos para ações específicas baseado em
 Utiliza aspectos e casas astrológicas para determinar timing ideal.
 """
 
-import ephem
+from app.services.observer import Observer
 from datetime import datetime, timedelta
 from typing import Dict, List, Optional, Tuple
 from app.services.astrology_calculator import get_zodiac_sign, shortest_angular_distance
@@ -86,7 +86,7 @@ PLANET_NAMES = {
 
 
 def calculate_house_cusp(
-    observer: ephem.Observer,
+    observer: Observer,
     house_number: int,
     birth_date: datetime,
     birth_time: str,
@@ -185,7 +185,7 @@ def calculate_planet_position_swiss(
     except Exception as e:
         # Fallback para PyEphem se Swiss Ephemeris falhar
         from app.services.astrology_calculator import calculate_planet_position
-        observer = ephem.Observer()
+        observer = Observer()
         observer.lat = str(latitude)
         observer.lon = str(longitude)
         observer.date = check_date.strftime('%Y/%m/%d %H:%M:%S')
@@ -264,7 +264,7 @@ def calculate_best_timing(
     minute = int(time_parts[1]) if len(time_parts) > 1 else 0
     
     # Criar observador para mapa natal
-    birth_observer = ephem.Observer()
+    birth_observer = Observer()
     birth_observer.lat = str(latitude)
     birth_observer.lon = str(longitude)
     birth_datetime = birth_date.replace(hour=hour, minute=minute, second=0, microsecond=0)

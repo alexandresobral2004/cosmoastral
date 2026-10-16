@@ -2,7 +2,7 @@ from datetime import datetime
 
 import pytest
 
-pytest.importorskip("ephem")
+pytest.importorskip("swisseph")
 
 from app.services.retrograde import is_retrograde  # noqa: E402
 

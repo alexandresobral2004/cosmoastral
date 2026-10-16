@@ -2,7 +2,7 @@ from datetime import datetime
 
 import pytest
 
-pytest.importorskip("ephem")
+pytest.importorskip("swisseph")
 
 from app.services import public_sky as ps  # noqa: E402
 

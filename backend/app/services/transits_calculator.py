@@ -2,7 +2,7 @@
 Serviço para calcular trânsitos futuros baseados no mapa astral do usuário.
 """
 
-import ephem
+from app.services.observer import Observer
 from datetime import datetime, timedelta
 from typing import List, Dict, Optional, Tuple
 import math
@@ -48,8 +48,8 @@ def get_aspect_type(angle: float, orb: float = 8.0) -> Optional[str]:
 
 
 def find_aspect_start_end_dates(
-    birth_observer: ephem.Observer,
-    transit_observer: ephem.Observer,
+    birth_observer: Observer,
+    transit_observer: Observer,
     slow_planet: str,
     natal_longitude: float,
     aspect_type: str,
@@ -103,7 +103,7 @@ def find_aspect_start_end_dates(
     
     while search_date <= check_date and iterations < max_iterations:
         try:
-            temp_observer = ephem.Observer()
+            temp_observer = Observer()
             temp_observer.lat = transit_observer.lat
             temp_observer.lon = transit_observer.lon
             temp_observer.date = search_date.strftime('%Y/%m/%d %H:%M:%S')
@@ -140,7 +140,7 @@ def find_aspect_start_end_dates(
     
     while search_date <= max_search and iterations < max_iterations:
         try:
-            temp_observer = ephem.Observer()
+            temp_observer = Observer()
             temp_observer.lat = transit_observer.lat
             temp_observer.lon = transit_observer.lon
             temp_observer.date = search_date.strftime('%Y/%m/%d %H:%M:%S')
@@ -225,7 +225,7 @@ def calculate_future_transits(
     birth_datetime = adjusted_date.replace(hour=utc_hour, minute=minute, second=0, microsecond=0)
     
     # Criar observador para o mapa natal
-    birth_observer = ephem.Observer()
+    birth_observer = Observer()
     birth_observer.lat = str(latitude)
     birth_observer.lon = str(longitude)
     birth_observer.date = birth_datetime.strftime('%Y/%m/%d %H:%M:%S')
@@ -312,7 +312,7 @@ def calculate_future_transits(
     
     while current_date <= end_date and len(transits) < max_transits * 2:  # Buscar mais para filtrar depois
         # Criar observador para a data atual
-        transit_observer = ephem.Observer()
+        transit_observer = Observer()
         transit_observer.lat = str(latitude)
         transit_observer.lon = str(longitude)
         

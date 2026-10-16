@@ -2,7 +2,7 @@ from datetime import datetime
 
 import pytest
 
-pytest.importorskip("ephem")
+pytest.importorskip("swisseph")
 
 from app.services import moon_calendar as mc  # noqa: E402
 from app.services.astrology_calculator import ZODIAC_SIGNS  # noqa: E402

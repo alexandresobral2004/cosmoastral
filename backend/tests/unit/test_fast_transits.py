@@ -2,7 +2,7 @@ from datetime import date
 
 import pytest
 
-pytest.importorskip("ephem")
+pytest.importorskip("swisseph")
 
 from app.services import daily_scoring as ds  # noqa: E402
 from app.services import fast_transits as ft  # noqa: E402

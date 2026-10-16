@@ -3,7 +3,7 @@ Serviço para calcular Lua Fora de Curso (Void of Course Moon).
 Baseado em cálculos astronômicos precisos usando Swiss Ephemeris.
 """
 
-import ephem
+from app.services.observer import Observer
 from datetime import datetime, timedelta
 from typing import Dict, Optional, Tuple
 from app.services.astrology_calculator import calculate_planet_position
@@ -38,7 +38,7 @@ def calculate_moon_void_of_course(
         check_date = datetime.now()
     
     # Criar observador
-    observer = ephem.Observer()
+    observer = Observer()
     observer.lat = str(latitude)
     observer.lon = str(longitude)
     observer.date = check_date.strftime('%Y/%m/%d %H:%M:%S')
@@ -82,7 +82,7 @@ def calculate_moon_void_of_course(
     
     # Verificar aspectos futuros
     while current_search_date <= end_search_date:
-        search_observer = ephem.Observer()
+        search_observer = Observer()
         search_observer.lat = str(latitude)
         search_observer.lon = str(longitude)
         search_observer.date = current_search_date.strftime('%Y/%m/%d %H:%M:%S')
@@ -153,7 +153,7 @@ def calculate_moon_void_of_course(
     # Calcular quando começou (buscar para trás)
     void_start = check_date
     search_back_date = check_date - timedelta(days=1)
-    search_back_observer = ephem.Observer()
+    search_back_observer = Observer()
     search_back_observer.lat = str(latitude)
     search_back_observer.lon = str(longitude)
     

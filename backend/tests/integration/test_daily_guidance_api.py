@@ -6,7 +6,7 @@ from datetime import datetime
 
 import pytest
 
-pytest.importorskip("ephem")
+pytest.importorskip("swisseph")
 pytest.importorskip("fastapi")
 
 from fastapi.testclient import TestClient  # noqa: E402

@@ -8,7 +8,7 @@ Serviço para calcular informações do dia atual:
 Usa Swiss Ephemeris (biblioteca padrão) para todos os cálculos.
 """
 
-import ephem
+from app.services.observer import Observer
 from datetime import datetime
 from typing import Dict, Optional
 from app.services.astrology_calculator import get_zodiac_sign
@@ -110,7 +110,7 @@ def get_daily_info(
             )
         else:
             # Fallback para PyEphem
-            observer = ephem.Observer()
+            observer = Observer()
             observer.lat = str(latitude)
             observer.lon = str(longitude)
             observer.date = target_date.strftime('%Y/%m/%d %H:%M:%S')

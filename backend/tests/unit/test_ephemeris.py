@@ -31,4 +31,13 @@ def test_retrogradacao_pela_velocidade_em_periodos_conhecidos():
 
 def test_corpo_desconhecido_falha():
     with pytest.raises(ValueError):
-        eph.longitude("chiron", datetime(2026, 1, 1))
+        eph.longitude("vulcano", datetime(2026, 1, 1))
+
+
+def test_quiron_nodos_e_ascendente_pela_swiss():
+    # Quíron em 16/10/2026: ~28,8° (Áries); o cálculo kepleriano antigo dava ~249° (Sagitário)
+    assert eph.longitude("chiron", datetime(2026, 10, 16, 15)) == pytest.approx(28.79, abs=0.05)
+    node = eph.longitude("mean_node", datetime(2026, 10, 16, 15))
+    assert node == pytest.approx(326.9, abs=0.2)
+    cusps, asc, mc = eph.houses(datetime(2026, 10, 16, 15), -3.73, -38.52)
+    assert len(cusps) == 12 and 0 <= asc < 360 and 0 <= mc < 360

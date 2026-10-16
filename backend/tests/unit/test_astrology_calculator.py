@@ -4,7 +4,7 @@ Garante precisão e confiabilidade dos cálculos astrológicos.
 """
 import pytest
 from datetime import datetime
-import ephem
+from app.services.observer import Observer
 from app.services.astrology_calculator import (
     get_zodiac_sign,
     PLANET_DISPLAY_NAMES,
