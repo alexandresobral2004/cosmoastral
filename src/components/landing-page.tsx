@@ -9,9 +9,11 @@ import '../styles/landing-page.css';
 interface LandingPageProps {
   onEnter: () => void;
   onGetStarted: () => void;
+  /** Chamada do blog, montada no servidor (app/page.tsx) e encaixada logo abaixo do topo. */
+  blogSlot?: React.ReactNode;
 }
 
-export function LandingPage({ onEnter, onGetStarted }: LandingPageProps) {
+export function LandingPage({ onEnter, onGetStarted, blogSlot }: LandingPageProps) {
   const [email, setEmail] = useState('');
 
   // Debug code removed for production
@@ -37,6 +39,7 @@ export function LandingPage({ onEnter, onGetStarted }: LandingPageProps) {
               <p>Sua jornada de autoconhecimento</p>
             </div>
           </div>
+          <a href="/blog" className="landing-header-link">Blog</a>
           <AstroButton onClick={onEnter} className="landing-header-cta">
             Entrar
             <ArrowRight size={16} />
@@ -86,6 +89,9 @@ export function LandingPage({ onEnter, onGetStarted }: LandingPageProps) {
           </div>
         </div>
       </section>
+
+      {/* Chamada do blog (renderizada no servidor) */}
+      {blogSlot}
 
       {/* Social Proof */}
       <section className="landing-social-proof">

@@ -849,3 +849,7 @@
   }
 }
 
+
+.landing-header-link { margin-left: auto; margin-right: 1rem; color: inherit; font-weight: 600; text-decoration: none; padding: 0 4px; min-height: 44px; display: inline-flex; align-items: center; }
+.landing-header-link:hover { text-decoration: underline; }
+.landing-header-link:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 2px; }
