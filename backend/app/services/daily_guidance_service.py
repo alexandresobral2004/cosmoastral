@@ -120,16 +120,18 @@ def input_hash(payload: Dict[str, Any]) -> str:
     return hashlib.sha256(base.encode()).hexdigest()
 
 
-def write_text(payload: Dict[str, Any], generate: Optional[Callable[..., str]]) -> Dict[str, Any]:
+def write_text(payload: Dict[str, Any], generate: Optional[Callable[..., str]],
+               verify: Optional[Callable[[str, str], Optional[bool]]] = None) -> Dict[str, Any]:
     if generate:
-        text = gtext.ai_text(payload, generate)
+        text = gtext.ai_text(payload, generate, verify=verify)
         if text:
             return text
     return gtext.fallback_text(payload)
 
 
 def get_guidance(db, user_id: int, birth_chart, target: date,
-                 generate: Optional[Callable[..., str]] = None) -> Dict[str, Any]:
+                 generate: Optional[Callable[..., str]] = None,
+                 verify: Optional[Callable[[str, str], Optional[bool]]] = None) -> Dict[str, Any]:
     """Devolve a orientação do dia, refazendo só se os dados ou a versão do texto mudaram."""
     from app.models.database import DailyGuidance
 
@@ -142,7 +144,7 @@ def get_guidance(db, user_id: int, birth_chart, target: date,
     if row and row.input_hash == h:
         return {**payload, "texto": json.loads(row.texto), "helpful": row.helpful}
 
-    texto = write_text(payload, generate)
+    texto = write_text(payload, generate, verify)
     if row:
         row.input_hash, row.payload, row.texto = h, json.dumps(payload, ensure_ascii=False), \
             json.dumps(texto, ensure_ascii=False)

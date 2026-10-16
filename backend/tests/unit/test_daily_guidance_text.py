@@ -58,3 +58,12 @@ def test_ai_text_usa_ia_quando_valida_e_cai_no_modelo_quando_nao():
     def boom(**k):
         raise RuntimeError("falhou")
     assert gt.ai_text(payload(), boom) is None
+
+
+def test_jev_reprova_e_cai_no_modelo_ou_aprova_e_marca():
+    good = json.dumps({"clima": "Dia leve.", "acoes": [{"tipo": "fazer", "texto": "Caminhe."}]})
+    assert gt.ai_text(payload(), lambda **k: good, verify=lambda t, d: False) is None
+    ok = gt.ai_text(payload(), lambda **k: good, verify=lambda t, d: True)
+    assert ok["verificado_por_jev"] is True
+    sem = gt.ai_text(payload(), lambda **k: good, verify=lambda t, d: None)
+    assert sem["gerado_por"] == "ia" and sem["verificado_por_jev"] is False

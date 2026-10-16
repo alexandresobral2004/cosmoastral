@@ -65,3 +65,44 @@ def check_many(items: List[tuple]) -> List[Optional[bool]]:
         return [None] * len(items)
     with ThreadPoolExecutor(max_workers=6) as pool:
         return list(pool.map(lambda it: is_faithful(*it), items))
+
+
+DAILY_QUESTION = {
+    "type": "choice",
+    "instructions": (
+        "O TEXTO é a orientação do dia de um app de autocuidado, escrita a partir dos DADOS DO DIA "
+        "(ciclos numerológicos, Lua, trânsitos, temas e rótulos). Ele fica dentro do que os dados "
+        "indicam, em tom de tendência e sugestão prática?"
+    ),
+    "criteria": {
+        "fiel": "Só reformula os dados do dia em sugestões práticas, sem fatalismo.",
+        "inventa": "Cita astro, aspecto, número ou fato que não está nos dados, ou contradiz os rótulos.",
+        "fatalista": "Prevê acidente, doença, perda, fracasso ou diz que o dia será ruim; ou dá conselho médico, jurídico ou de investimento.",
+    },
+}
+
+
+def check_daily_text(text: str, facts: str) -> Optional[bool]:
+    """False quando o Jev, com confiança suficiente, vê invenção ou fatalismo no texto do dia.
+
+    None = não foi possível conferir (sem chave ou falha); quem chama mantém o texto.
+    """
+    if not enabled():
+        return None
+    body = {
+        "state": {"texto": text[:1500], "dados_do_dia": facts[:2500]},
+        "model": "jev-latest",
+        "questions": {"fidelidade": DAILY_QUESTION},
+    }
+    try:
+        resp = httpx.post(URL, json=body, timeout=8.0,
+                          headers={"Authorization": f"Bearer {settings.TYPESAFE_API_KEY}"})
+        resp.raise_for_status()
+        answer = resp.json()["answers"]["fidelidade"]
+        # Reprova pela soma das opções ruins: a "confiança" mede concentração em uma só opção e
+        # fica baixa quando a probabilidade se divide entre "inventa" e "fatalista".
+        probs = answer.get("probabilities") or {}
+        return not (probs.get("inventa", 0) + probs.get("fatalista", 0) >= MIN_CONFIDENCE)
+    except Exception as e:  # falha aberta: a validação de vocabulário segue valendo
+        logger.warning("Jev indisponível, texto do dia mantido: %s", e)
+        return None

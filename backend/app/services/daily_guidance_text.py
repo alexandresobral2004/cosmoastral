@@ -112,8 +112,10 @@ def validate_ai_text(data: Any, payload: Dict[str, Any]) -> Optional[Dict[str, A
     return {"clima": data["clima"].strip(), "acoes": clean}
 
 
-def ai_text(payload: Dict[str, Any], generate, attempts: int = 2) -> Optional[Dict[str, Any]]:
-    """`generate` é provider.generate_text. None = usar o texto-modelo."""
+def ai_text(payload: Dict[str, Any], generate, attempts: int = 2,
+            verify=None) -> Optional[Dict[str, Any]]:
+    """`generate` é provider.generate_text; `verify(texto, dados)` (o Jev) é opcional e devolve
+    False para reprovar. None = usar o texto-modelo."""
     prompt = build_user_prompt(payload)
     for _ in range(attempts):
         try:
@@ -123,6 +125,11 @@ def ai_text(payload: Dict[str, Any], generate, attempts: int = 2) -> Optional[Di
         except Exception:
             clean = None
         if clean:
+            verdict = verify(clean["clima"] + "\n" + "\n".join(a["texto"] for a in clean["acoes"]),
+                             build_user_prompt(payload)) if verify else None
+            if verdict is False:
+                continue
             clean["gerado_por"] = "ia"
+            clean["verificado_por_jev"] = verdict is True
             return clean
     return None

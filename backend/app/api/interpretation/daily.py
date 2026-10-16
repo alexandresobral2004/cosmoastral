@@ -115,13 +115,15 @@ async def get_daily_guidance(date: Optional[str] = None,
                              db: Session = Depends(get_db)):
     """Orientação do dia: ciclos pessoais, céu, temas pontuados e texto (IA validada ou modelo)."""
     from app.services.ai_provider_service import get_ai_provider
+    from app.services import jev_service
     from app.services.daily_guidance_service import get_guidance
 
     chart = _primary_chart(db, user)
     provider = get_ai_provider()
     generate = provider.generate_text if provider and provider.is_available() else None
     try:
-        return get_guidance(db, user.id, chart, _parse_target(date), generate)
+        return get_guidance(db, user.id, chart, _parse_target(date), generate,
+                           verify=jev_service.check_daily_text if jev_service.enabled() else None)
     except HTTPException:
         raise
     except Exception as e:
