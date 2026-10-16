@@ -43,7 +43,7 @@ class Settings(BaseSettings):
     EMAIL_VERIFICATION_ENABLED: bool = True  # False: cadastro sem email de verificação
     RESEND_API_KEY: str = ""
     # Email do remetente (deve ser um email de um domínio verificado no Resend)
-    EMAIL_FROM: str = "noreply@mail.cosmoastral.com.br"
+    EMAIL_FROM: str = "noreply@cosmoastral.com.br"
     # Nome do remetente
     EMAIL_FROM_NAME: str = "CosmoAstral"
     # Resumo diário por e-mail (opcional): URL pública da API (links de descadastro) e segredo do agendador
