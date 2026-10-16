@@ -13,7 +13,7 @@ Status: proposta para decisão · 2026-10-16
 | 5 · Engajamento | **opcional e desligado por padrão**: o usuário liga e desliga o resumo da manhã numa chave no dashboard; descadastro em um clique no e-mail (com `List-Unsubscribe`). Envio: `POST /api/daily-guidance/email/run` com o cabeçalho `X-Cron-Secret`, chamado uma vez por dia (ex.: 7h de Brasília) por um agendador do Railway. Para funcionar em produção: definir `CRON_SECRET` no backend, criar o agendador e ter o domínio verificado no Resend com `EMAIL_FROM` no domínio verificado |
 | 6 · Calibração | pendente (a avaliação «foi útil?» já é gravada) |
 | SEO S0 | feita; **não publicar antes** de o `www` apontar para o Railway e a raiz redirecionar |
-| SEO S1 | feita em parte: página pública `/ceu-de-hoje` (HTML no servidor, um H1, tabela de posições, aspectos, FAQ, JSON-LD de FAQ e breadcrumb, canonical, no sitemap) alimentada por `GET /api/public/sky-today`. **Falta** `/numerologia/numero-do-dia`, as páginas de Lua e a calculadora de dia pessoal |
+| SEO S1 | feita em parte: página pública `/ceu-de-hoje` (HTML no servidor, um H1, tabela de posições, aspectos, FAQ, JSON-LD de FAQ e breadcrumb, canonical, no sitemap) alimentada por `GET /api/public/sky-today`. `/numerologia/numero-do-dia` com calculadora de dia pessoal também feita. **Faltam** as páginas de Lua |
 
 Limites conhecidos da primeira versão:
 - Os trânsitos vêm do calculador existente, que só cobre planetas lentos (Júpiter a Plutão) sobre Sol, Lua, Mercúrio, Vênus, Marte e Ascendente. Lua e planetas rápidos ainda não formam aspectos ao mapa natal.
