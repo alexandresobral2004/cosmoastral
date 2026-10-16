@@ -60,61 +60,17 @@ def shortest_angular_distance(angle1: float, angle2: float) -> float:
 
 
 def calculate_planet_position(observer: ephem.Observer, planet_name: str) -> float:
-    """Calcula a posição de um planeta em longitude eclíptica."""
-    import math
-    
-    # Criar objeto do planeta
-    planet_map = {
-        "sun": ephem.Sun(),
-        "moon": ephem.Moon(),
-        "mercury": ephem.Mercury(),
-        "venus": ephem.Venus(),
-        "mars": ephem.Mars(),
-        "jupiter": ephem.Jupiter(),
-        "saturn": ephem.Saturn(),
-        "uranus": ephem.Uranus(),
-        "neptune": ephem.Neptune(),
-        "pluto": ephem.Pluto(),
-    }
-    
-    if planet_name.lower() not in planet_map:
+    """Longitude eclíptica geocêntrica (tropical) de um astro, pela Swiss Ephemeris.
+
+    Só o instante do observador é usado (o local não muda a posição geocêntrica). Antes esta função
+    convertia RA/Dec do PyEphem, o que deixava a Lua até ~0,9° fora por usar a posição topocêntrica.
+    """
+    from app.services import ephemeris
+
+    name = planet_name.lower()
+    if name not in ephemeris.BODIES:
         raise ValueError(f"Planeta desconhecido: {planet_name}")
-    
-    planet = planet_map[planet_name.lower()]
-    planet.compute(observer)
-    
-    # PyEphem fornece ra e dec em radianos
-    ra_rad = float(planet.ra)
-    dec_rad = float(planet.dec)
-    
-    # Obter obliquidade da eclíptica
-    jd = ephem.julian_date(observer.date)
-    T = (jd - 2451545.0) / 36525.0
-    # Fórmula de obliquidade da eclíptica (em radianos)
-    obliquity_rad = math.radians(23.439291 - 0.0130042 * T - 1.64e-7 * T * T + 5.04e-7 * T * T * T)
-    
-    # Converter RA/Dec para longitude eclíptica
-    # Fórmula correta: tan(lambda) = (sin(RA) * cos(obliquity) + tan(Dec) * sin(obliquity)) / cos(RA)
-    # Ou: lambda = atan2(sin(RA) * cos(obliquity) + tan(Dec) * sin(obliquity), cos(RA))
-    
-    sin_ra = math.sin(ra_rad)
-    cos_ra = math.cos(ra_rad)
-    tan_dec = math.tan(dec_rad)
-    sin_obl = math.sin(obliquity_rad)
-    cos_obl = math.cos(obliquity_rad)
-    
-    # Longitude eclíptica
-    numerator = sin_ra * cos_obl + tan_dec * sin_obl
-    denominator = cos_ra
-    
-    lon_rad = math.atan2(numerator, denominator)
-    longitude = math.degrees(lon_rad)
-    
-    # Normalizar para 0-360
-    if longitude < 0:
-        longitude += 360
-    
-    return longitude
+    return ephemeris.longitude(name, observer.date.datetime())
 
 
 def calculate_ascendant(observer: ephem.Observer) -> float:

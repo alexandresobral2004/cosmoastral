@@ -1,42 +1,29 @@
 """Céu de hoje (público, sem login): posições, fase da Lua, Lua fora de curso, aspectos e número do dia."""
-import math
 from datetime import datetime, timezone
 from itertools import combinations
 from typing import Any, Dict, List
 
-import ephem
-
-from app.services import numerology_cycles
+from app.services import ephemeris, numerology_cycles
 from app.services.astrology_calculator import get_zodiac_sign
-from app.services.retrograde import is_retrograde
 
-BODIES = [("Sol", ephem.Sun), ("Lua", ephem.Moon), ("Mercúrio", ephem.Mercury), ("Vênus", ephem.Venus),
-          ("Marte", ephem.Mars), ("Júpiter", ephem.Jupiter), ("Saturno", ephem.Saturn),
-          ("Urano", ephem.Uranus), ("Netuno", ephem.Neptune), ("Plutão", ephem.Pluto)]
-RETRO_KEYS = {"Mercúrio": "mercury", "Vênus": "venus", "Marte": "mars", "Júpiter": "jupiter", "Saturno": "saturn",
-               "Urano": "uranus", "Netuno": "neptune", "Plutão": "pluto"}
+BODIES = [("Sol", "sun"), ("Lua", "moon"), ("Mercúrio", "mercury"), ("Vênus", "venus"), ("Marte", "mars"),
+          ("Júpiter", "jupiter"), ("Saturno", "saturn"), ("Urano", "uranus"), ("Netuno", "neptune"),
+          ("Plutão", "pluto")]
+RETRO_NAMES = {"Mercúrio", "Vênus", "Marte", "Júpiter", "Saturno", "Urano", "Netuno", "Plutão"}
 ASPECTS = [("conjunção", 0), ("sextil", 60), ("quadratura", 90), ("trígono", 120), ("oposição", 180)]
 ORB = 6.0
 MAX_ASPECTS = 12
 
 
 def planet_positions(when: datetime) -> List[Dict[str, Any]]:
-    """Posições geocêntricas em longitude eclíptica (UTC)."""
+    """Posições geocêntricas tropicais pela Swiss Ephemeris (UTC)."""
     out = []
-    stamp = when.strftime("%Y/%m/%d %H:%M:%S")
-    for name, cls in BODIES:
-        body = cls()
-        body.compute(stamp)
-        lon = (float(ephem.Ecliptic(body).lon) * 180.0 / math.pi) % 360
+    for name, key in BODIES:
+        lon = ephemeris.longitude(key, when)
         z = get_zodiac_sign(lon)
-        retro = False
-        if name in RETRO_KEYS:
-            try:
-                retro = is_retrograde(RETRO_KEYS[name], when)
-            except Exception:
-                retro = False
         out.append({"planet": name, "sign": z["sign"], "degree": int(z["degree"]),
-                    "longitude": round(lon, 3), "retrograde": retro})
+                    "longitude": round(lon, 3),
+                    "retrograde": name in RETRO_NAMES and ephemeris.is_retrograde(key, when)})
     return out
 
 

@@ -1,11 +1,11 @@
 """Calendário lunar público: próximas fases principais e entradas da Lua em cada signo (horário de Brasília)."""
-import math
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List
 from zoneinfo import ZoneInfo
 
 import ephem
 
+from app.services import ephemeris
 from app.services.astrology_calculator import ZODIAC_SIGNS
 
 BRT = ZoneInfo("America/Sao_Paulo")
@@ -18,10 +18,7 @@ def _to_brt(utc_naive: datetime) -> datetime:
 
 
 def moon_sign_at(utc_naive: datetime) -> str:
-    moon = ephem.Moon()
-    moon.compute(utc_naive.strftime("%Y/%m/%d %H:%M:%S"))
-    lon = (float(ephem.Ecliptic(moon).lon) * 180.0 / math.pi) % 360
-    return ZODIAC_SIGNS[int(lon // 30)]
+    return ZODIAC_SIGNS[int(ephemeris.longitude("moon", utc_naive) // 30)]
 
 
 def next_phases(start_utc: datetime, days: int = 90) -> List[Dict[str, Any]]:

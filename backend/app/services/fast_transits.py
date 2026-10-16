@@ -4,16 +4,12 @@ Trânsitos rápidos (Sol, Lua, Mercúrio, Vênus, Marte) sobre o mapa natal, no 
 Complementa `transits_calculator`, que só cobre os planetas lentos. Orbes curtos porque estes
 astros andam depressa; a força vem do orbe real (distância ao aspecto exato).
 """
-import math
 from datetime import date, datetime, time
 from typing import Any, Dict, List
 
-import ephem
+from app.services import ephemeris
 
-from app.services.retrograde import _longitude  # longitude eclíptica geocêntrica em graus
-
-TRANSIT_BODIES = {"Sol": ("sun", ephem.Sun), "Lua": ("moon", ephem.Moon), "Mercúrio": ("mercury", ephem.Mercury),
-                  "Vênus": ("venus", ephem.Venus), "Marte": ("mars", ephem.Mars)}
+TRANSIT_BODIES = {"Sol": "sun", "Lua": "moon", "Mercúrio": "mercury", "Vênus": "venus", "Marte": "mars"}
 MAX_ORB = {"Sol": 4.0, "Lua": 3.0, "Mercúrio": 3.0, "Vênus": 3.0, "Marte": 3.0}
 ASPECTS = [("conjunção", 0), ("sextil", 60), ("quadratura", 90), ("trígono", 120), ("oposição", 180)]
 NATAL_POINTS = {"Sol": "sun", "Lua": "moon", "Mercúrio": "mercury", "Vênus": "venus", "Marte": "mars",
@@ -24,12 +20,7 @@ NOON_UTC_HOUR = 15  # meio-dia em Brasília
 
 def transit_longitudes(target: date) -> Dict[str, float]:
     when = datetime.combine(target, time(NOON_UTC_HOUR, 0))
-    out = {}
-    for name, (_, cls) in TRANSIT_BODIES.items():
-        body = cls()
-        body.compute(when.strftime("%Y/%m/%d %H:%M:%S"))
-        out[name] = (float(ephem.Ecliptic(body).lon) * 180.0 / math.pi) % 360
-    return out
+    return {name: ephemeris.longitude(key, when) for name, key in TRANSIT_BODIES.items()}
 
 
 def aspects_to_natal(transit: Dict[str, float], natal: Dict[str, float],
