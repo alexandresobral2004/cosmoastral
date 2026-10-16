@@ -5,10 +5,10 @@ import { MetadataRoute } from 'next'
  * Este arquivo gera automaticamente o sitemap.xml
  * e garante Content-Type correto
  * 
- * URL: https://cosmoastral.com.br/sitemap.xml
+ * URL: https://www.cosmoastral.com.br/sitemap.xml
  */
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = 'https://cosmoastral.com.br'
+  const baseUrl = 'https://www.cosmoastral.com.br'
   const currentDate = new Date()
 
   return [
@@ -17,18 +17,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: currentDate,
       changeFrequency: 'daily',
       priority: 1.0,
-    },
-    {
-      url: `${baseUrl}/login`,
-      lastModified: currentDate,
-      changeFrequency: 'monthly',
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/dashboard`,
-      lastModified: currentDate,
-      changeFrequency: 'daily',
-      priority: 0.9,
     },
     {
       url: `${baseUrl}/interpretation`,

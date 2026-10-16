@@ -61,13 +61,13 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'pt_BR',
-    url: 'https://cosmoastral.com.br/',
+    url: 'https://www.cosmoastral.com.br/',
     siteName: 'CosmoAstral',
     title: 'Astrologia Online Grátis - Mapa Astral Completo | CosmoAstral',
     description: 'Plataforma completa de astrologia online gratuita. Calcule seu mapa astral grátis, descubra interpretações detalhadas de planetas, signos e casas. Revolução Solar, Sinastria, Numerologia. Conselhos diários baseados em trânsitos planetários.',
     images: [
       {
-        url: 'https://cosmoastral.com.br/og-image.jpg',
+        url: 'https://www.cosmoastral.com.br/og-image.jpg',
         width: 1200,
         height: 630,
         alt: 'CosmoAstral - Astrologia Online',
@@ -78,12 +78,12 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Astrologia Online Grátis - Mapa Astral Completo',
     description: 'Plataforma completa de astrologia online. Calcule seu mapa astral, receba interpretações detalhadas e conselhos diários baseados em trânsitos planetários.',
-    images: ['https://cosmoastral.com.br/twitter-image.jpg'],
+    images: ['https://www.cosmoastral.com.br/twitter-image.jpg'],
   },
   alternates: {
-    canonical: 'https://cosmoastral.com.br/',
+    canonical: 'https://www.cosmoastral.com.br/',
   },
-  metadataBase: new URL('https://cosmoastral.com.br'),
+  metadataBase: new URL('https://www.cosmoastral.com.br'),
 };
 
 export default function RootLayout({
@@ -111,7 +111,7 @@ export default function RootLayout({
               name: 'CosmoAstral - Astrologia Online',
               alternateName: 'CosmoAstral',
               description: 'Plataforma completa de astrologia online gratuita. Calcule seu mapa astral completo, descubra interpretações detalhadas de planetas, signos e casas astrológicas. Receba conselhos diários baseados em trânsitos planetários.',
-              url: 'https://cosmoastral.com.br',
+              url: 'https://www.cosmoastral.com.br',
               applicationCategory: 'LifestyleApplication',
               operatingSystem: 'Web',
               offers: {

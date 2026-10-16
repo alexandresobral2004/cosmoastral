@@ -7,10 +7,10 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Interpretação Astrológica Detalhada | CosmoAstral',
     description: 'Descubra interpretações detalhadas dos planetas em seu mapa astral.',
-    url: 'https://cosmoastral.com.br/interpretation',
+    url: 'https://www.cosmoastral.com.br/interpretation',
   },
   alternates: {
-    canonical: 'https://cosmoastral.com.br/interpretation',
+    canonical: 'https://www.cosmoastral.com.br/interpretation',
   },
 };
 

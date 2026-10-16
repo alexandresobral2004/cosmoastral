@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orientação Diária · Design Mobile</title>
+<style>
+:root{
+  --bg:#FBFAF9; --fg:#160F24; --card:#fff; --muted:#6B6578; --line:#ECE8F0;
+  --accent:#FF8904; --accent-soft:#FFF1E0; --violet:#7C4DDB; --violet-soft:#F0EAFC;
+  --good:#1E9E6A; --good-soft:#E3F6EE; --warn:#C98A00; --warn-soft:#FFF4D6; --bad:#D6455D; --bad-soft:#FDE8EC;
+  --serif:'Tinos',Georgia,serif; --sans:Inter,system-ui,-apple-system,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#120E1B;--fg:#F2F1F4;--card:#1C1726;--muted:#A59FB5;--line:#2E2740;--accent:#FF9A2E;
+  --accent-soft:#3A2A14;--violet:#C27AFF;--violet-soft:#2B1F3F;--good-soft:#14301F;--warn-soft:#3A2F10;--bad-soft:#3A1822}
+}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);padding:24px 16px 48px}
+h1.page{font-family:var(--serif);font-size:24px;text-align:center}
+p.sub{color:var(--muted);text-align:center;font-size:14px;margin:6px auto 28px;max-width:560px}
+.row{display:flex;flex-wrap:wrap;gap:28px;justify-content:center}
+.col{width:360px;max-width:100%}
+.cap{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;text-align:center}
+.phone{width:360px;max-width:100%;border:1px solid var(--line);border-radius:36px;background:var(--bg);overflow:hidden;box-shadow:0 20px 50px rgba(22,15,36,.12)}
+.status{display:flex;justify-content:space-between;padding:12px 22px 4px;font-size:12px;font-weight:600}
+.scroll{padding:8px 16px 16px}
+.top{display:flex;justify-content:space-between;align-items:center;margin:8px 0 14px}
+.date{font-size:13px;color:var(--muted)}
+.hello{font-family:var(--serif);font-size:24px;line-height:1.15}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--violet-soft);display:grid;place-items:center;font-size:14px;color:var(--violet);font-weight:700}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}
+.chip{flex:none;font-size:12px;padding:6px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line);white-space:nowrap}
+.chip.warn{background:var(--warn-soft);border-color:transparent;color:var(--warn);font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px}
+.hero{background:linear-gradient(160deg,#2A1B4D,#160F24);color:#F6F2FF;border:0}
+.hero .k{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#C9B8F2}
+.hero h2{font-family:var(--serif);font-size:22px;line-height:1.2;margin:6px 0 8px}
+.hero p{font-size:14px;line-height:1.5;color:#E4DBFA}
+.nums{display:flex;gap:8px;margin-top:14px}
+.num{flex:1;background:rgba(255,255,255,.08);border-radius:14px;padding:10px 8px;text-align:center}
+.num b{display:block;font-size:22px;font-family:var(--serif)}
+.num span{font-size:10.5px;color:#C9B8F2}
+.seal{display:flex;gap:10px;align-items:flex-start;background:var(--accent-soft);border-radius:16px;padding:12px;margin-bottom:12px}
+.seal i{font-style:normal;font-size:18px}
+.seal b{font-size:13px;display:block}.seal span{font-size:12.5px;color:var(--muted);line-height:1.4}
+.sec{font-size:13px;font-weight:700;margin:16px 2px 8px;display:flex;justify-content:space-between}
+.sec a{color:var(--violet);font-weight:500;text-decoration:none}
+.themes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.theme{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;min-height:76px}
+.theme small{font-size:12px;color:var(--muted)}
+.bar{height:6px;border-radius:99px;background:var(--line);margin:8px 0 6px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px}
+.theme .v{font-size:13px;font-weight:600}
+.act{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.45}
+.act:first-of-type{border-top:0}
+.dot{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;margin-top:1px}
+.ok{background:var(--good-soft);color:var(--good)}.no{background:var(--bad-soft);color:var(--bad)}
+.fb{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted)}
+.fb button{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:999px;padding:8px 14px;font-size:16px;min-height:44px;min-width:44px}
+.tab{display:flex;justify-content:space-around;border-top:1px solid var(--line);background:var(--card);padding:8px 0 18px}
+.tab div{text-align:center;font-size:10.5px;color:var(--muted);min-width:60px;padding:4px}
+.tab div.on{color:var(--accent);font-weight:700}.tab span{display:block;font-size:19px}
+/* week */
+.days{display:flex;gap:6px;margin:6px 0 14px}
+.d{flex:1;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 0;font-size:11px;color:var(--muted)}
+.d b{display:block;font-size:16px;color:var(--fg);margin:2px 0}
+.d.on{background:var(--fg);color:#fff;border-color:var(--fg)}.d.on b{color:#fff}
+.d em{display:block;width:8px;height:8px;border-radius:50%;margin:4px auto 0}
+.best{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-top:1px solid var(--line);font-size:14px}
+.best:first-child{border-top:0}.best small{display:block;color:var(--muted);font-size:12px}
+.pill{font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px}
+/* public sky */
+.pubhead{background:linear-gradient(170deg,#2A1B4D,#160F24);color:#F6F2FF;padding:22px 16px 20px}
+.pubhead h1{font-family:var(--serif);font-size:25px;line-height:1.15;margin:6px 0 8px}
+.pubhead p{font-size:14px;color:#E4DBFA;line-height:1.5}
+.cta{display:block;text-align:center;background:var(--accent);color:#160F24;font-weight:700;border-radius:14px;padding:14px;font-size:15px;margin-top:14px;min-height:48px}
+.plan{display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.plan:first-child{border-top:0}.plan small{color:var(--muted)}
+.notes{max-width:760px;margin:36px auto 0;font-size:14px;line-height:1.6;color:var(--muted)}
+.notes h3{color:var(--fg);font-family:var(--serif);font-size:18px;margin:18px 0 6px}
+.notes li{margin-left:18px}
+</style>
+</head>
+<body>
+<h1 class="page">Orientação Diária · Mobile</h1>
+<p class="sub">Proposta de design (mobile first). Cores e fontes seguem o tema atual: creme, roxo escuro, laranja de destaque, Tinos nos títulos e Inter no texto. Dados de exemplo.</p>
+
+<div class="row">
+
+<!-- Tela 1: Hoje -->
+<div class="col"><div class="cap">1 · Hoje (logado)</div>
+<div class="phone">
+  <div class="status"><span>9:41</span><span>●●● 5G</span></div>
+  <div class="scroll">
+    <div class="top"><div><div class="date">Sexta, 16 de outubro</div><div class="hello">Bom dia, Alexandre</div></div><div class="avatar">A</div></div>
+    <div class="chips">
+      <span class="chip">🌙 Lua Nova em Capricórnio</span>
+      <span class="chip warn">⏳ Lua fora de curso até 16:30</span>
+      <span class="chip">☿ Direto</span>
+    </div>
+
+    <div class="card hero">
+      <div class="k">Clima do dia</div>
+      <h2>Bom para planejar, melhor ainda para adiar assinaturas</h2>
+      <p>A energia é de recomeço, mas a Lua sem aspectos pede calma até o meio da tarde. Use a manhã para organizar; decida depois.</p>
+      <div class="nums">
+        <div class="num"><b>3</b><span>Dia pessoal</span></div>
+        <div class="num"><b>5</b><span>Mês pessoal</span></div>
+        <div class="num"><b>4</b><span>Ano pessoal</span></div>
+      </div>
+    </div>
+
+    <div class="seal"><i>✨</i><div><b>Convergência: comunicação</b><span>Dia pessoal 3 e Mercúrio em trígono ao seu Sol apontam para o mesmo lugar: conversas e ideias fluem.</span></div></div>
+
+    <div class="sec">Ação do dia</div>
+    <div class="card" style="padding:6px 16px">
+      <div class="act"><div class="dot ok">✓</div><div>Escreva, apresente e combine pendências por mensagem.</div></div>
+      <div class="act"><div class="dot ok">✓</div><div>Organize a semana e finalize o que já estava em andamento.</div></div>
+      <div class="act"><div class="dot no">!</div><div>Evite fechar compras grandes antes das 16:30.</div></div>
+    </div>
+
+    <div class="sec">Por tema <a href="#">ver detalhes</a></div>
+    <div class="themes">
+      <div class="theme"><small>💬 Comunicação</small><div class="bar"><i style="width:82%;background:var(--good)"></i></div><div class="v">Muito favorável</div></div>
+      <div class="theme"><small>💼 Trabalho</small><div class="bar"><i style="width:68%;background:var(--good)"></i></div><div class="v">Favorável</div></div>
+      <div class="theme"><small>❤️ Amor</small><div class="bar"><i style="width:48%;background:var(--warn)"></i></div><div class="v">Neutro</div></div>
+      <div class="theme"><small>💰 Dinheiro</small><div class="bar"><i style="width:28%;background:var(--bad)"></i></div><div class="v">Cautela</div></div>
+    </div>
+
+    <div class="sec">Foi útil?</div>
+    <div class="fb"><span>Ajuda a calibrar suas leituras</span><span><button>👍</button> <button>👎</button></span></div>
+  </div>
+  <div class="tab"><div class="on"><span>☀️</span>Hoje</div><div><span>📅</span>Semana</div><div><span>🪐</span>Mapa</div><div><span>🔢</span>Números</div><div><span>👤</span>Perfil</div></div>
+</div></div>
+
+<!-- Tela 2: Semana -->
+<div class="col"><div class="cap">2 · Semana e melhores dias</div>
+<div class="phone">
+  <div class="status"><span>9:41</span><span>●●● 5G</span></div>
+  <div class="scroll">
+    <div class="top"><div><div class="date">Outubro 2026</div><div class="hello">Sua semana</div></div></div>
+    <div class="days">
+      <div class="d on">S<b>16</b>hoje<em style="background:var(--warn)"></em></div>
+      <div class="d">S<b>17</b>&nbsp;<em style="background:var(--good)"></em></div>
+      <div class="d">D<b>18</b>&nbsp;<em style="background:var(--good)"></em></div>
+      <div class="d">S<b>19</b>&nbsp;<em style="background:var(--bad)"></em></div>
+      <div class="d">T<b>20</b>&nbsp;<em style="background:var(--warn)"></em></div>
+      <div class="d">Q<b>21</b>&nbsp;<em style="background:var(--good)"></em></div>
+      <div class="d">Q<b>22</b>&nbsp;<em style="background:var(--warn)"></em></div>
+    </div>
+    <div class="card"><div class="sec" style="margin-top:0">Melhores dias para…</div>
+      <div class="best"><div>Conversas e negociações<small>Mercúrio em trígono · dia pessoal 5</small></div><span class="pill" style="background:var(--good-soft);color:var(--good)">Qui 21</span></div>
+      <div class="best"><div>Começar algo novo<small>Lua crescente · dia pessoal 1</small></div><span class="pill" style="background:var(--good-soft);color:var(--good)">Sáb 17</span></div>
+      <div class="best"><div>Descansar e recolher<small>Lua em Peixes · dia pessoal 7</small></div><span class="pill" style="background:var(--violet-soft);color:var(--violet)">Dom 18</span></div>
+    </div>
+    <div class="card"><div class="sec" style="margin-top:0">Atenção</div>
+      <div class="best"><div>Segunda 19<small>Marte em quadratura com Vênus natal</small></div><span class="pill" style="background:var(--bad-soft);color:var(--bad)">Cautela</span></div>
+      <div class="best"><div>Lua fora de curso<small>Qua 21, 11:10 às 14:40</small></div><span class="pill" style="background:var(--warn-soft);color:var(--warn)">Aviso</span></div>
+    </div>
+    <div class="card" style="background:var(--violet-soft);border:0"><b style="font-size:14px">🔔 Resumo da manhã</b><p style="font-size:13px;color:var(--muted);margin-top:4px">Receba o Clima e a Ação do dia por e-mail às 7h.</p><a class="cta" style="background:var(--violet);color:#fff;margin-top:10px">Ativar resumo</a></div>
+  </div>
+  <div class="tab"><div><span>☀️</span>Hoje</div><div class="on"><span>📅</span>Semana</div><div><span>🪐</span>Mapa</div><div><span>🔢</span>Números</div><div><span>👤</span>Perfil</div></div>
+</div></div>
+
+<!-- Tela 3: Pública / SEO -->
+<div class="col"><div class="cap">3 · Céu de hoje (público, entrada pelo Google)</div>
+<div class="phone">
+  <div class="status"><span>9:41</span><span>●●● 5G</span></div>
+  <div class="pubhead">
+    <div style="font-size:12px;color:#C9B8F2">CosmoAstral · Sexta, 16 de outubro de 2026</div>
+    <h1>Céu de hoje: Lua Nova em Capricórnio e Sol em Libra</h1>
+    <p>O que os astros indicam para o dia, em linguagem simples, e o que muda quando cruzamos com o seu mapa.</p>
+    <a class="cta">Ver o meu dia grátis</a>
+  </div>
+  <div class="scroll">
+    <div class="sec">Resumo rápido</div>
+    <div class="card" style="padding:6px 16px">
+      <div class="plan"><span>Lua</span><b>Nova · Capricórnio 0°</b></div>
+      <div class="plan"><span>Sol</span><b>Libra 23°</b></div>
+      <div class="plan"><span>Mercúrio</span><b>Escorpião 17°</b></div>
+      <div class="plan"><span>Número do dia</span><b>8 · realização</b></div>
+    </div>
+    <div class="sec">Aspectos do dia</div>
+    <div class="card" style="padding:6px 16px">
+      <div class="plan"><span>Marte ▵ Saturno</span><small>0,1° · exato</small></div>
+      <div class="plan"><span>Sol ✶ Júpiter</span><small>1,0°</small></div>
+      <div class="plan"><span>Lua □ Netuno</span><small>2,4°</small></div>
+    </div>
+    <div class="sec">Perguntas frequentes</div>
+    <div class="card"><b style="font-size:14px">O que é Lua fora de curso?</b><p style="font-size:13px;color:var(--muted);margin-top:4px;line-height:1.5">Período em que a Lua não faz mais aspectos antes de mudar de signo.</p></div>
+    <a class="cta" style="margin-bottom:6px">Criar meu mapa grátis</a>
+  </div>
+</div></div>
+
+</div>
+
+<div class="notes">
+  <h3>Princípios do design</h3>
+  <ul>
+    <li><b>5 segundos:</b> Clima, Ação e três números pessoais cabem na primeira tela, sem rolar.</li>
+    <li><b>Polegar:</b> navegação fixa embaixo e alvos de toque de 44 px ou mais.</li>
+    <li><b>Cor com significado e texto:</b> verde, âmbar e vermelho sempre acompanham um rótulo (Favorável, Neutro, Cautela), nunca só cor.</li>
+    <li><b>Sem fatalismo:</b> o vermelho aparece como «Cautela», não como «dia ruim».</li>
+    <li><b>Escuro automático:</b> segue a preferência do aparelho; contraste de texto 4,5:1 ou mais.</li>
+    <li><b>Desempenho:</b> sem imagens pesadas; fontes com <code>font-display: swap</code>; a leitura vem de cache e o texto aparece antes de qualquer gráfico.</li>
+    <li><b>Tela 3 é a página que o Google indexa:</b> HTML renderizado no servidor, um único H1, dados reais do dia e FAQ.</li>
+  </ul>
+</div>
+</body>
+</html>

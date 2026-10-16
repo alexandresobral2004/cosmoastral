@@ -8,10 +8,10 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Astrologia Online Grátis - Mapa Astral Completo | CosmoAstral',
     description: 'Descubra os segredos das estrelas e transforme sua vida. Acesso 100% gratuito ao seu mapa astral completo com interpretações personalizadas.',
-    url: 'https://cosmoastral.com.br/',
+    url: 'https://www.cosmoastral.com.br/',
   },
   alternates: {
-    canonical: 'https://cosmoastral.com.br/',
+    canonical: 'https://www.cosmoastral.com.br/',
   },
 };
 
