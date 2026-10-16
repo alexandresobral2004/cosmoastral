@@ -56,6 +56,9 @@ jest.mock('@/components/complete-birth-chart-section', () => ({
 jest.mock('@/components/daily-guidance-card', () => ({
   DailyGuidanceCard: () => <div data-testid="daily-guidance-card" />,
 }));
+jest.mock('@/components/daily-email-toggle', () => ({
+  DailyEmailToggle: () => <div data-testid="daily-email-toggle" />,
+}));
 jest.mock('@/components/daily-guidance-week', () => ({
   DailyGuidanceWeek: () => <div data-testid="daily-guidance-week" />,
 }));

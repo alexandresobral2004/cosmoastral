@@ -10,7 +10,7 @@ Status: proposta para decisão · 2026-10-16
 | 2 · Motor de pontuação | feita (`daily_scoring.py`, 13 testes) |
 | 3 · Leitura diária | feita no backend: texto com IA validada e modelo de reserva, cache por dia (`daily_guidance`), endpoints `/api/daily-guidance`, `/week` e `/feedback` |
 | 4 · Tela | cartão «Orientação do dia» e visão «Sua semana» (7 dias, melhores dias, atenção) no dashboard, mobile first. **Falta** o calendário mensal e o detalhe por tema |
-| 5 · Engajamento | pendente (e-mail da manhã; depende do Resend verificado) |
+| 5 · Engajamento | **opcional e desligado por padrão**: o usuário liga e desliga o resumo da manhã numa chave no dashboard; descadastro em um clique no e-mail (com `List-Unsubscribe`). Envio: `POST /api/daily-guidance/email/run` com o cabeçalho `X-Cron-Secret`, chamado uma vez por dia (ex.: 7h de Brasília) por um agendador do Railway. Para funcionar em produção: definir `CRON_SECRET` no backend, criar o agendador e ter o domínio verificado no Resend com `EMAIL_FROM` no domínio verificado |
 | 6 · Calibração | pendente (a avaliação «foi útil?» já é gravada) |
 | SEO S0 | feita; **não publicar antes** de o `www` apontar para o Railway e a raiz redirecionar |
 

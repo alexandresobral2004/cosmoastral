@@ -118,3 +118,13 @@ class DailyGuidance(Base):
     texto = Column(Text, nullable=False)  # JSON {clima, acoes, gerado_por}
     helpful = Column(Boolean, nullable=True)  # avaliação do usuário (útil / não útil)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+
+class DailyEmailPref(Base):
+    """Preferência do resumo diário por e-mail (opcional; desligado por padrão)."""
+    __tablename__ = "daily_email_pref"
+
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    enabled = Column(Boolean, nullable=False, default=False)
+    last_sent = Column(String(10), nullable=True)  # AAAA-MM-DD do último envio
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())

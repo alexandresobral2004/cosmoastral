@@ -64,3 +64,18 @@
 .dg-pill { flex: none; font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 999px; }
 .dg-pill-good { background: #e3f6ee; color: #14724c; }
 .dg-pill-warn { background: #fff4d6; color: #8a5e00; }
+
+/* Resumo por e-mail */
+.dg-email { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.dg-email b { font-size: 14px; }
+.dg-email p { margin: 4px 0 0; font-size: 12.5px; line-height: 1.4; opacity: .75; }
+.dg-email-error { color: #b0293f; opacity: 1 !important; }
+.dg-switch { flex: none; position: relative; width: 52px; height: 32px; min-height: 44px; padding: 6px 0; background: none; border: 0; cursor: pointer; }
+.dg-switch::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 28px; transform: translateY(-50%);
+  border-radius: 99px; background: hsl(var(--muted-foreground) / 0.35); transition: background .2s; }
+.dg-switch-on::before { background: #1e9e6a; }
+.dg-switch-knob { position: absolute; top: 50%; left: 3px; width: 22px; height: 22px; margin-top: -11px; border-radius: 50%; background: #fff; transition: transform .2s; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+.dg-switch-on .dg-switch-knob { transform: translateX(24px); }
+.dg-switch:focus-visible { outline: 2px solid hsl(var(--accent)); outline-offset: 2px; }
+.dg-switch:disabled { opacity: .6; cursor: progress; }
+@media (prefers-reduced-motion: reduce) { .dg-switch::before, .dg-switch-knob { transition: none; } }

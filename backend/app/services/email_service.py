@@ -93,6 +93,28 @@ def send_verification_email(email: str, code: str, name: str) -> bool:
     return False
 
 
+def send_email(to: str, subject: str, html: str, headers: dict = None) -> bool:
+    """Envia um e-mail qualquer pelo Resend. Sem RESEND_API_KEY (desenvolvimento) só registra no log."""
+    if not settings.RESEND_API_KEY:
+        print(f"[EMAIL] RESEND_API_KEY não configurada - e-mail '{subject}' para {to} não enviado")
+        return False
+    payload = {"from": f"{settings.EMAIL_FROM_NAME} <{settings.EMAIL_FROM}>", "to": [to],
+               "subject": subject, "html": html}
+    if headers:
+        payload["headers"] = headers
+    try:
+        response = httpx.post(RESEND_API_URL, json=payload,
+                              headers={"Authorization": f"Bearer {settings.RESEND_API_KEY}"},
+                              timeout=RESEND_TIMEOUT_SECONDS)
+    except httpx.HTTPError as e:
+        print(f"[EMAIL] Falha de rede ao enviar para {to}: {type(e).__name__}: {e}")
+        return False
+    if response.is_success:
+        return True
+    print(f"[EMAIL] Resend recusou o envio para {to}: HTTP {response.status_code} - {response.text[:300]}")
+    return False
+
+
 def is_verification_code_valid(user_code: str, stored_code: str, expires_at: datetime) -> bool:
     """
     Verifica se o código de verificação é válido.

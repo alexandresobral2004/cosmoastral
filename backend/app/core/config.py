@@ -46,6 +46,9 @@ class Settings(BaseSettings):
     EMAIL_FROM: str = "noreply@mail.cosmoastral.com.br"
     # Nome do remetente
     EMAIL_FROM_NAME: str = "CosmoAstral"
+    # Resumo diário por e-mail (opcional): URL pública da API (links de descadastro) e segredo do agendador
+    PUBLIC_API_URL: str = "https://api.cosmoastral.com.br"
+    CRON_SECRET: str = ""
     
     # Google OAuth (Optional)
     GOOGLE_CLIENT_ID: str = ""

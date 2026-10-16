@@ -167,3 +167,92 @@ async def post_daily_guidance_feedback(body: GuidanceFeedback,
     row.helpful = body.helpful
     db.commit()
     return {"ok": True}
+
+
+# ============================================================================
+# RESUMO DIÁRIO POR E-MAIL (opcional, desligado por padrão)
+# ============================================================================
+
+import hmac as _hmac
+from fastapi import Query, Request
+from fastapi.responses import HTMLResponse
+from app.core.config import settings as _settings
+from app.models.database import DailyEmailPref
+
+
+class EmailPrefBody(BaseModel):
+    enabled: bool
+
+
+def _set_email_pref(db: Session, user_id: int, enabled: bool) -> None:
+    pref = db.query(DailyEmailPref).filter_by(user_id=user_id).first()
+    if pref:
+        pref.enabled = enabled
+    else:
+        db.add(DailyEmailPref(user_id=user_id, enabled=enabled))
+    db.commit()
+
+
+@router.get("/daily-guidance/email")
+async def get_daily_email_pref(user: User = Depends(require_user), db: Session = Depends(get_db)):
+    pref = db.query(DailyEmailPref).filter_by(user_id=user.id).first()
+    return {"enabled": bool(pref and pref.enabled)}
+
+
+@router.put("/daily-guidance/email")
+async def put_daily_email_pref(body: EmailPrefBody, user: User = Depends(require_user),
+                               db: Session = Depends(get_db)):
+    """Liga ou desliga o resumo da manhã por e-mail."""
+    _set_email_pref(db, user.id, body.enabled)
+    return {"enabled": body.enabled}
+
+
+_PAGE = ("<!doctype html><html lang='pt-BR'><meta charset='utf-8'>"
+         "<meta name='viewport' content='width=device-width,initial-scale=1'><title>CosmoAstral</title>"
+         "<body style='font-family:Arial,sans-serif;max-width:480px;margin:15vh auto;padding:0 16px;"
+         "text-align:center;color:#160F24'>{}</body></html>")
+
+
+@router.get("/daily-guidance/email/unsubscribe", response_class=HTMLResponse)
+async def unsubscribe_page(u: int = Query(...), t: str = Query(...)):
+    """Página de confirmação (o GET não altera nada, para scanners de e-mail não descadastrarem sozinhos)."""
+    from app.services.daily_email_service import valid_unsubscribe_token
+    if not valid_unsubscribe_token(u, t):
+        return HTMLResponse(_PAGE.format("<h1>Link inválido</h1>"), status_code=400)
+    return HTMLResponse(_PAGE.format(
+        "<h1>Parar de receber o resumo diário?</h1>"
+        f"<form method='post' action='?u={u}&t={t}'><button style='padding:14px 22px;font-size:16px;"
+        "border-radius:12px;border:0;background:#FF8904;font-weight:700'>Confirmar</button></form>"))
+
+
+@router.post("/daily-guidance/email/unsubscribe", response_class=HTMLResponse)
+async def unsubscribe(u: int = Query(...), t: str = Query(...), db: Session = Depends(get_db)):
+    """Descadastro em um clique (também usado pelo cabeçalho List-Unsubscribe-Post)."""
+    from app.services.daily_email_service import valid_unsubscribe_token
+    if not valid_unsubscribe_token(u, t):
+        return HTMLResponse(_PAGE.format("<h1>Link inválido</h1>"), status_code=400)
+    _set_email_pref(db, u, False)
+    return HTMLResponse(_PAGE.format("<h1>Pronto</h1><p>Você não receberá mais o resumo diário.</p>"))
+
+
+@router.post("/daily-guidance/email/run")
+async def run_daily_email_job(request: Request, db: Session = Depends(get_db)):
+    """Chamado uma vez por dia pelo agendador (cabeçalho X-Cron-Secret)."""
+    from app.services import jev_service
+    from app.services.ai_provider_service import get_ai_provider
+    from app.services.daily_email_service import run_daily_emails
+    from app.services.daily_guidance_service import get_guidance, today_for
+    from app.services.email_service import send_email
+
+    if not _settings.CRON_SECRET:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Agendador não configurado.")
+    if not _hmac.compare_digest(request.headers.get("x-cron-secret", ""), _settings.CRON_SECRET):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Não autorizado.")
+    provider = get_ai_provider()
+    generate = provider.generate_text if provider and provider.is_available() else None
+    verify = jev_service.check_daily_text if jev_service.enabled() else None
+    return run_daily_emails(
+        db, today_for(),
+        lambda d, uid, chart, day: get_guidance(d, uid, chart, day, generate, verify),
+        send_email,
+    )

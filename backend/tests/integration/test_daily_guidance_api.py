@@ -103,3 +103,74 @@ def test_sem_mapa_da_404(client_user):
 def test_exige_login():
     app.dependency_overrides.clear()
     assert TestClient(app).get("/api/daily-guidance").status_code == 401
+
+
+# ---------------------------------------------------------------- resumo diário por e-mail
+from app.core.config import settings  # noqa: E402
+from app.models.database import DailyEmailPref  # noqa: E402
+from app.services import daily_email_service as des  # noqa: E402
+
+
+def test_email_desligado_por_padrao_e_liga_desliga(client_user):
+    client, user, db = client_user
+    assert client.get("/api/daily-guidance/email").json() == {"enabled": False}
+    assert client.put("/api/daily-guidance/email", json={"enabled": True}).json() == {"enabled": True}
+    assert client.get("/api/daily-guidance/email").json() == {"enabled": True}
+    assert client.put("/api/daily-guidance/email", json={"enabled": False}).json() == {"enabled": False}
+    assert client.get("/api/daily-guidance/email").json() == {"enabled": False}
+    db.query(DailyEmailPref).filter_by(user_id=user.id).delete()
+    db.commit()
+
+
+def test_descadastro_em_um_clique_so_com_token_valido(client_user):
+    client, user, db = client_user
+    client.put("/api/daily-guidance/email", json={"enabled": True})
+    bad = client.post(f"/api/daily-guidance/email/unsubscribe?u={user.id}&t=errado")
+    assert bad.status_code == 400
+    assert client.get("/api/daily-guidance/email").json()["enabled"] is True
+    tok = des.unsubscribe_token(user.id)
+    page = client.get(f"/api/daily-guidance/email/unsubscribe?u={user.id}&t={tok}")
+    assert page.status_code == 200 and "Confirmar" in page.text
+    assert client.get("/api/daily-guidance/email").json()["enabled"] is True  # GET não descadastra
+    ok = client.post(f"/api/daily-guidance/email/unsubscribe?u={user.id}&t={tok}")
+    assert ok.status_code == 200
+    assert client.get("/api/daily-guidance/email").json()["enabled"] is False
+    db.query(DailyEmailPref).filter_by(user_id=user.id).delete()
+    db.commit()
+
+
+def test_job_exige_segredo(client_user, monkeypatch):
+    client, _, _ = client_user
+    monkeypatch.setattr(settings, "CRON_SECRET", "")
+    assert client.post("/api/daily-guidance/email/run").status_code == 503
+    monkeypatch.setattr(settings, "CRON_SECRET", "segredo-de-teste")
+    assert client.post("/api/daily-guidance/email/run").status_code == 401
+    assert client.post("/api/daily-guidance/email/run", headers={"X-Cron-Secret": "outro"}).status_code == 401
+
+
+def test_envio_em_lote_so_para_quem_ligou_uma_vez_por_dia(client_user):
+    from datetime import date
+    from app.services.daily_guidance_service import get_guidance
+    client, user, db = client_user
+    sent = []
+
+    def fake_send(to, subject, body, headers):
+        sent.append((to, headers))
+        return True
+
+    today = date(2026, 10, 16)
+    gg = lambda d, uid, chart, day: get_guidance(d, uid, chart, day)
+    # sem preferência: ninguém recebe
+    assert des.run_daily_emails(db, today, gg, fake_send)["sent"] == 0
+    client.put("/api/daily-guidance/email", json={"enabled": True})
+    first = des.run_daily_emails(db, today, gg, fake_send)
+    again = des.run_daily_emails(db, today, gg, fake_send)  # no mesmo dia não repete
+    assert first["sent"] == 1 and again["sent"] == 0
+    assert sent[0][0] == user.email and "List-Unsubscribe" in sent[0][1]
+    # falha de envio não marca como enviado: tenta de novo no dia seguinte
+    from datetime import timedelta
+    nxt = today + timedelta(days=1)
+    assert des.run_daily_emails(db, nxt, gg, lambda *a: False)["failed"] == 1
+    assert des.run_daily_emails(db, nxt, gg, fake_send)["sent"] == 1
+    db.query(DailyEmailPref).filter_by(user_id=user.id).delete()
+    db.commit()

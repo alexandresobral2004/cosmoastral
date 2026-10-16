@@ -43,6 +43,17 @@ export const createDailyGuidanceApi = (http: HttpClient) => ({
     return await http.request(`/api/daily-guidance/week${query}`, { method: 'GET' });
   },
 
+  async getDailyEmailPref(): Promise<{ enabled: boolean }> {
+    return await http.request('/api/daily-guidance/email', { method: 'GET' });
+  },
+
+  async setDailyEmailPref(enabled: boolean): Promise<{ enabled: boolean }> {
+    return await http.request('/api/daily-guidance/email', {
+      method: 'PUT',
+      body: JSON.stringify({ enabled }),
+    });
+  },
+
   async sendDailyGuidanceFeedback(date: string, helpful: boolean): Promise<{ ok: boolean }> {
     return await http.request('/api/daily-guidance/feedback', {
       method: 'POST',
