@@ -3,6 +3,8 @@ import { render, screen, waitFor } from '@testing-library/react';
 import { BirthChartWheel } from '@/components/birth-chart-wheel';
 import { apiService } from '@/services/api';
 
+jest.mock('@/components/chart-details', () => ({ ChartDetails: () => null })); // tem testes próprios
+
 jest.mock('@/services/api', () => ({
   apiService: { getBirthChartWheel: jest.fn() },
 }));
@@ -37,7 +39,7 @@ describe('BirthChartWheel', () => {
     expect(screen.getByText('MC')).toBeInTheDocument();
     expect(screen.getByText('12')).toBeInTheDocument();
     expect(screen.getByText('R')).toBeInTheDocument(); // Saturno retrógrado
-    expect(container.querySelectorAll('svg > line[stroke-dasharray], svg > line[opacity="0.7"]').length).toBe(1);
+    expect(container.querySelectorAll('svg line[stroke-dasharray], svg line[opacity="0.7"]').length).toBe(1);
   });
 
   it('não desenha planetas quando a API não devolve dados', async () => {

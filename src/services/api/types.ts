@@ -85,6 +85,19 @@ export interface WheelAspect {
   planet2: string;
   type: WheelAspectType;
   orb: number;
+  /** true = se formando (aplicativo), false = se desfazendo (separativo), null = desconhecido */
+  applying?: boolean | null;
+}
+
+export interface WheelMeta {
+  local_time: string;
+  utc_time: string | null;
+  sidereal_time: string | null;
+  latitude: string;
+  longitude: string;
+  timezone: string | null;
+  sun_sign: string | null;
+  ascendant_sign: string | null;
 }
 
 export interface BirthChartWheelData {
@@ -94,6 +107,7 @@ export interface BirthChartWheelData {
   houses: number[];
   planets: WheelPlanet[];
   aspects: WheelAspect[];
+  meta?: WheelMeta;
 }
 
 export interface NumerologyReportSource {

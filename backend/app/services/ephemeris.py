@@ -66,3 +66,8 @@ def ascendant(when_utc: datetime, latitude: float, longitude: float) -> float:
 
 def midheaven(when_utc: datetime, latitude: float, longitude: float) -> float:
     return houses(when_utc, latitude, longitude)[2]
+
+
+def sidereal_time(when_utc: datetime, longitude: float) -> float:
+    """Tempo sideral local, em horas (0 a 24). Longitude em graus, leste positiva."""
+    return (swe.sidtime(julian_day(when_utc)) + longitude / 15.0) % 24
