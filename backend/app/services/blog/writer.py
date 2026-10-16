@@ -16,6 +16,9 @@ KINDS = {
     "CEU_SEMANA": {"words": (450, 900), "category": "Céu da semana"},
     "TEMA": {"words": (500, 1000), "category": "Guias"},
 }
+# Área da vida em foco: vira a categoria do artigo quando ele é sobre uma delas.
+AREAS = {"amor": "Amor e relacionamentos", "familia": "Família", "trabalho": "Vida profissional",
+         "saude": "Saúde e bem-estar", "geral": None}
 
 RULES = """Você escreve para o blog do CosmoAstral (astrologia e numerologia), em português do Brasil, para um leitor curioso e sem formação técnica.
 
@@ -24,13 +27,17 @@ Regras obrigatórias:
 - Quando o material for uma matéria de outro veículo: INTERPRETE. Explique o que ela quer dizer, dê o contexto e o que muda para o leitor, sempre atribuindo ("Segundo a NASA...", "De acordo com o EarthSky..."). Nunca copie nem traduza frase a frase; nunca cite entre aspas. Termine levando o leitor à matéria original.
 - Astrologia e numerologia são tradições simbólicas, não ciência. Escreva «na astrologia, costuma-se associar...» e nunca como fato ou previsão. Nada de fatalismo (doença, acidente, perda, «dia ruim»), nada de promessa de resultado, nada de conselho médico, financeiro ou jurídico.
 - Texto de leitura completa. O corpo (títulos, parágrafos e listas) precisa ter NO MÍNIMO {alvo} palavras e no máximo {maximo}: escreva 5 seções, cada uma com 3 parágrafos de 4 a 5 frases. Texto curto será rejeitado. «lista» (itens curtos) é opcional e no máximo uma vez.
-- Voz: fale com o leitor por «você», frases curtas, voz ativa, sem frase de abertura vazia e sem fechamento que repete o que já foi dito. Varie o início das frases.
+- Linguagem: simples, como uma conversa com um amigo que entende de astrologia. Palavras do dia a dia, frases curtas (até 20 palavras), voz ativa. Sempre que usar um termo técnico (trânsito, aspecto, casa, retrógrado), explique em uma frase curta, sem jargão solto. Humana e acolhedora: reconheça o que a pessoa pode estar sentindo, sem julgar e sem sermão.
+- Informativo e prático: cada artigo precisa ensinar algo e terminar com uma seção «Na prática» com 3 sugestões pequenas e concretas que a pessoa pode fazer hoje ou nesta semana (uma conversa, uma pausa, um jeito de organizar o dia). Use exemplos do cotidiano (jantar em família, reunião, primeiro encontro, noite mal dormida), sem inventar dados.
+- Áreas da vida: quando o assunto permitir, relacione com amor e relacionamentos, família, vida profissional e saúde e bem-estar. Em «saúde», fale só de bem-estar e autocuidado (sono, pausas, rotina, estresse, emoções, hábitos leves). Nunca cite doenças, sintomas, exames, remédios nem tratamentos; diga que, se algo preocupar, a pessoa deve procurar um profissional de saúde.
+- Voz: fale com o leitor por «você», sem frase de abertura vazia e sem fechamento que repete o que já foi dito. Varie o início das frases.
 - Proibido: «no mundo atual», «nos dias de hoje», «é fundamental», «é essencial», «é crucial», «vale ressaltar», «vale destacar», «nesse sentido», «em suma», «em resumo», «não é segredo que», «cada vez mais», «jornada», «potencializar», «alavancar», «desbloquear», «mergulhar», «um verdadeiro», «fique atento».
+- «area»: a área principal do artigo, uma destas: "amor", "familia", "trabalho", "saude" ou "geral".
 - «titulo»: até 65 caracteres, assunto principal no começo, sem clickbait. «descricao»: entre 110 e 150 caracteres contados com espaços (uma ou duas frases). «resumo»: resposta direta em até 2 frases.
 - «alt_imagem»: 40 a 120 caracteres descrevendo a capa. «cena_imagem»: descrição em INGLÊS de uma cena visual concreta e específica deste artigo (objeto, paisagem, luz), sem pessoas em primeiro plano, sem texto, letras, números, logotipos ou símbolos de marcas.
 
 Responda APENAS com JSON válido neste formato:
-{{"relevante": true, "motivo": "", "titulo": "", "descricao": "", "resumo": "", "alt_imagem": "", "cena_imagem": "",
+{{"relevante": true, "motivo": "", "area": "geral", "titulo": "", "descricao": "", "resumo": "", "alt_imagem": "", "cena_imagem": "",
   "secoes": [{{"titulo": "", "paragrafos": [""], "lista": []}}]}}
 Se o material não servir ao leitor do blog, responda com "relevante": false e explique em "motivo" (demais campos vazios)."""
 
@@ -80,14 +87,23 @@ def unsupported_numbers(material: str, generated: str) -> List[str]:
 
 
 def fix_description(a: Dict[str, Any]) -> None:
-    """A IA conta mal caracteres. Se a descrição sair fora de 100 a 160, monta uma com o resumo do próprio artigo."""
+    """A IA conta mal caracteres. Se a descrição sair fora de 100 a 160, monta uma com frases inteiras
+    da própria descrição e do resumo do artigo (nunca corta no meio de uma frase)."""
     desc = (a.get("descricao") or "").strip()
     if 100 <= len(desc) <= 160:
         return
-    base = desc if len(desc) > 160 else f"{desc} {a.get('resumo', '')}".strip()
-    if len(base) > 160:
-        base = base[:157].rsplit(" ", 1)[0].rstrip(",;:.") + "..."
-    a["descricao"] = base
+    sentences = [x.strip() for x in re.split(r"(?<=[.!?])\s+", f"{desc} {a.get('resumo', '')}") if x.strip()]
+    out = ""
+    for sentence in sentences:
+        candidate = f"{out} {sentence}".strip()
+        if len(candidate) > 160:
+            continue
+        out = candidate
+        if len(out) >= 100:
+            break
+    if len(out) < 100:  # sem frases que caibam: usa a primeira cortada na palavra
+        out = (sentences[0] if sentences else desc)[:157].rsplit(" ", 1)[0].rstrip(",;:.") + "..."
+    a["descricao"] = out
 
 
 def validate(a: Dict[str, Any], kind: str, material: str, source_text: str = "") -> List[str]:
@@ -97,6 +113,11 @@ def validate(a: Dict[str, Any], kind: str, material: str, source_text: str = "")
     words = len(text.split())
     if not low <= words <= high:
         errors.append(f"{words} palavras (precisa de {low} a {high})")
+    if a.get("area") not in AREAS:
+        errors.append("area deve ser amor, familia, trabalho, saude ou geral")
+    last = (sections[-1].get("titulo", "") if (sections := a.get("secoes")) else "").lower()
+    if "na prática" not in last:
+        errors.append("a última seção deve se chamar «Na prática»")
     if not 100 <= len(a.get("descricao", "").strip()) <= 160:
         errors.append(f"descricao com {len(a.get('descricao', '').strip())} caracteres (precisa de 100 a 160)")
     if not 10 <= len(a.get("titulo", "").strip()) <= 65:
@@ -162,6 +183,10 @@ def write_article(kind: str, material: str, generate: Callable[..., str], style:
         if attempt == attempts:
             return {"ok": False, "reason": f"reprovado nas travas: {'; '.join(errors)}"}
     return {"ok": False, "reason": "sem resultado"}
+
+
+def category_for(kind: str, area: str) -> str:
+    return AREAS.get(area) or KINDS[kind]["category"]
 
 
 def slugify(title: str) -> str:

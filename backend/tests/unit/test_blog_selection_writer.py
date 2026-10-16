@@ -53,12 +53,12 @@ def test_choose_uma_por_fonte_e_mistura_paises():
 def good_article(**over):
     para = ("Você pode observar esse movimento a olho nu em noites sem nuvens e conferir a posição no calendário do CosmoAstral. "
             "A astrologia costuma associar essa fase a revisão de planos e a conversas mais honestas, sempre como símbolo.")
-    a = {"relevante": True, "motivo": "", "titulo": "Lua cheia de outubro: o que observar no céu",
+    a = {"relevante": True, "motivo": "", "area": "geral", "titulo": "Lua cheia de outubro: o que observar no céu",
          "descricao": "Entenda a Lua cheia de outubro, quando observar e como a astrologia costuma interpretar essa fase do ciclo lunar.",
          "resumo": "A Lua cheia ocorre perto do fim do mês e pode ser vista logo depois do pôr do sol.",
          "alt_imagem": "Lua cheia sobre uma paisagem de montanhas com céu azul-escuro e poucas nuvens",
          "cena_imagem": "A bright full moon rising over a quiet mountain lake at dusk, soft clouds, deep blue sky",
-         "secoes": [{"titulo": f"Seção {i}", "paragrafos": [para] * 4, "lista": []} for i in range(1, 5)]}
+         "secoes": [{"titulo": f"Seção {i}" if i < 4 else "Na prática", "paragrafos": [para] * 4, "lista": []} for i in range(1, 5)]}
     a.update(over)
     return a
 
@@ -94,6 +94,16 @@ def test_write_article_tenta_de_novo_com_o_motivo_e_descarta_irrelevante():
     assert not writer.write_article("TEMA", "m", lambda **k: "sem json", "e")["ok"]
 
 
+def test_area_e_secao_na_pratica_sao_obrigatorias_e_viram_categoria():
+    errs = writer.validate(good_article(area="astro"), "TEMA", "m")
+    assert any("area" in e for e in errs)
+    sec = good_article()["secoes"]
+    sec[-1]["titulo"] = "Conclusão"
+    assert any("Na prática" in e for e in writer.validate(good_article(secoes=sec), "TEMA", "m"))
+    assert writer.category_for("TEMA", "saude") == "Saúde e bem-estar"
+    assert writer.category_for("TEMA", "geral") == "Guias"
+
+
 def test_slugify():
     assert writer.slugify("Lua cheia: o que observar?") == "lua-cheia-o-que-observar"
 
@@ -106,3 +116,13 @@ def test_agendador_roda_uma_vez_por_dia_e_o_robo_so_na_segunda():
     assert due_jobs(seg, {}) == ["daily_email", "blog_round"]
     assert due_jobs(seg, {"daily_email": "2026-10-19", "blog_round": "2026-10-19"}) == []
     assert due_jobs(ter, {}) == ["daily_email"]
+
+
+def test_descricao_fora_do_limite_e_refeita_com_frases_inteiras():
+    a = {"descricao": "Curta demais.", "resumo": "A Lua cheia aparece depois do pôr do sol e pode ser vista a olho nu. "
+         "Ela muda de signo a cada dois dias e meio, e isso não depende da fase. Terceira frase que não precisa entrar."}
+    writer.fix_description(a)
+    assert 100 <= len(a["descricao"]) <= 160 and a["descricao"].endswith(".") and "..." not in a["descricao"]
+    longa = {"descricao": "Frase um bem longa que explica o assunto com calma para quem lê. " + "Mais uma frase comprida demais " * 6, "resumo": ""}
+    writer.fix_description(longa)
+    assert len(longa["descricao"]) <= 160

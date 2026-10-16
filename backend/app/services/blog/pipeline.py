@@ -70,7 +70,7 @@ def _save(db: Session, kind: str, key: str, article: Dict[str, Any], material: s
     row = BlogArticle(
         slug=_unique_slug(db, article["titulo"]), kind=kind, status="RASCUNHO",
         title=article["titulo"].strip(), description=article["descricao"].strip(),
-        category=writer.KINDS[kind]["category"], summary=article["resumo"].strip(),
+        category=writer.category_for(kind, article.get("area", "geral")), summary=article["resumo"].strip(),
         sections=[{"titulo": s["titulo"].strip(), "paragrafos": s["paragrafos"], "lista": s.get("lista", [])}
                   for s in article["secoes"]],
         sources=sources, origin=origin, topic_key=key, image_id=image_id,
@@ -130,7 +130,7 @@ def run_round(db: Session, generate: Callable[..., str], trigger: str = "manual"
     topic = topics.next_topic(used_keys)
     if topic:
         try:
-            res = writer.write_article("TEMA", f"Tema: {topic['title']}\n{topic['brief']}", generate, style())
+            res = writer.write_article("TEMA", f"Tema: {topic['title']}\nÁrea em foco: {topic.get('area', 'geral')}\n{topic['brief']}", generate, style())
             if res["ok"]:
                 _save(db, "TEMA", f"tema-{topic['key']}", res["article"], topic["brief"], None, [], cover)
                 created.append(res["article"]["titulo"])
