@@ -2,7 +2,7 @@
 #   docker compose up --build   -> front em http://localhost:${FRONTEND_PORT:-3000}, API em http://localhost:${BACKEND_PORT:-8000}/docs
 # O front acessa a API pelo proxy do Next (/api -> backend), então o login usa cookie httpOnly.
 # Variáveis opcionais podem vir de um arquivo .env na raiz (não versionado): OPENAI_API_KEY, OPENAI_MODEL,
-# AI_PROVIDER (openai|groq|deepseek|anthropic|gemini), GROQ_API_KEY, BREVO_API_KEY, GOOGLE_CLIENT_ID.
+# AI_PROVIDER (openai|groq|deepseek|anthropic|gemini), GROQ_API_KEY, RESEND_API_KEY, GOOGLE_CLIENT_ID.
 # Sem nenhuma chave de IA o mapa é calculado, mas as análises em texto respondem 503.
 
 services:
@@ -39,8 +39,8 @@ services:
       - TYPESAFE_API_KEY=${TYPESAFE_API_KEY:-}
       - GROQ_API_KEY=${GROQ_API_KEY:-}
       - EMAIL_VERIFICATION_ENABLED=${EMAIL_VERIFICATION_ENABLED:-false}
-      - BREVO_API_KEY=${BREVO_API_KEY:-}
-      - EMAIL_FROM=${EMAIL_FROM:-noreply@cosmoastral.com.br}
+      - RESEND_API_KEY=${RESEND_API_KEY:-}
+      - EMAIL_FROM=${EMAIL_FROM:-noreply@mail.cosmoastral.com.br}
       - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID:-}
       - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET:-}
       - DOCS_PATH=docs

@@ -60,15 +60,14 @@ RUN pip install --no-cache-dir --user \
     pytz>=2024.1 \
     timezonefinder>=6.4.1
 
-# Batch 6: Google & Groq & Brevo
+# Batch 6: Google & Groq
 RUN pip install --no-cache-dir --user \
     --timeout=180 \
     --retries=3 \
     google-auth>=2.0.0 \
     google-auth-oauthlib>=1.0.0 \
     google-auth-httplib2>=0.2.0 \
-    groq>=0.4.1 \
-    sib-api-v3-sdk>=7.6.0
+    groq>=0.4.1
 
 # Batch 6b: OpenAI (provedor OpenAI e DeepSeek, que usa a API compatível)
 RUN pip install --no-cache-dir --user \
