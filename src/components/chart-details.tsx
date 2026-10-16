@@ -18,6 +18,19 @@ const MODALITIES: Array<{ m: Modality; label: string }> = [
   { m: 'cardinal', label: 'Cardinal' }, { m: 'fixo', label: 'Fixo' }, { m: 'mutavel', label: 'Mutável' },
 ];
 
+/** Significado em uma ou duas frases, para quem não conhece astrologia. */
+const ELEMENT_TEXT: Record<Element, string> = {
+  fogo: 'Energia, entusiasmo e iniciativa. É o que move você a agir, começar coisas e inspirar os outros.',
+  terra: 'Praticidade e constância. Traz os pés no chão, o cuidado com o concreto e a paciência para construir.',
+  ar: 'Ideias, conversa e curiosidade. Fala do jeito de pensar, de trocar com as pessoas e de se conectar.',
+  agua: 'Emoção e sensibilidade. Fala de intuição, de vínculos e de como você sente o que acontece ao redor.',
+};
+const MODALITY_TEXT: Record<Modality, string> = {
+  cardinal: 'Dá o primeiro passo. Gosta de iniciar projetos e provocar mudanças.',
+  fixo: 'Sustenta e persiste. Mantém o que foi começado, com firmeza e lealdade.',
+  mutavel: 'Adapta-se e ajusta o caminho. Tem flexibilidade para mudar de rota e fechar ciclos.',
+};
+
 export const headerFromUser = (userData: any): SheetHeader => {
   const raw = userData?.birthDate;
   const date = raw ? new Date(raw) : null;
@@ -36,6 +49,10 @@ export const ChartDetails: React.FC<{ data: BirthChartWheelData; userData?: any 
   const items = useMemo(() => aspectGridItems(data.planets), [data.planets]);
   const cells = useMemo(() => aspectGridCells(items, data.aspects), [items, data.aspects]);
   const grid = useMemo(() => elementModalityGrid(data.planets), [data.planets]);
+  const elementCount = (e: Element) => MODALITIES.reduce((n, m) => n + grid[e][m.m].length, 0);
+  const modalityCount = (m: Modality) => ELEMENTS.reduce((n, el) => n + grid[el.e][m].length, 0);
+  const topElement = Math.max(...ELEMENTS.map((el) => elementCount(el.e)));
+  const topModality = Math.max(...MODALITIES.map((m) => modalityCount(m.m)));
   const cellAt = (row: number, col: number) => cells.find((c) => c.row === row && c.col === col)?.aspect;
 
   const download = async (format: ChartFormat) => {
@@ -71,44 +88,72 @@ export const ChartDetails: React.FC<{ data: BirthChartWheelData; userData?: any 
         </p>
       )}
 
-      <h4 className="cd-h">Posições</h4>
-      <div className="cd-scroll">
-        <table className="cd-table">
-          <thead><tr><th scope="col">Astro</th><th scope="col">Posição</th><th scope="col">Casa</th></tr></thead>
-          <tbody>
-            {data.planets.map((p) => (
-              <tr key={p.key}>
-                <th scope="row"><span aria-hidden="true">{symbolOf(p.name)}</span> {p.name}</th>
-                <td>{formatPosition(p)}{p.retrograde ? ' (retrógrado)' : ''}</td>
-                <td>{p.house}</td>
-              </tr>
-            ))}
-            <tr><th scope="row">Ascendente</th><td>{formatAngle(data.ascendant)}</td><td>1</td></tr>
-            <tr><th scope="row">Meio do Céu</th><td>{formatAngle(data.midheaven)}</td><td>10</td></tr>
-          </tbody>
-        </table>
-      </div>
-
-      <h4 className="cd-h">Elementos e modalidades</h4>
-      <div className="cd-scroll">
-        <table className="cd-table cd-em">
-          <thead>
-            <tr><th scope="col"><span className="cd-sr">Elemento</span></th>
-              {MODALITIES.map((m) => <th key={m.m} scope="col">{m.label}</th>)}</tr>
-          </thead>
-          <tbody>
-            {ELEMENTS.map((el) => (
-              <tr key={el.e}>
-                <th scope="row">{el.label}</th>
-                {MODALITIES.map((m) => (
-                  <td key={m.m}>{grid[el.e][m.m].map((p) => (
-                    <span key={p.key} title={p.name} className={`cd-glyph cd-${el.e}`}>{symbolOf(p.name)}</span>
-                  ))}</td>
+      <div className="cd-pair">
+        <div className="cd-col">
+          <h4 className="cd-h">Posições</h4>
+          <div className="cd-scroll">
+            <table className="cd-table">
+              <thead><tr><th scope="col">Astro</th><th scope="col">Posição</th><th scope="col">Casa</th></tr></thead>
+              <tbody>
+                {data.planets.map((p) => (
+                  <tr key={p.key}>
+                    <th scope="row"><span aria-hidden="true">{symbolOf(p.name)}</span> {p.name}</th>
+                    <td>{formatPosition(p)}{p.retrograde ? ' (retrógrado)' : ''}</td>
+                    <td>{p.house}</td>
+                  </tr>
                 ))}
-              </tr>
+                <tr><th scope="row">Ascendente</th><td>{formatAngle(data.ascendant)}</td><td>1</td></tr>
+                <tr><th scope="row">Meio do Céu</th><td>{formatAngle(data.midheaven)}</td><td>10</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div className="cd-col">
+          <h4 className="cd-h">Elementos e modalidades</h4>
+          <div className="cd-scroll">
+            <table className="cd-table cd-em">
+              <thead>
+                <tr><th scope="col"><span className="cd-sr">Elemento</span></th>
+                  {MODALITIES.map((m) => <th key={m.m} scope="col">{m.label}</th>)}</tr>
+              </thead>
+              <tbody>
+                {ELEMENTS.map((el) => (
+                  <tr key={el.e}>
+                    <th scope="row">{el.label}</th>
+                    {MODALITIES.map((m) => (
+                      <td key={m.m}>{grid[el.e][m.m].map((p) => (
+                        <span key={p.key} title={p.name} className={`cd-glyph cd-${el.e}`}>{symbolOf(p.name)}</span>
+                      ))}</td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <h5 className="cd-h2">O que cada elemento significa</h5>
+          <dl className="cd-meaning">
+            {ELEMENTS.map((el) => (
+              <div key={el.e} className={`cd-meaning-item${elementCount(el.e) === topElement && topElement > 0 ? ' cd-top' : ''}`}>
+                <dt><span className={`cd-dot cd-${el.e}`} aria-hidden="true" />{el.label}
+                  <small>{elementCount(el.e)} {elementCount(el.e) === 1 ? 'astro' : 'astros'}</small></dt>
+                <dd>{ELEMENT_TEXT[el.e]}</dd>
+              </div>
             ))}
-          </tbody>
-        </table>
+          </dl>
+
+          <h5 className="cd-h2">O que cada modalidade significa</h5>
+          <dl className="cd-meaning">
+            {MODALITIES.map((m) => (
+              <div key={m.m} className={`cd-meaning-item${modalityCount(m.m) === topModality && topModality > 0 ? ' cd-top' : ''}`}>
+                <dt>{m.label}
+                  <small>{modalityCount(m.m)} {modalityCount(m.m) === 1 ? 'astro' : 'astros'}</small></dt>
+                <dd>{MODALITY_TEXT[m.m]}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
       </div>
 
       <h4 className="cd-h">Aspectos</h4>

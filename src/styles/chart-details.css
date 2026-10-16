@@ -1,4 +1,4 @@
-.cd { width: 100%; max-width: 720px; margin: 20px auto 0; }
+.cd { width: 100%; max-width: 980px; margin: 20px auto 0; }
 .cd-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .cd-actions-label { font-size: 13px; font-weight: 600; margin-right: 4px; }
 .cd-btn { min-height: 44px; min-width: 64px; padding: 0 14px; border-radius: 12px; font-weight: 700; font-size: 13px; cursor: pointer;
@@ -27,3 +27,16 @@
 
 /* símbolos astrológicos como texto, não como emoji colorido */
 .cd, .cd-glyph { font-variant-emoji: text; }
+
+/* posições à esquerda, elementos e modalidades à direita; empilha no celular */
+.cd-pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 24px; }
+@media (min-width: 820px) { .cd-pair { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } }
+.cd-col { min-width: 0; }
+.cd-h2 { font-size: 13px; font-weight: 700; margin: 16px 0 6px; }
+.cd-meaning { margin: 0; display: grid; gap: 8px; }
+.cd-meaning-item { border: 1px solid hsl(var(--muted-foreground) / 0.25); border-radius: 12px; padding: 8px 12px; }
+.cd-meaning-item.cd-top { border-color: hsl(var(--accent)); background: hsl(var(--accent) / 0.08); }
+.cd-meaning dt { font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+.cd-meaning dt small { font-size: 11px; font-weight: 400; opacity: .7; margin-left: auto; }
+.cd-meaning dd { margin: 4px 0 0; font-size: 12.5px; line-height: 1.45; opacity: .9; }
+.cd-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; background: currentColor; }

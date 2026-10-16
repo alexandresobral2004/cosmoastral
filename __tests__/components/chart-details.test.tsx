@@ -39,6 +39,22 @@ describe('ChartDetails', () => {
     expect(within(fogo).getByTitle('Lua')).toBeInTheDocument(); // Lua em Áries: fogo cardinal
   });
 
+  it('explica cada elemento e cada modalidade e conta os astros de cada um', () => {
+    const { container } = render(<ChartDetails data={referenceChart} userData={user} />);
+    for (const trecho of [/Energia, entusiasmo e iniciativa/, /Praticidade e constância/, /Ideias, conversa e curiosidade/,
+      /Emoção e sensibilidade/, /Dá o primeiro passo/, /Sustenta e persiste/, /Adapta-se e ajusta/]) {
+      expect(screen.getByText(trecho)).toBeInTheDocument();
+    }
+    const glyphs = container.querySelectorAll('.cd-em .cd-glyph').length;
+    const elementos = Array.from(container.querySelectorAll('.cd-meaning'))[0].querySelectorAll('dt small');
+    const modalidades = Array.from(container.querySelectorAll('.cd-meaning'))[1].querySelectorAll('dt small');
+    const total = (list: NodeListOf<Element>) => Array.from(list).reduce((n, el) => n + Number(el.textContent?.match(/\d+/)?.[0] ?? 0), 0);
+    expect(elementos).toHaveLength(4);
+    expect(modalidades).toHaveLength(3);
+    expect(total(elementos)).toBe(glyphs);
+    expect(total(modalidades)).toBe(glyphs);
+  });
+
   it('grade de aspectos mostra distância e A/S, com texto acessível', () => {
     render(<ChartDetails data={referenceChart} userData={user} />);
     const grid = screen.getByRole('table', { name: /Grade de aspectos/ });
