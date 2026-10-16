@@ -58,6 +58,23 @@ describe('DailyGuidanceCard', () => {
     expect(screen.getByText(/Não substitui aconselhamento profissional/)).toBeInTheDocument();
   });
 
+  it('avisa o painel se Mercúrio está retrógrado e mostra o aviso', async () => {
+    const onRetro = jest.fn();
+    getDailyGuidance.mockResolvedValue({ ...guidance, sky: { ...guidance.sky, mercury_retrograde: true } });
+    render(<DailyGuidanceCard onMercuryRetrograde={onRetro} />);
+    expect(await screen.findByText(/Mercúrio retrógrado/)).toBeInTheDocument();
+    expect(onRetro).toHaveBeenCalledWith(true);
+  });
+
+  it('com Mercúrio direto avisa false e não mostra o aviso', async () => {
+    const onRetro = jest.fn();
+    getDailyGuidance.mockResolvedValue(guidance);
+    render(<DailyGuidanceCard onMercuryRetrograde={onRetro} />);
+    await screen.findByText('Dia bom para conversar.');
+    expect(onRetro).toHaveBeenCalledWith(false);
+    expect(screen.queryByText(/Mercúrio retrógrado/)).toBeNull();
+  });
+
   it('envia a avaliação e marca o botão', async () => {
     getDailyGuidance.mockResolvedValue(guidance);
     sendDailyGuidanceFeedback.mockResolvedValue({ ok: true });

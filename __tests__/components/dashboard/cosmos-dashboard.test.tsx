@@ -54,7 +54,9 @@ jest.mock('@/components/complete-birth-chart-section', () => ({
 
 // Mock dos cartões de orientação diária (têm testes próprios em daily-guidance.test.tsx)
 jest.mock('@/components/daily-guidance-card', () => ({
-  DailyGuidanceCard: () => <div data-testid="daily-guidance-card" />,
+  DailyGuidanceCard: ({ onMercuryRetrograde }: any) => (
+    <button data-testid="daily-guidance-card" onClick={() => onMercuryRetrograde?.(true)} />
+  ),
 }));
 jest.mock('@/components/daily-email-toggle', () => ({
   DailyEmailToggle: () => <div data-testid="daily-email-toggle" />,
@@ -123,6 +125,19 @@ describe('CosmosDashboard', () => {
     // Mock do useInactivityTimeout para não disparar automaticamente
     const { useInactivityTimeout } = require('@/hooks/useInactivityTimeout');
     useInactivityTimeout.mockImplementation(() => {});
+  });
+
+  it('alerta de Mercúrio retrógrado só aparece quando a leitura diária confirma', () => {
+    const { container } = renderWithProviders(
+      <CosmosDashboard
+        userData={mockUserData}
+        onViewInterpretation={mockOnViewInterpretation}
+        onLogout={mockOnLogout}
+      />
+    );
+    expect(container.querySelector('.dashboard-planetary-alert')).toBeNull();
+    fireEvent.click(screen.getByTestId('daily-guidance-card'));
+    expect(container.querySelector('.dashboard-planetary-alert')).not.toBeNull();
   });
 
   it('should render dashboard with user data', () => {

@@ -19,7 +19,12 @@ const THEME_ORDER: GuidanceTheme[] = ['comunicacao', 'trabalho', 'amor', 'dinhei
 const tone = (v: number) => (v >= 0.2 ? 'good' : v > -0.2 ? 'neutral' : 'bad');
 const barWidth = (v: number) => `${Math.round(((v + 1) / 2) * 100)}%`;
 
-export const DailyGuidanceCard: React.FC = () => {
+interface DailyGuidanceCardProps {
+  /** Avisa o painel quando a leitura chega, para outros avisos usarem o mesmo dado real. */
+  onMercuryRetrograde?: (retrograde: boolean) => void;
+}
+
+export const DailyGuidanceCard: React.FC<DailyGuidanceCardProps> = ({ onMercuryRetrograde }) => {
   const [data, setData] = useState<DailyGuidance | null>(null);
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
   const [helpful, setHelpful] = useState<boolean | null>(null);
@@ -32,12 +37,14 @@ export const DailyGuidanceCard: React.FC = () => {
         if (!alive) return;
         setData(d);
         setHelpful(d.helpful);
+        onMercuryRetrograde?.(d.sky.mercury_retrograde);
         setState('ready');
       })
       .catch(() => alive && setState('error'));
     return () => {
       alive = false;
     };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const rate = async (value: boolean) => {
@@ -67,6 +74,9 @@ export const DailyGuidanceCard: React.FC = () => {
       <div className="dg-chips" role="list">
         {data.sky.moon_phase && data.sky.moon_sign && (
           <span className="dg-chip" role="listitem">🌙 {data.sky.moon_phase} em {data.sky.moon_sign}</span>
+        )}
+        {data.sky.mercury_retrograde && (
+          <span className="dg-chip dg-chip-warn" role="listitem">☿ Mercúrio retrógrado</span>
         )}
         {voc.active && (
           <span className="dg-chip dg-chip-warn" role="listitem">

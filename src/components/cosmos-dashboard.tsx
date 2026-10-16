@@ -174,6 +174,8 @@ export const CosmosDashboard = ({ userData, onViewInterpretation, onLogout }: Co
     moon_phase_description: string;
   } | null>(null);
   const [isLoadingDailyInfo, setIsLoadingDailyInfo] = useState(false);
+  // Só mostra o alerta quando a leitura diária confirma que Mercúrio está retrógrado.
+  const [mercuryRetrograde, setMercuryRetrograde] = useState(false);
 
   // Sistema de timeout de inatividade
   // Timeout de 10 minutos de inatividade com aviso de 1 minuto antes
@@ -730,7 +732,7 @@ export const CosmosDashboard = ({ userData, onViewInterpretation, onLogout }: Co
           </div>
 
           {/* ===== ORIENTAÇÃO DO DIA (astrologia + numerologia) ===== */}
-          <DailyGuidanceCard />
+          <DailyGuidanceCard onMercuryRetrograde={setMercuryRetrograde} />
           <DailyGuidanceWeek />
           <DailyEmailToggle />
 
@@ -831,13 +833,15 @@ export const CosmosDashboard = ({ userData, onViewInterpretation, onLogout }: Co
                 ))}
               </div>
 
-              {/* Alerta Mercúrio Retrógrado */}
+              {/* Alerta Mercúrio Retrógrado (só quando o cálculo diz que está retrógrado) */}
+              {mercuryRetrograde && (
               <div className="dashboard-planetary-alert">
                 <UIIcons.AlertCircle size={20} className="dashboard-planetary-alert-icon" />
                 <p className="dashboard-planetary-alert-text">
                       {texts.mercuryRetrograde}
                     </p>
               </div>
+              )}
             </div>
 
             {/* Agenda de Melhores Momentos */}

@@ -78,12 +78,18 @@ def collect_sky(birth_chart, target: date) -> Dict[str, Any]:
     void = calculate_moon_void_of_course(check_date=noon, latitude=birth_chart.latitude,
                                          longitude=birth_chart.longitude)
     ends = void.get("void_end")
+    from app.services.retrograde import is_retrograde
+    try:
+        mercury_retro = is_retrograde("mercury", noon)
+    except Exception as e:  # sem efemérides: segue como direto, sem derrubar a leitura
+        logger.warning("Não foi possível calcular Mercúrio retrógrado: %s", e)
+        mercury_retro = False
     return {
         "moon_sign": info.get("moon_sign"),
         "moon_phase": info.get("moon_phase"),
         "void_of_course": {"active": bool(void.get("is_void")),
                            "ends_at": ends.strftime("%H:%M") if ends else None},
-        "mercury_retrograde": False,  # ainda não calculado (ver plano, seção 5)
+        "mercury_retrograde": mercury_retro,
     }
 
 

@@ -1,0 +1,24 @@
+.ceu { max-width: 760px; margin: 0 auto; padding: 16px 16px 48px; color: hsl(var(--foreground)); line-height: 1.6; }
+.ceu a { color: hsl(var(--primary)); }
+.ceu-crumb { font-size: 13px; opacity: .8; margin-bottom: 12px; }
+.ceu-head { background: linear-gradient(170deg, #2a1b4d, #160f24); color: #f6f2ff; border-radius: 20px; padding: 22px 18px; margin-bottom: 20px; }
+.ceu-head h1 { font-family: var(--font-serif, Georgia, serif); font-size: 26px; line-height: 1.2; margin: 0 0 6px; font-weight: 400; }
+.ceu-head p { margin: 8px 0; color: #e4dbfa; font-size: 15px; }
+.ceu-head .ceu-date { color: #c9b8f2; font-size: 13px; text-transform: capitalize; }
+.ceu a.ceu-cta { display: block; text-align: center; background: #ff8904; color: #160f24; font-weight: 700; border-radius: 14px; padding: 14px; min-height: 48px; text-decoration: none; margin-top: 14px; }
+.ceu h2 { font-family: var(--font-serif, Georgia, serif); font-size: 21px; margin: 28px 0 10px; font-weight: 400; }
+.ceu-alerts { list-style: none; padding: 0; margin: 0 0 8px; display: grid; gap: 8px; }
+.ceu-alerts li { background: #fff4d6; color: #5b4300; border-radius: 12px; padding: 10px 12px; font-size: 14px; }
+.ceu-list { padding-left: 18px; }
+.ceu-list li { margin: 8px 0; font-size: 15px; }
+.ceu-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.ceu-table th, .ceu-table td { text-align: left; padding: 8px 6px; border-bottom: 1px solid hsl(var(--muted-foreground) / 0.2); vertical-align: top; }
+.ceu-table thead th { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; opacity: .7; }
+.ceu-table tbody th { font-weight: 600; white-space: nowrap; }
+@media (max-width: 520px) { .ceu-table td:last-child, .ceu-table th:last-child { display: none; } }
+.ceu-faq { border: 1px solid hsl(var(--muted-foreground) / 0.25); border-radius: 12px; padding: 4px 14px; margin: 8px 0; }
+.ceu-faq summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; }
+.ceu-faq p { margin: 0 0 12px; }
+.ceu-box { background: hsl(var(--card)); border: 1px solid hsl(var(--muted-foreground) / 0.25); border-radius: 16px; padding: 16px; margin-top: 24px; }
+.ceu-box h2 { margin-top: 0; }
+.ceu-note { font-size: 12px; opacity: .65; margin-top: 24px; }

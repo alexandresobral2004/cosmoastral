@@ -174,3 +174,13 @@ def test_envio_em_lote_so_para_quem_ligou_uma_vez_por_dia(client_user):
     assert des.run_daily_emails(db, nxt, gg, fake_send)["sent"] == 1
     db.query(DailyEmailPref).filter_by(user_id=user.id).delete()
     db.commit()
+
+
+def test_ceu_de_hoje_e_publico_e_completo():
+    app.dependency_overrides.clear()
+    r = TestClient(app).get("/api/public/sky-today")  # sem login
+    assert r.status_code == 200, r.text
+    d = r.json()
+    assert len(d["positions"]) == 10 and d["moon"]["sign"] and d["moon"]["phase"]
+    assert 1 <= d["universal_day"] <= 33 and isinstance(d["aspects"], list)
+    assert all(a["orb"] <= 6 for a in d["aspects"])

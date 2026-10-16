@@ -256,3 +256,30 @@ async def run_daily_email_job(request: Request, db: Session = Depends(get_db)):
         lambda d, uid, chart, day: get_guidance(d, uid, chart, day, generate, verify),
         send_email,
     )
+
+
+# ============================================================================
+# CÉU DE HOJE (público, sem login) - alimenta a página /ceu-de-hoje
+# ============================================================================
+
+_sky_cache: dict = {}
+
+
+@router.get("/public/sky-today")
+async def get_public_sky_today():
+    """Posições, Lua, aspectos e número do dia. Mesmo resultado para todos; guardado por 30 minutos."""
+    import time
+    from app.services.public_sky import sky_today
+
+    cached = _sky_cache.get("v")
+    if cached and time.time() - cached[0] < 1800:
+        return cached[1]
+    try:
+        data = sky_today()
+    except Exception as e:
+        print(f"[ERROR] Céu de hoje: {e}")
+        if cached:
+            return cached[1]  # melhor um céu de meia hora atrás do que erro
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Céu de hoje indisponível.")
+    _sky_cache["v"] = (time.time(), data)
+    return data
