@@ -1,0 +1,74 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { fmtDate, getBlogArticle, imageSrc, SITE } from '@/lib/blog';
+import '@/styles/blog.css';
+
+export const dynamic = 'force-dynamic';
+
+type Props = { params: { slug: string } };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const a = await getBlogArticle(params.slug);
+  if (!a) return { title: 'Artigo não encontrado', robots: { index: false } };
+  const url = `${SITE}/blog/${a.slug}`;
+  return {
+    title: `${a.title} | CosmoAstral`,
+    description: a.description,
+    alternates: { canonical: url },
+    openGraph: { title: a.title, description: a.description, url, type: 'article', locale: 'pt_BR',
+      publishedTime: a.published_at ?? undefined, images: a.image_url ? [imageSrc(a.image_url) as string] : undefined },
+  };
+}
+
+export default async function ArticlePage({ params }: Props) {
+  const a = await getBlogArticle(params.slug);
+  if (!a) notFound();
+  const url = `${SITE}/blog/${a.slug}`;
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      { '@type': 'BreadcrumbList', itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'CosmoAstral', item: `${SITE}/` },
+        { '@type': 'ListItem', position: 2, name: 'Blog', item: `${SITE}/blog` },
+        { '@type': 'ListItem', position: 3, name: a.title, item: url } ] },
+      { '@type': 'Article', headline: a.title, description: a.description, datePublished: a.published_at,
+        mainEntityOfPage: url, inLanguage: 'pt-BR', image: a.image_url ? [imageSrc(a.image_url)] : undefined,
+        author: { '@type': 'Organization', name: 'Equipe CosmoAstral' },
+        publisher: { '@type': 'Organization', name: 'CosmoAstral', url: SITE },
+        citation: a.origin ? [a.origin.url] : undefined },
+    ],
+  };
+  return (
+    <main className="blog">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <nav aria-label="Navegação estrutural" className="blog-crumb"><Link href="/">CosmoAstral</Link> / <Link href="/blog">Blog</Link> / <span>{a.category}</span></nav>
+      <article>
+        <header>
+          <p className="blog-meta">{a.category} · {fmtDate(a.published_at)} · Equipe CosmoAstral</p>
+          <h1>{a.title}</h1>
+        </header>
+        {a.image_url && <img className="blog-cover" src={imageSrc(a.image_url) ?? ''} alt={a.image_alt ?? a.title} />}
+        <p className="blog-summary">{a.summary}</p>
+        {a.sections.map((s) => (
+          <section key={s.titulo}>
+            <h2>{s.titulo}</h2>
+            {s.paragrafos.map((p, i) => <p key={i}>{p}</p>)}
+            {s.lista && s.lista.length > 0 && <ul>{s.lista.map((item, i) => <li key={i}>{item}</li>)}</ul>}
+          </section>
+        ))}
+        {a.origin && (
+          <aside className="blog-note">
+            Este texto é uma leitura da Equipe CosmoAstral sobre uma matéria de {a.origin.veiculo}. Para o conteúdo completo,
+            veja <a href={a.origin.url} rel="noopener noreferrer nofollow" target="_blank">a matéria original</a>.
+          </aside>
+        )}
+        {a.sources.length > 0 && !a.origin && (
+          <ul className="blog-sources">{a.sources.map((s) => <li key={s.url}><a href={s.url}>{s.titulo}</a></li>)}</ul>
+        )}
+        <p className="blog-note">Astrologia e numerologia são tradições simbólicas de autoconhecimento. Elas não preveem fatos nem substituem orientação médica, jurídica ou financeira.</p>
+        <p><Link href="/login">Ver o meu mapa astral e a orientação do dia</Link></p>
+      </article>
+    </main>
+  );
+}

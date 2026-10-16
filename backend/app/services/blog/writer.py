@@ -8,6 +8,7 @@ import json
 import re
 import unicodedata
 
+from app.core.config import settings
 from app.services.daily_guidance_text import FATALIST
 
 KINDS = {
@@ -22,10 +23,10 @@ Regras obrigatórias:
 - Use SOMENTE as informações do material entre as tags. Não invente datas, números, nomes, estudos nem citações. Se o material não sustenta algo, não escreva.
 - Quando o material for uma matéria de outro veículo: INTERPRETE. Explique o que ela quer dizer, dê o contexto e o que muda para o leitor, sempre atribuindo ("Segundo a NASA...", "De acordo com o EarthSky..."). Nunca copie nem traduza frase a frase; nunca cite entre aspas. Termine levando o leitor à matéria original.
 - Astrologia e numerologia são tradições simbólicas, não ciência. Escreva «na astrologia, costuma-se associar...» e nunca como fato ou previsão. Nada de fatalismo (doença, acidente, perda, «dia ruim»), nada de promessa de resultado, nada de conselho médico, financeiro ou jurídico.
-- Texto de leitura completa, entre {minimo} e {maximo} palavras, com 4 a 6 seções de título claro. Cada seção tem 1 a 3 parágrafos de 2 a 4 frases. «lista» (itens curtos) é opcional e no máximo uma vez.
+- Texto de leitura completa. O corpo (títulos, parágrafos e listas) precisa ter NO MÍNIMO {alvo} palavras e no máximo {maximo}: escreva 5 seções, cada uma com 3 parágrafos de 4 a 5 frases. Texto curto será rejeitado. «lista» (itens curtos) é opcional e no máximo uma vez.
 - Voz: fale com o leitor por «você», frases curtas, voz ativa, sem frase de abertura vazia e sem fechamento que repete o que já foi dito. Varie o início das frases.
 - Proibido: «no mundo atual», «nos dias de hoje», «é fundamental», «é essencial», «é crucial», «vale ressaltar», «vale destacar», «nesse sentido», «em suma», «em resumo», «não é segredo que», «cada vez mais», «jornada», «potencializar», «alavancar», «desbloquear», «mergulhar», «um verdadeiro», «fique atento».
-- «titulo»: até 65 caracteres, assunto principal no começo, sem clickbait. «descricao»: 100 a 160 caracteres. «resumo»: resposta direta em até 2 frases.
+- «titulo»: até 65 caracteres, assunto principal no começo, sem clickbait. «descricao»: entre 110 e 150 caracteres contados com espaços (uma ou duas frases). «resumo»: resposta direta em até 2 frases.
 - «alt_imagem»: 40 a 120 caracteres descrevendo a capa. «cena_imagem»: descrição em INGLÊS de uma cena visual concreta e específica deste artigo (objeto, paisagem, luz), sem pessoas em primeiro plano, sem texto, letras, números, logotipos ou símbolos de marcas.
 
 Responda APENAS com JSON válido neste formato:
@@ -78,6 +79,17 @@ def unsupported_numbers(material: str, generated: str) -> List[str]:
     return bad
 
 
+def fix_description(a: Dict[str, Any]) -> None:
+    """A IA conta mal caracteres. Se a descrição sair fora de 100 a 160, monta uma com o resumo do próprio artigo."""
+    desc = (a.get("descricao") or "").strip()
+    if 100 <= len(desc) <= 160:
+        return
+    base = desc if len(desc) > 160 else f"{desc} {a.get('resumo', '')}".strip()
+    if len(base) > 160:
+        base = base[:157].rsplit(" ", 1)[0].rstrip(",;:.") + "..."
+    a["descricao"] = base
+
+
 def validate(a: Dict[str, Any], kind: str, material: str, source_text: str = "") -> List[str]:
     errors: List[str] = []
     low, high = KINDS[kind]["words"]
@@ -127,20 +139,22 @@ def parse_json(raw: str) -> Optional[Dict[str, Any]]:
 
 
 def write_article(kind: str, material: str, generate: Callable[..., str], style: str,
-                  source_text: str = "", attempts: int = 2) -> Dict[str, Any]:
+                  source_text: str = "", attempts: int = 4) -> Dict[str, Any]:
     """Devolve {"ok": True, "article": {...}} ou {"ok": False, "reason": "..."}. `source_text` é o que
     não pode ser copiado (texto da matéria original)."""
     low, high = KINDS[kind]["words"]
-    system = RULES.format(minimo=low, maximo=high)
+    system = RULES.format(alvo=low + 60, maximo=high)
     feedback = ""
     for attempt in range(1, attempts + 1):
         raw = generate(system_prompt=system, user_prompt=f"<material>\n{material}\n</material>\n<estilo>{style}</estilo>{feedback}",
-                       temperature=0.5, max_tokens=4000)
+                       temperature=0.5, max_tokens=4000,
+                       **({"model": settings.BLOG_MODEL} if settings.BLOG_MODEL else {}))
         article = parse_json(raw)
         if not article:
             return {"ok": False, "reason": "resposta sem JSON válido"}
         if not article.get("relevante", False):
             return {"ok": False, "reason": f"descartado pelo redator: {article.get('motivo', '')[:200]}"}
+        fix_description(article)
         errors = validate(article, kind, material, source_text)
         if not errors:
             return {"ok": True, "article": article}

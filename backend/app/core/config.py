@@ -53,6 +53,7 @@ class Settings(BaseSettings):
     SCHEDULER_ENABLED: bool = False
     # Blog: administradores (e-mails separados por vírgula) aprovam os rascunhos
     ADMIN_EMAILS: str = ""
+    BLOG_MODEL: str = ""  # modelo de texto dos artigos (vazio = o padrão do provedor); modelos maiores erram menos as travas
     BLOG_IMAGE_MODEL: str = "gpt-image-1"
     BLOG_IMAGE_QUALITY: str = "medium"
     BLOG_ARTICLES_PER_WEEK: int = 2  # curadorias por rodada (além do céu da semana e do tema)

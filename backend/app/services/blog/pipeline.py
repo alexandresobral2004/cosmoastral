@@ -57,7 +57,9 @@ def _jev_notes(article: Dict[str, Any], material: str) -> Dict[str, Any]:
     paragraphs = [p for s in article["secoes"] for p in s.get("paragrafos", [])]
     if not jev_service.enabled():
         return {"jev": "não conferido", "inventa": 0}
-    verdicts = jev_service.check_many([(p, [material], "") for p in paragraphs])
+    # o Jev lê até 1200 caracteres por fonte: o material vai em pedaços para ele ver a matéria inteira
+    chunks = [material[i:i + 1200] for i in range(0, min(len(material), 9600), 1200)]
+    verdicts = jev_service.check_many([(p, chunks, "") for p in paragraphs])
     flagged = [p[:160] for p, v in zip(paragraphs, verdicts) if v is False]
     return {"jev": "conferido", "inventa": len(flagged), "paragrafos_suspeitos": flagged}
 

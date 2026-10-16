@@ -36,6 +36,13 @@ def week_key(now: datetime) -> str:
     return f"ceu-{iso[0]}-w{iso[1]:02d}"
 
 
+GLOSSARY = """Significados tradicionais (leitura simbólica, use só estes):
+Sol: identidade e vitalidade. Lua: emoções e necessidades. Mercúrio: comunicação e raciocínio. Vênus: afeto, valores e gosto. Marte: ação e disposição. Júpiter: expansão e otimismo. Saturno: estrutura, limites e responsabilidade. Urano: mudança e originalidade. Netuno: imaginação e sensibilidade. Plutão: transformação profunda.
+Aspectos: conjunção une as energias; sextil favorece cooperação; quadratura traz atrito que pede ação; trígono traz fluidez; oposição pede equilíbrio entre polos.
+Fases da Lua: Nova simboliza começos; Quarto Crescente, ação; Cheia, culminância; Quarto Minguante, revisão e soltar.
+Retrogradação é um efeito de perspectiva; na astrologia simbólica pede revisar e reorganizar, sem prever fatos."""
+
+
 def sky_week_material(now: datetime) -> str:
     """Roteiro do «Céu da semana»: tudo calculado pela Swiss Ephemeris, nada vem da IA."""
     from app.services.moon_calendar import moon_calendar
@@ -58,4 +65,5 @@ def sky_week_material(now: datetime) -> str:
         if ps.get("enter"):
             lines.append(f"A Lua entra em {ps['sign']} em {ps['enter'][:16].replace('T', ' ')}.")
     lines.append(f"Número do dia universal no início da semana: {today.get('universal_day')}.")
+    lines.append(GLOSSARY)
     return "\n".join(lines)

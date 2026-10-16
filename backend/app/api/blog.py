@@ -1,5 +1,6 @@
 """Blog: leitura pública dos artigos publicados e painel do administrador (aprovar, despublicar, capa)."""
 from datetime import datetime, timezone
+import threading
 from typing import Any, Dict, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Response
@@ -129,12 +130,32 @@ def admin_regenerate_image(article_id: int, db: Session = Depends(get_db), _=Dep
     return {"image_id": image_id}
 
 
-@router.post("/admin/blog/run")
-def admin_run_round(db: Session = Depends(get_db), _=Depends(require_admin)):
-    from app.services.ai_provider_service import get_ai_provider
+_running = threading.Lock()
+
+
+def _run_in_background(generate) -> None:
+    from app.core.database import SessionLocal
     from app.services.blog import pipeline
+
+    db = SessionLocal()
+    try:
+        pipeline.run_round(db, generate, trigger="manual")
+    except Exception as e:
+        print(f"[BLOG] Rodada manual falhou: {type(e).__name__}: {e}")
+    finally:
+        db.close()
+        _running.release()
+
+
+@router.post("/admin/blog/run", status_code=202)
+def admin_run_round(_=Depends(require_admin)):
+    """Dispara a rodada em segundo plano (leva alguns minutos por causa das capas). Uma de cada vez."""
+    from app.services.ai_provider_service import get_ai_provider
 
     provider = get_ai_provider()
     if not provider or not provider.is_available():
         raise HTTPException(status_code=503, detail="Nenhum provedor de IA configurado.")
-    return pipeline.run_round(db, provider.generate_text, trigger="manual")
+    if not _running.acquire(blocking=False):
+        raise HTTPException(status_code=409, detail="Já existe uma rodada em andamento.")
+    threading.Thread(target=_run_in_background, args=(provider.generate_text,), daemon=True).start()
+    return {"started": True}

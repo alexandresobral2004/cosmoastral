@@ -8,8 +8,10 @@ import { MetadataRoute } from 'next'
  * URL: https://www.cosmoastral.com.br/sitemap.xml
  */
 import { MOON_SIGNS } from '@/content/lua'
+import { getBlogList } from '@/lib/blog'
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const articles = await getBlogList()
   const baseUrl = 'https://www.cosmoastral.com.br'
   const currentDate = new Date()
 
@@ -42,6 +44,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: `${baseUrl}/lua/lua-em-${s.slug}`,
       lastModified: currentDate,
       changeFrequency: 'weekly' as const,
+      priority: 0.6,
+    })),
+    { url: `${baseUrl}/blog`, lastModified: currentDate, changeFrequency: 'weekly', priority: 0.7 },
+    ...articles.map((a) => ({
+      url: `${baseUrl}/blog/${a.slug}`,
+      lastModified: a.published_at ? new Date(a.published_at) : currentDate,
+      changeFrequency: 'monthly' as const,
       priority: 0.6,
     })),
     {
