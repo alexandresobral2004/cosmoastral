@@ -89,28 +89,30 @@ export const ChartDetails: React.FC<{ data: BirthChartWheelData; userData?: any 
       )}
 
       <div className="cd-pair">
-        <div className="cd-col">
-          <h4 className="cd-h">Posições</h4>
+        <div className="cd-card">
+          <h4 className="cd-title">Posições</h4>
           <div className="cd-scroll">
-            <table className="cd-table">
+            <table className="cd-table cd-positions">
               <thead><tr><th scope="col">Astro</th><th scope="col">Posição</th><th scope="col">Casa</th></tr></thead>
               <tbody>
                 {data.planets.map((p) => (
                   <tr key={p.key}>
-                    <th scope="row"><span aria-hidden="true">{symbolOf(p.name)}</span> {p.name}</th>
-                    <td>{formatPosition(p)}{p.retrograde ? ' (retrógrado)' : ''}</td>
-                    <td>{p.house}</td>
+                    <th scope="row"><span className="cd-sym" aria-hidden="true">{symbolOf(p.name)}</span>{p.name}</th>
+                    <td>{formatPosition(p)}{p.retrograde ? <em className="cd-retro"> retrógrado</em> : null}</td>
+                    <td className="cd-house">{p.house}</td>
                   </tr>
                 ))}
-                <tr><th scope="row">Ascendente</th><td>{formatAngle(data.ascendant)}</td><td>1</td></tr>
-                <tr><th scope="row">Meio do Céu</th><td>{formatAngle(data.midheaven)}</td><td>10</td></tr>
+                <tr><th scope="row"><span className="cd-sym" aria-hidden="true">AC</span>Ascendente</th><td>{formatAngle(data.ascendant)}</td><td className="cd-house">1</td></tr>
+                <tr><th scope="row"><span className="cd-sym" aria-hidden="true">MC</span>Meio do Céu</th><td>{formatAngle(data.midheaven)}</td><td className="cd-house">10</td></tr>
               </tbody>
             </table>
           </div>
         </div>
 
-        <div className="cd-col">
-          <h4 className="cd-h">Elementos e modalidades</h4>
+        <div className="cd-card">
+          <h4 className="cd-title">Elementos e modalidades</h4>
+          <p className="cd-lead">Mostram o jeito de agir do seu mapa. Quanto mais astros em um grupo, mais forte é aquele traço.</p>
+
           <div className="cd-scroll">
             <table className="cd-table cd-em">
               <thead>
@@ -120,7 +122,7 @@ export const ChartDetails: React.FC<{ data: BirthChartWheelData; userData?: any 
               <tbody>
                 {ELEMENTS.map((el) => (
                   <tr key={el.e}>
-                    <th scope="row">{el.label}</th>
+                    <th scope="row"><span className={`cd-dot cd-${el.e}`} aria-hidden="true" />{el.label}</th>
                     {MODALITIES.map((m) => (
                       <td key={m.m}>{grid[el.e][m.m].map((p) => (
                         <span key={p.key} title={p.name} className={`cd-glyph cd-${el.e}`}>{symbolOf(p.name)}</span>
@@ -132,23 +134,21 @@ export const ChartDetails: React.FC<{ data: BirthChartWheelData; userData?: any 
             </table>
           </div>
 
-          <h5 className="cd-h2">O que cada elemento significa</h5>
-          <dl className="cd-meaning">
+          <h5 className="cd-sub">Os quatro elementos</h5>
+          <dl className="cd-tiles cd-tiles-2">
             {ELEMENTS.map((el) => (
-              <div key={el.e} className={`cd-meaning-item${elementCount(el.e) === topElement && topElement > 0 ? ' cd-top' : ''}`}>
-                <dt><span className={`cd-dot cd-${el.e}`} aria-hidden="true" />{el.label}
-                  <small>{elementCount(el.e)} {elementCount(el.e) === 1 ? 'astro' : 'astros'}</small></dt>
+              <div key={el.e} className={`cd-tile cd-tile-${el.e}${elementCount(el.e) === topElement && topElement > 0 ? ' cd-top' : ''}`}>
+                <dt>{el.label}<span className="cd-count">{elementCount(el.e)} {elementCount(el.e) === 1 ? 'astro' : 'astros'}</span></dt>
                 <dd>{ELEMENT_TEXT[el.e]}</dd>
               </div>
             ))}
           </dl>
 
-          <h5 className="cd-h2">O que cada modalidade significa</h5>
-          <dl className="cd-meaning">
+          <h5 className="cd-sub">As três modalidades</h5>
+          <dl className="cd-tiles cd-tiles-3">
             {MODALITIES.map((m) => (
-              <div key={m.m} className={`cd-meaning-item${modalityCount(m.m) === topModality && topModality > 0 ? ' cd-top' : ''}`}>
-                <dt>{m.label}
-                  <small>{modalityCount(m.m)} {modalityCount(m.m) === 1 ? 'astro' : 'astros'}</small></dt>
+              <div key={m.m} className={`cd-tile cd-tile-mod${modalityCount(m.m) === topModality && topModality > 0 ? ' cd-top' : ''}`}>
+                <dt>{m.label}<span className="cd-count">{modalityCount(m.m)} {modalityCount(m.m) === 1 ? 'astro' : 'astros'}</span></dt>
                 <dd>{MODALITY_TEXT[m.m]}</dd>
               </div>
             ))}
@@ -156,8 +156,9 @@ export const ChartDetails: React.FC<{ data: BirthChartWheelData; userData?: any 
         </div>
       </div>
 
-      <h4 className="cd-h">Aspectos</h4>
-      <p className="cd-note">
+      <div className="cd-card cd-card-aspects">
+      <h4 className="cd-title">Aspectos</h4>
+      <p className="cd-lead">
         Cada célula mostra o aspecto, a distância até o ângulo exato e <b>A</b> (aplicativo, está se formando) ou{' '}
         <b>S</b> (separativo, está se desfazendo).
       </p>
@@ -187,6 +188,7 @@ export const ChartDetails: React.FC<{ data: BirthChartWheelData; userData?: any 
             ))}
           </tbody>
         </table>
+      </div>
       </div>
     </section>
   );

@@ -17,7 +17,7 @@ describe('ChartDetails', () => {
     render(<ChartDetails data={referenceChart} userData={user} />);
     const positions = within(screen.getAllByRole('table')[0]);
     expect(positions.getByRole('row', { name: /Sol 16 Vir/ })).toHaveTextContent('16 Vir 08′19″');
-    expect(positions.getByRole('row', { name: /Netuno/ })).toHaveTextContent('12 Pei 45′29″r (retrógrado)');
+    expect(positions.getByRole('row', { name: /Netuno/ })).toHaveTextContent('12 Pei 45′29″r retrógrado');
     expect(positions.getByRole('row', { name: /Ascendente/ })).toHaveTextContent('21 Sag 49′');
     expect(positions.getByRole('row', { name: /Meio do Céu/ })).toHaveTextContent('18 Vir 35′');
     expect(within(positions.getByRole('row', { name: /Sol 16 Vir/ })).getAllByRole('cell')[1]).toHaveTextContent('9'); // casa 9
@@ -46,8 +46,8 @@ describe('ChartDetails', () => {
       expect(screen.getByText(trecho)).toBeInTheDocument();
     }
     const glyphs = container.querySelectorAll('.cd-em .cd-glyph').length;
-    const elementos = Array.from(container.querySelectorAll('.cd-meaning'))[0].querySelectorAll('dt small');
-    const modalidades = Array.from(container.querySelectorAll('.cd-meaning'))[1].querySelectorAll('dt small');
+    const elementos = Array.from(container.querySelectorAll('.cd-tiles'))[0].querySelectorAll('dt .cd-count');
+    const modalidades = Array.from(container.querySelectorAll('.cd-tiles'))[1].querySelectorAll('dt .cd-count');
     const total = (list: NodeListOf<Element>) => Array.from(list).reduce((n, el) => n + Number(el.textContent?.match(/\d+/)?.[0] ?? 0), 0);
     expect(elementos).toHaveLength(4);
     expect(modalidades).toHaveLength(3);

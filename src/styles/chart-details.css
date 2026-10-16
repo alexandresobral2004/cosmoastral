@@ -28,15 +28,48 @@
 /* símbolos astrológicos como texto, não como emoji colorido */
 .cd, .cd-glyph { font-variant-emoji: text; }
 
-/* posições à esquerda, elementos e modalidades à direita; empilha no celular */
-.cd-pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 24px; }
-@media (min-width: 820px) { .cd-pair { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } }
-.cd-col { min-width: 0; }
-.cd-h2 { font-size: 13px; font-weight: 700; margin: 16px 0 6px; }
-.cd-meaning { margin: 0; display: grid; gap: 8px; }
-.cd-meaning-item { border: 1px solid hsl(var(--muted-foreground) / 0.25); border-radius: 12px; padding: 8px 12px; }
-.cd-meaning-item.cd-top { border-color: hsl(var(--accent)); background: hsl(var(--accent) / 0.08); }
-.cd-meaning dt { font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
-.cd-meaning dt small { font-size: 11px; font-weight: 400; opacity: .7; margin-left: auto; }
-.cd-meaning dd { margin: 4px 0 0; font-size: 12.5px; line-height: 1.45; opacity: .9; }
+/* Painel responsivo pela largura do próprio painel (o dashboard tem barra lateral), não da tela */
+.cd { container-type: inline-size; container-name: cd; }
+.cd-pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; margin-top: 24px; }
+@container cd (min-width: 880px) { .cd-pair { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: start; } }
+
+.cd-card { background: hsl(var(--card)); border: 1px solid hsl(var(--muted-foreground) / 0.2); border-radius: 18px; padding: 24px; min-width: 0; }
+.cd-title { font-size: 18px; font-weight: 700; margin: 0 0 6px; letter-spacing: -.01em; }
+.cd-lead { font-size: 14px; line-height: 1.55; opacity: .78; margin: 0 0 18px; }
+.cd-sub { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; opacity: .65; margin: 28px 0 12px; }
+
+.cd-positions { margin-top: 12px; }
+.cd-positions th, .cd-positions td { padding: 11px 10px; font-size: 14px; }
+.cd-positions thead th { padding-bottom: 8px; }
+.cd-positions tbody tr:last-child th, .cd-positions tbody tr:last-child td { border-bottom: 0; }
+.cd-positions tbody th { font-weight: 600; }
+.cd-sym { display: inline-block; width: 28px; text-align: center; margin-right: 6px; opacity: .85; font-size: 15px; }
+.cd-house { text-align: center; opacity: .8; }
+.cd-positions thead th:last-child { text-align: center; }
+.cd-retro { font-style: normal; font-size: 11px; font-weight: 700; color: #b0293f; background: #b0293f1a; border-radius: 999px; padding: 2px 8px; margin-left: 6px; white-space: nowrap; }
+
+.cd-em { margin-bottom: 4px; }
+.cd-em th, .cd-em td { padding: 12px 8px; }
+.cd-em tbody th { font-weight: 600; font-size: 14px; }
+.cd-em td { text-align: center; min-width: 74px; }
+.cd-em thead th { text-align: center; }
+.cd-em .cd-glyph { font-size: 20px; margin: 0 3px; }
+.cd-em .cd-dot { margin-right: 8px; vertical-align: middle; }
 .cd-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; background: currentColor; }
+
+.cd-tiles { margin: 0; display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+@container cd (min-width: 560px) { .cd-tiles-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cd-tiles-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@container cd (min-width: 880px) { .cd-tiles-3 { grid-template-columns: minmax(0, 1fr); } }
+@container cd (min-width: 1000px) { .cd-tiles-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.cd-tile { border: 1px solid hsl(var(--muted-foreground) / 0.22); border-top-width: 4px; border-radius: 14px; padding: 16px 18px 18px; background: hsl(var(--background)); }
+.cd-tile-fogo { border-top-color: #d9533d; } .cd-tile-terra { border-top-color: #3f9b55; }
+.cd-tile-ar { border-top-color: #d9a21b; } .cd-tile-agua { border-top-color: #3d7bd9; } .cd-tile-mod { border-top-color: #8a63d2; }
+.cd-tile.cd-top { box-shadow: 0 0 0 2px hsl(var(--accent) / 0.35); }
+.cd-tile dt { font-size: 15px; font-weight: 700; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 8px; }
+.cd-count { font-size: 12px; font-weight: 600; opacity: .7; white-space: nowrap; }
+.cd-tile dd { margin: 0; font-size: 14px; line-height: 1.6; opacity: .88; }
+
+@media (max-width: 520px) { .cd-card { padding: 18px 16px; } .cd-positions th, .cd-positions td { padding: 10px 6px; } }
+.cd-card-aspects { margin-top: 20px; }
+.cd-actions { margin-bottom: 4px; }
+.cd-meta { margin-top: 14px; }
