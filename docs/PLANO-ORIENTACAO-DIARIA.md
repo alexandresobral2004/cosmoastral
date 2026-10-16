@@ -13,15 +13,28 @@ Status: proposta para decisão · 2026-10-16
 | 5 · Engajamento | **opcional e desligado por padrão**: o usuário liga e desliga o resumo da manhã numa chave no dashboard; descadastro em um clique no e-mail (com `List-Unsubscribe`). Envio: `POST /api/daily-guidance/email/run` com o cabeçalho `X-Cron-Secret`, chamado uma vez por dia (ex.: 7h de Brasília) por um agendador do Railway. Para funcionar em produção: definir `CRON_SECRET` no backend, criar o agendador e ter o domínio verificado no Resend com `EMAIL_FROM` no domínio verificado |
 | 6 · Calibração | pendente (a avaliação «foi útil?» já é gravada) |
 | SEO S0 | feita; **não publicar antes** de o `www` apontar para o Railway e a raiz redirecionar |
-| SEO S1 | feita em parte: página pública `/ceu-de-hoje` (HTML no servidor, um H1, tabela de posições, aspectos, FAQ, JSON-LD de FAQ e breadcrumb, canonical, no sitemap) alimentada por `GET /api/public/sky-today`. `/numerologia/numero-do-dia` com calculadora de dia pessoal também feita. **Faltam** as páginas de Lua |
+| SEO S1 | feita em parte: página pública `/ceu-de-hoje` (HTML no servidor, um H1, tabela de posições, aspectos, FAQ, JSON-LD de FAQ e breadcrumb, canonical, no sitemap) alimentada por `GET /api/public/sky-today`. `/numerologia/numero-do-dia` com calculadora de dia pessoal também feita. páginas de Lua (fases e 12 signos, com datas reais em horário de Brasília) também feitas |
 
 Limites conhecidos da primeira versão:
-- Os trânsitos vêm do calculador existente, que só cobre planetas lentos (Júpiter a Plutão) sobre Sol, Lua, Mercúrio, Vênus, Marte e Ascendente. Lua e planetas rápidos ainda não formam aspectos ao mapa natal.
+- Os trânsitos lentos (Júpiter a Plutão) vêm do calculador existente; Sol, Lua, Mercúrio, Vênus e Marte entram por `fast_transits.py`, com orbe de 3° a 4° (até 6 aspectos por dia).
 - Mercúrio retrógrado é calculado (longitude geocêntrica); o aviso fixo do painel antigo foi ligado a esse dado.
 - O orbe é estimado pela posição do dia dentro da janela do trânsito.
 - O Jev confere o texto da IA (fiel, inventa, fatalista) além do vocabulário fechado. Reprova pela soma das probabilidades ruins, porque a «confiança» dele mede concentração numa opção só. Sem chave ou com falha, o texto segue só com a barreira de vocabulário.
 - A tabela número↔planeta e os pesos 60/40 usam os valores padrão do plano e esperam sua revisão.
 - Corrigido no caminho: o calculador de trânsitos perdia os trânsitos de Saturno e Netuno ao Ascendente (nome `None` no dicionário).
+
+### Decisões do §10 assumidas (2026-10-16), revisáveis
+
+| Decisão | Valor adotado | Onde mudar |
+|---|---|---|
+| Tabela número↔planeta | padrão do plano: 4 e 8 em Saturno, 7 em Netuno, 9 em Marte | `BRIDGE_PLANET` em `daily_scoring.py` |
+| Virada do ano pessoal | 1º de janeiro | `numerology_cycles.py` |
+| Pesos | 60% céu, 40% números; mês 0,3 e ano 0,2 sobre o dia | `ASTRO_WEIGHT`, `NUMERO_WEIGHT`, `MONTH_FACTOR`, `YEAR_FACTOR` |
+| Números mestres | mostrar o mestre e o reduzido; encadear pelo reduzido | `numerology_cycles.py` |
+| E-mail da manhã | opcional, desligado por padrão | tabela `daily_email_pref` |
+| Plano pago | **tudo gratuito por enquanto**: ainda não há cobrança no produto. Proposta quando houver: gratuito = leitura do dia e páginas públicas; pago = calendário de 60 dias, e-mail da manhã, mapa de outra pessoa e histórico | a definir com a decisão de preços |
+
+Calendário mensal (60 dias), aspectos da Lua e dos planetas rápidos ao mapa natal e as páginas de Lua (`/lua/fases` e `/lua/lua-em-<signo>`, 12 signos) estão feitos.
 
 ## 1. Objetivo
 

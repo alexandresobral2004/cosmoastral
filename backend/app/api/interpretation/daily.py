@@ -299,3 +299,26 @@ async def get_public_sky_today():
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Céu de hoje indisponível.")
     _sky_cache["v"] = (time.time(), data)
     return data
+
+
+_moon_cache: dict = {}
+
+
+@router.get("/public/moon-calendar")
+async def get_public_moon_calendar():
+    """Próximas fases e entradas da Lua nos signos (90 dias, horário de Brasília). Guardado por 6 horas."""
+    import time
+    from app.services.moon_calendar import moon_calendar
+
+    cached = _moon_cache.get("v")
+    if cached and time.time() - cached[0] < 6 * 3600:
+        return cached[1]
+    try:
+        data = moon_calendar()
+    except Exception as e:
+        print(f"[ERROR] Calendário lunar: {e}")
+        if cached:
+            return cached[1]
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Calendário lunar indisponível.")
+    _moon_cache["v"] = (time.time(), data)
+    return data

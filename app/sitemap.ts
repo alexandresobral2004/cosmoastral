@@ -7,6 +7,8 @@ import { MetadataRoute } from 'next'
  * 
  * URL: https://www.cosmoastral.com.br/sitemap.xml
  */
+import { MOON_SIGNS } from '@/content/lua'
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = 'https://www.cosmoastral.com.br'
   const currentDate = new Date()
@@ -30,6 +32,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'daily',
       priority: 0.8,
     },
+    {
+      url: `${baseUrl}/lua/fases`,
+      lastModified: currentDate,
+      changeFrequency: 'weekly',
+      priority: 0.7,
+    },
+    ...MOON_SIGNS.map((s) => ({
+      url: `${baseUrl}/lua/lua-em-${s.slug}`,
+      lastModified: currentDate,
+      changeFrequency: 'weekly' as const,
+      priority: 0.6,
+    })),
     {
       url: `${baseUrl}/interpretation`,
       lastModified: currentDate,
