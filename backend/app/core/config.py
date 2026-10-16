@@ -49,6 +49,10 @@ class Settings(BaseSettings):
     # Resumo diário por e-mail (opcional): URL pública da API (links de descadastro) e segredo do agendador
     PUBLIC_API_URL: str = "https://api.cosmoastral.com.br"
     CRON_SECRET: str = ""
+    # Notificações push (Web Push/VAPID). Gere o par com `vapid --gen`; a chave privada só no ambiente.
+    VAPID_PUBLIC_KEY: str = ""
+    VAPID_PRIVATE_KEY: str = ""
+    VAPID_SUBJECT: str = "mailto:contato@cosmoastral.com.br"
     # Agendador interno (e-mail da manhã e robô de artigos). Ligue só em UMA instância do backend.
     SCHEDULER_ENABLED: bool = False
     # Blog: administradores (e-mails separados por vírgula) aprovam os rascunhos

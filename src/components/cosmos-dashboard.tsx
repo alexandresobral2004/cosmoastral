@@ -9,6 +9,8 @@ import { useTheme } from './theme-provider';
 import { useLanguage } from '../i18n';
 import { useInactivityTimeout } from '../hooks/useInactivityTimeout';
 import { InactivityWarningModal } from './inactivity-warning-modal';
+import { MobileBottomNav } from './mobile-bottom-nav';
+import { PwaPrompts } from './pwa/pwa-prompts';
 import { apiService } from '../services/api';
 import { 
   OverviewSection, 
@@ -306,6 +308,11 @@ export const CosmosDashboard = ({ userData, onViewInterpretation, onLogout }: Co
     { id: 'casas', label: t('menu', 'houses'), icon: UIIcons.Home },
     { id: 'aspectos', label: t('menu', 'aspects'), icon: UIIcons.Sparkles },
   ];
+
+  // Abas do rodapé no celular: as quatro seções mais usadas (o resto fica no «Menu»)
+  const bottomNavItems = ['inicio', 'mapa-completo', 'mapa-numerologico', 'sinastria']
+    .map((id) => menuItems.find((m) => m.id === id))
+    .filter((m): m is (typeof menuItems)[number] => Boolean(m));
 
   // Dados mockados para previsões com traduções
   // isDark: true = fundo escuro (texto branco), false = fundo claro (texto preto)
@@ -860,6 +867,18 @@ export const CosmosDashboard = ({ userData, onViewInterpretation, onLogout }: Co
           )}
         </main>
       </div>
+
+      {/* Abas no rodapé (só celular): atalhos para as seções principais e «Menu» abre a barra lateral completa */}
+      <MobileBottomNav
+        items={bottomNavItems}
+        activeId={activeSection}
+        onSelect={(id) => { setActiveSection(id); setIsSidebarOpen(false); window.scrollTo({ top: 0 }); }}
+        onMore={() => setIsSidebarOpen(true)}
+        moreLabel={language === 'pt' ? 'Menu' : 'Menu'}
+      />
+
+      {/* Convites de instalar o app e ativar os avisos (só celular) */}
+      <PwaPrompts />
 
       {/* Modal de Aviso de Inatividade */}
       <InactivityWarningModal

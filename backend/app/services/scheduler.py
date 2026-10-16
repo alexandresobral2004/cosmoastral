@@ -23,6 +23,8 @@ def due_jobs(now: datetime, done: dict) -> list:
     jobs = []
     if done.get("daily_email") != today:
         jobs.append("daily_email")
+    if done.get("daily_push") != today:
+        jobs.append("daily_push")
     if now.weekday() == 0 and done.get("blog_round") != today:
         jobs.append("blog_round")
     return jobs
@@ -64,7 +66,26 @@ def run_blog_round_job() -> None:
         db.close()
 
 
-JOBS = {"daily_email": run_daily_email_job, "blog_round": run_blog_round_job}
+def run_daily_push_job() -> None:
+    from app.core.database import SessionLocal
+    from app.services import jev_service, push_service
+    from app.services.ai_provider_service import get_ai_provider
+    from app.services.daily_guidance_service import get_guidance, today_for
+
+    if not push_service.enabled():
+        return
+    provider = get_ai_provider()
+    generate = provider.generate_text if provider and provider.is_available() else None
+    verify = jev_service.check_daily_text if jev_service.enabled() else None
+    db = SessionLocal()
+    try:
+        result = push_service.run_daily_push(db, today_for(), lambda d, uid, chart, day: get_guidance(d, uid, chart, day, generate, verify))
+        print(f"[SCHEDULER] Push da manhã: {result}")
+    finally:
+        db.close()
+
+
+JOBS = {"daily_email": run_daily_email_job, "daily_push": run_daily_push_job, "blog_round": run_blog_round_job}
 
 
 def _loop(stop: threading.Event, jobs: dict, now_fn: Callable[[], datetime]) -> None:
@@ -89,7 +110,7 @@ def start(jobs: dict = None, now_fn: Callable[[], datetime] = lambda: datetime.n
         return None
     _stop = threading.Event()
     threading.Thread(target=_loop, args=(_stop, jobs or JOBS, now_fn), name="scheduler", daemon=True).start()
-    print("[SCHEDULER] Ligado (e-mail da manhã e robô de artigos, 10h UTC)")
+    print("[SCHEDULER] Ligado (e-mail e push da manhã, robô de artigos; 10h UTC)")
     return _stop
 
 

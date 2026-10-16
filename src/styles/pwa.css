@@ -1,0 +1,41 @@
+/* ===== Barra de abas do rodapé (celular) ===== */
+.mbn { display: none; }
+@media (max-width: 767px) {
+  .mbn { position: fixed; left: 0; right: 0; bottom: 0; z-index: 90; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+    background: hsl(var(--card)); border-top: 1px solid hsl(var(--border)); padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    box-shadow: 0 -4px 16px rgba(0, 0, 0, .08); }
+  .mbn-item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 52px; border: 0;
+    background: transparent; color: hsl(var(--muted-foreground)); font-size: 11px; font-weight: 600; border-radius: 12px; cursor: pointer;
+    -webkit-tap-highlight-color: transparent; }
+  .mbn-item span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mbn-item.active { color: hsl(var(--accent)); background: hsl(var(--accent) / 0.1); }
+  .mbn-item:focus-visible { outline: 2px solid hsl(var(--accent)); outline-offset: -2px; }
+}
+
+/* ===== Convites de instalação e de avisos ===== */
+.pwa-sheet { position: fixed; z-index: 120; left: 12px; right: 12px; bottom: calc(76px + env(safe-area-inset-bottom)); max-width: 520px; margin: 0 auto;
+  display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 4px 14px; align-items: start; padding: 16px;
+  background: hsl(var(--card)); color: hsl(var(--foreground)); border: 1px solid hsl(var(--border)); border-radius: 20px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, .25); animation: pwa-up .35s ease-out; }
+@keyframes pwa-up { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .pwa-sheet { animation: none; } }
+@media (min-width: 768px) { .pwa-sheet { bottom: 24px; } }
+.pwa-icon { width: 48px; height: 48px; border-radius: 12px; object-fit: cover; }
+.pwa-icon-bell { display: grid; place-items: center; font-size: 26px; background: hsl(var(--accent) / 0.15); }
+.pwa-text h2 { font-size: 16px; font-weight: 700; margin: 2px 0 4px; }
+.pwa-text p { margin: 0; font-size: 14px; line-height: 1.5; opacity: .85; }
+.pwa-steps { margin: 4px 0 0; padding-left: 18px; font-size: 14px; line-height: 1.7; }
+.pwa-inline-icon { vertical-align: -3px; margin: 0 2px; }
+.pwa-actions { grid-column: 1 / -1; display: flex; gap: 10px; margin-top: 12px; }
+.pwa-btn { flex: 1; min-height: 48px; border-radius: 14px; font-weight: 700; font-size: 15px; cursor: pointer; background: transparent;
+  color: hsl(var(--foreground)); border: 1px solid hsl(var(--border)); }
+.pwa-btn-primary { background: #ff8904; color: #160f24; border-color: #ff8904; }
+.pwa-btn:disabled { opacity: .6; cursor: progress; }
+.pwa-btn:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 2px; }
+
+/* ===== Modo app (instalado): respeita entalhe e barra de status; sem seleção de texto nos controles ===== */
+@media (display-mode: standalone) {
+  body { overscroll-behavior-y: none; }
+  .dashboard-header { padding-top: env(safe-area-inset-top); }
+  .mbn-item, .pwa-btn { -webkit-user-select: none; user-select: none; }
+}

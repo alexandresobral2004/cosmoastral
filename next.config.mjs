@@ -9,6 +9,15 @@ const nextConfig = {
   images: {
     remotePatterns: [{ protocol: 'https', hostname: 'cosmoastral.com.br' }],
   },
+  // O service worker nunca pode ficar preso em cache, senão uma correção demora dias para chegar ao celular.
+  async headers() {
+    return [
+      { source: '/sw.js', headers: [
+        { key: 'Cache-Control', value: 'no-cache, no-store, must-revalidate' },
+        { key: 'Service-Worker-Allowed', value: '/' },
+      ] },
+    ];
+  },
   // Proxy da API no mesmo site (necessário para o cookie de login no modo NEXT_PUBLIC_AUTH_MODE=cookie).
   // Defina BACKEND_URL (ex.: https://seu-backend.railway.app) e deixe NEXT_PUBLIC_API_URL vazio.
   async rewrites() {

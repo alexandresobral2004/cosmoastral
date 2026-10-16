@@ -259,6 +259,14 @@ except Exception as e:
     sys.exit(1)
 
 try:
+    from app.api import push as push_api
+    app.include_router(push_api.router, prefix="/api", tags=["push"])
+    print("[STARTUP] ✅ Router push registrado")
+except Exception as e:
+    print(f"[STARTUP] ❌ ERRO ao registrar router push: {e}")
+    sys.exit(1)
+
+try:
     from app.api import blog as blog_api
     app.include_router(blog_api.router, prefix="/api", tags=["blog"])
     print("[STARTUP] ✅ Router blog registrado")

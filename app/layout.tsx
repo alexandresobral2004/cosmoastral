@@ -1,3 +1,4 @@
+import { PwaRegister } from '@/components/pwa/pwa-register';
 import type { Metadata } from 'next';
 import { ThemeProvider } from '@/components/theme-provider';
 import { LanguageProvider } from '@/i18n';
@@ -95,11 +96,13 @@ export default function RootLayout({
     <html lang="pt-BR" suppressHydrationWarning>
       <head>
         <link rel="icon" type="image/svg+xml" href="/vite.svg" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
         <meta name="theme-color" content="#1a1a2e" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
         <meta name="apple-mobile-web-app-title" content="CosmoAstral" />
+        <meta name="mobile-web-app-capable" content="yes" />
+        <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
         
         {/* Schema.org Structured Data */}
         <script
@@ -143,6 +146,7 @@ export default function RootLayout({
             {children}
             <Toaster richColors position="top-center" />
             <ScrollToTop />
+            <PwaRegister />
           </LanguageProvider>
         </ThemeProvider>
         <Script

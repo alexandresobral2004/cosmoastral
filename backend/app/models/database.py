@@ -174,3 +174,17 @@ class BlogRun(Base):
     trigger = Column(String(20), nullable=False)  # agendada | manual
     created = Column(Integer, nullable=False, default=0)
     discarded = Column(JSON, nullable=True)  # [{motivo, titulo}]
+
+
+class PushSubscription(Base):
+    """Aparelho que aceitou receber a orientação do dia por notificação (Web Push). Uma linha por aparelho."""
+    __tablename__ = "push_subscriptions"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False)
+    endpoint = Column(Text, unique=True, nullable=False)
+    p256dh = Column(String(255), nullable=False)
+    auth = Column(String(64), nullable=False)
+    user_agent = Column(String(255), nullable=True)
+    last_sent = Column(String(10), nullable=True)  # AAAA-MM-DD do último envio
+    created_at = Column(DateTime(timezone=True), server_default=func.now())

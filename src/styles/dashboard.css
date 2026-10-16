@@ -1291,3 +1291,10 @@
   color: hsl(var(--card-foreground)); /* #160F24 - escuro */
 }
 
+
+/* ===== Modo app no celular: espaço para a barra de abas e para o botão sanduíche ===== */
+@media (max-width: 767px) {
+  .dashboard-main { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+  .dashboard-header-content { padding-left: 4.25rem; }
+  .dashboard-mobile-menu-button { top: calc(0.75rem + env(safe-area-inset-top)); min-width: 44px; min-height: 44px; display: grid; place-items: center; padding: 0; }
+}

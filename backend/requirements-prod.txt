@@ -45,3 +45,4 @@ openai>=1.40.0  # Provedor OpenAI (e DeepSeek, API compatível)
 # Blog (feeds RSS e capas)
 lxml>=5.0
 Pillow>=10.0
+pywebpush>=2.0
