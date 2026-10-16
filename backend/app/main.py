@@ -258,6 +258,14 @@ except Exception as e:
     print(f"[STARTUP] Traceback: {traceback.format_exc()}")
     sys.exit(1)
 
+try:
+    from app.api import blog as blog_api
+    app.include_router(blog_api.router, prefix="/api", tags=["blog"])
+    print("[STARTUP] ✅ Router blog registrado")
+except Exception as e:
+    print(f"[STARTUP] ❌ ERRO ao registrar router blog: {e}")
+    sys.exit(1)
+
 print("[STARTUP] ✅ Todos os routers registrados com sucesso")
 
 
@@ -301,6 +309,8 @@ try:
         print(f"[STARTUP] ⏰ Timestamp: {datetime.now().isoformat()}")
         print(f"[STARTUP] 🌐 Porta: {os.environ.get('PORT', '8000')}")
         print(f"[STARTUP] 🗄️  Database: {settings.DATABASE_URL[:30]}...")
+        from app.services import scheduler
+        scheduler.start()
         print("[STARTUP] ✅ Aplicação pronta para receber requisições")
         print("=" * 80)
 
@@ -308,6 +318,8 @@ try:
     async def shutdown_event():
         """Evento executado quando o servidor é desligado"""
         print("=" * 80)
+        from app.services import scheduler
+        scheduler.stop()
         print("[SHUTDOWN] 🛑 Servidor sendo desligado...")
         print(f"[SHUTDOWN] ⏰ Timestamp: {datetime.now().isoformat()}")
         print("=" * 80)

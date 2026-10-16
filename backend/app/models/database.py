@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, DateTime, Float, ForeignKey, Boolean, Text, UniqueConstraint
+from sqlalchemy import Column, Integer, String, DateTime, Float, ForeignKey, Boolean, Text, UniqueConstraint, LargeBinary, JSON
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 from app.core.database import Base
@@ -128,3 +128,49 @@ class DailyEmailPref(Base):
     enabled = Column(Boolean, nullable=False, default=False)
     last_sent = Column(String(10), nullable=True)  # AAAA-MM-DD do último envio
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+
+class BlogArticle(Base):
+    """Artigo do blog. Nasce como RASCUNHO e só vai ao ar depois da aprovação de um administrador."""
+    __tablename__ = "blog_articles"
+
+    id = Column(Integer, primary_key=True, index=True)
+    slug = Column(String(100), unique=True, index=True, nullable=False)
+    kind = Column(String(20), nullable=False)  # CURADORIA | CEU_SEMANA | TEMA
+    status = Column(String(20), nullable=False, default="RASCUNHO", index=True)  # RASCUNHO | PUBLICADO | DESPUBLICADO
+    title = Column(String(120), nullable=False)
+    description = Column(String(200), nullable=False)
+    category = Column(String(40), nullable=False)
+    summary = Column(Text, nullable=False)
+    sections = Column(JSON, nullable=False)  # [{titulo, paragrafos[], lista[]}]
+    sources = Column(JSON, nullable=False, default=list)  # [{titulo, url}]
+    origin = Column(JSON, nullable=True)  # curadoria: {veiculo, pais, titulo, url}
+    topic_key = Column(String(120), unique=True, nullable=True)  # evita repetir tema/semana/matéria
+    image_id = Column(Integer, ForeignKey("blog_images.id", ondelete="SET NULL"), nullable=True)
+    image_alt = Column(String(200), nullable=True)
+    review_notes = Column(JSON, nullable=True)  # o que as travas e o Jev disseram
+    published_at = Column(DateTime(timezone=True), nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+
+class BlogImage(Base):
+    """Capa do artigo (WebP). Fica no banco porque o disco do Railway não é persistente."""
+    __tablename__ = "blog_images"
+
+    id = Column(Integer, primary_key=True, index=True)
+    data = Column(LargeBinary, nullable=False)
+    prompt_hash = Column(String(64), index=True, nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+
+class BlogRun(Base):
+    """Execução do robô de artigos: trava contra rodar duas vezes na mesma janela e histórico."""
+    __tablename__ = "blog_runs"
+
+    id = Column(Integer, primary_key=True, index=True)
+    started_at = Column(DateTime(timezone=True), server_default=func.now(), index=True)
+    finished_at = Column(DateTime(timezone=True), nullable=True)
+    trigger = Column(String(20), nullable=False)  # agendada | manual
+    created = Column(Integer, nullable=False, default=0)
+    discarded = Column(JSON, nullable=True)  # [{motivo, titulo}]

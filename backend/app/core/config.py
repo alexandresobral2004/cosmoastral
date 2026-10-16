@@ -49,7 +49,14 @@ class Settings(BaseSettings):
     # Resumo diário por e-mail (opcional): URL pública da API (links de descadastro) e segredo do agendador
     PUBLIC_API_URL: str = "https://api.cosmoastral.com.br"
     CRON_SECRET: str = ""
-    
+    # Agendador interno (e-mail da manhã e robô de artigos). Ligue só em UMA instância do backend.
+    SCHEDULER_ENABLED: bool = False
+    # Blog: administradores (e-mails separados por vírgula) aprovam os rascunhos
+    ADMIN_EMAILS: str = ""
+    BLOG_IMAGE_MODEL: str = "gpt-image-1"
+    BLOG_IMAGE_QUALITY: str = "medium"
+    BLOG_ARTICLES_PER_WEEK: int = 2  # curadorias por rodada (além do céu da semana e do tema)
+
     # Google OAuth (Optional)
     GOOGLE_CLIENT_ID: str = ""
     GOOGLE_CLIENT_SECRET: str = ""

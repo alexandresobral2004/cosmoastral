@@ -1,0 +1,140 @@
+"""Blog: leitura pública dos artigos publicados e painel do administrador (aprovar, despublicar, capa)."""
+from datetime import datetime, timezone
+from typing import Any, Dict, Optional
+
+from fastapi import APIRouter, Depends, HTTPException, Response
+from sqlalchemy.orm import Session
+
+from app.api.dependencies import require_admin
+from app.core.database import get_db
+from app.models.database import BlogArticle, BlogImage, BlogRun
+
+router = APIRouter()
+
+
+def _image_url(a: BlogArticle) -> Optional[str]:
+    return f"/api/public/blog/img/{a.image_id}" if a.image_id else None
+
+
+def _card(a: BlogArticle) -> Dict[str, Any]:
+    return {"slug": a.slug, "kind": a.kind, "title": a.title, "description": a.description, "category": a.category,
+            "image_url": _image_url(a), "image_alt": a.image_alt,
+            "published_at": a.published_at.isoformat() if a.published_at else None}
+
+
+def _full(a: BlogArticle) -> Dict[str, Any]:
+    return {**_card(a), "summary": a.summary, "sections": a.sections, "sources": a.sources, "origin": a.origin}
+
+
+@router.get("/public/blog")
+def list_published(db: Session = Depends(get_db), limit: int = 30, offset: int = 0):
+    rows = (db.query(BlogArticle).filter(BlogArticle.status == "PUBLICADO")
+            .order_by(BlogArticle.published_at.desc()).offset(max(offset, 0)).limit(min(max(limit, 1), 100)).all())
+    return {"articles": [_card(a) for a in rows]}
+
+
+@router.get("/public/blog/img/{image_id}")
+def get_image(image_id: int, db: Session = Depends(get_db)):
+    """Só serve capa de artigo publicado: rascunhos não vazam pela URL da imagem."""
+    published = (db.query(BlogArticle.id).filter(BlogArticle.image_id == image_id, BlogArticle.status == "PUBLICADO").first())
+    image = db.query(BlogImage).get(image_id) if published else None
+    if not image:
+        raise HTTPException(status_code=404, detail="Imagem não encontrada.")
+    return Response(content=image.data, media_type="image/webp", headers={"Cache-Control": "public, max-age=86400"})
+
+
+@router.get("/public/blog/{slug}")
+def get_published(slug: str, db: Session = Depends(get_db)):
+    a = db.query(BlogArticle).filter_by(slug=slug, status="PUBLICADO").first()
+    if not a:
+        raise HTTPException(status_code=404, detail="Artigo não encontrado.")
+    return _full(a)
+
+
+# ----- Administrador -----------------------------------------------------------------------------
+
+@router.get("/admin/blog")
+def admin_list(status_filter: Optional[str] = None, db: Session = Depends(get_db), _=Depends(require_admin)):
+    q = db.query(BlogArticle)
+    q = q.filter(BlogArticle.status == status_filter) if status_filter else q.filter(BlogArticle.status != "REJEITADO")
+    rows = q.order_by(BlogArticle.created_at.desc()).limit(200).all()
+    runs = db.query(BlogRun).order_by(BlogRun.started_at.desc()).limit(10).all()
+    return {
+        "articles": [{**_card(a), "id": a.id, "status": a.status, "created_at": a.created_at.isoformat() if a.created_at else None}
+                     for a in rows],
+        "runs": [{"started_at": r.started_at.isoformat() if r.started_at else None, "trigger": r.trigger,
+                  "created": r.created, "discarded": r.discarded or []} for r in runs],
+    }
+
+
+@router.get("/admin/blog/{article_id}")
+def admin_get(article_id: int, db: Session = Depends(get_db), _=Depends(require_admin)):
+    a = db.query(BlogArticle).get(article_id)
+    if not a:
+        raise HTTPException(status_code=404, detail="Artigo não encontrado.")
+    return {**_full(a), "id": a.id, "status": a.status, "review_notes": a.review_notes}
+
+
+@router.get("/admin/blog/{article_id}/preview-image")
+def admin_image(article_id: int, db: Session = Depends(get_db), _=Depends(require_admin)):
+    a = db.query(BlogArticle).get(article_id)
+    image = db.query(BlogImage).get(a.image_id) if a and a.image_id else None
+    if not image:
+        raise HTTPException(status_code=404, detail="Sem imagem.")
+    return Response(content=image.data, media_type="image/webp", headers={"Cache-Control": "no-store"})
+
+
+def _set_status(db: Session, article_id: int, new_status: str) -> BlogArticle:
+    a = db.query(BlogArticle).get(article_id)
+    if not a:
+        raise HTTPException(status_code=404, detail="Artigo não encontrado.")
+    if new_status == "PUBLICADO":
+        if not a.image_id:
+            raise HTTPException(status_code=422, detail="Gere ou envie a capa antes de publicar.")
+        a.published_at = a.published_at or datetime.now(timezone.utc)
+    a.status = new_status
+    db.commit()
+    return a
+
+
+@router.post("/admin/blog/{article_id}/publish")
+def admin_publish(article_id: int, db: Session = Depends(get_db), _=Depends(require_admin)):
+    return {"status": _set_status(db, article_id, "PUBLICADO").status}
+
+
+@router.post("/admin/blog/{article_id}/unpublish")
+def admin_unpublish(article_id: int, db: Session = Depends(get_db), _=Depends(require_admin)):
+    return {"status": _set_status(db, article_id, "DESPUBLICADO").status}
+
+
+@router.post("/admin/blog/{article_id}/reject")
+def admin_reject(article_id: int, db: Session = Depends(get_db), _=Depends(require_admin)):
+    """Rejeita sem apagar: o registro fica para o robô não gerar a mesma matéria ou tema de novo."""
+    return {"status": _set_status(db, article_id, "REJEITADO").status}
+
+
+@router.post("/admin/blog/{article_id}/regenerate-image")
+def admin_regenerate_image(article_id: int, db: Session = Depends(get_db), _=Depends(require_admin)):
+    from app.services.blog import images
+
+    a = db.query(BlogArticle).get(article_id)
+    if not a:
+        raise HTTPException(status_code=404, detail="Artigo não encontrado.")
+    scene = f"{a.title}. {a.summary}"
+    image_id = images.create_cover(db, scene)
+    if not image_id:
+        raise HTTPException(status_code=502, detail="Não foi possível gerar a imagem agora.")
+    a.image_id = image_id
+    db.commit()
+    return {"image_id": image_id}
+
+
+@router.post("/admin/blog/run")
+def admin_run_round(db: Session = Depends(get_db), _=Depends(require_admin)):
+    from app.services.ai_provider_service import get_ai_provider
+    from app.services.blog import pipeline
+
+    provider = get_ai_provider()
+    if not provider or not provider.is_available():
+        raise HTTPException(status_code=503, detail="Nenhum provedor de IA configurado.")
+    return pipeline.run_round(db, provider.generate_text, trigger="manual")

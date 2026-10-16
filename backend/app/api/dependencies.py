@@ -38,3 +38,11 @@ def llm_rate_limit(user: User = Depends(require_user)) -> None:
             detail="Muitas requisições. Aguarde um instante e tente novamente.",
             headers={"Retry-After": str(exc.retry_after)},
         )
+
+
+def require_admin(user: User = Depends(require_user)) -> User:
+    """Exige que o e-mail do usuário esteja em ADMIN_EMAILS (blog: aprovar rascunhos)."""
+    admins = {e.strip().lower() for e in settings.ADMIN_EMAILS.split(",") if e.strip()}
+    if (user.email or "").lower() not in admins:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Acesso restrito.")
+    return user
