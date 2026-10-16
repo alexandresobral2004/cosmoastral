@@ -58,6 +58,9 @@ jest.mock('@/components/daily-guidance-card', () => ({
     <button data-testid="daily-guidance-card" onClick={() => onMercuryRetrograde?.(true)} />
   ),
 }));
+jest.mock('@/components/daily-guidance-calendar', () => ({
+  DailyGuidanceCalendar: () => <div data-testid="daily-guidance-calendar" />,
+}));
 jest.mock('@/components/daily-email-toggle', () => ({
   DailyEmailToggle: () => <div data-testid="daily-email-toggle" />,
 }));

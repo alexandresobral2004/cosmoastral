@@ -184,3 +184,15 @@ def test_ceu_de_hoje_e_publico_e_completo():
     assert len(d["positions"]) == 10 and d["moon"]["sign"] and d["moon"]["phase"]
     assert 1 <= d["universal_day"] <= 33 and isinstance(d["aspects"], list)
     assert all(a["orb"] <= 6 for a in d["aspects"])
+
+
+def test_calendario_devolve_dias_a_partir_de_hoje_e_valida_limites(client_user):
+    client, _, _ = client_user
+    r = client.get("/api/daily-guidance/calendar", params={"days": 35})
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert len(body["days"]) == 35 and body["days"][0]["date"] == body["start"]
+    d = body["days"][0]
+    assert set(d["themes"]) == THEMES and d["moon_sign"] and 1 <= d["personal_day"] <= 33
+    assert client.get("/api/daily-guidance/calendar", params={"days": 3}).status_code == 422
+    assert client.get("/api/daily-guidance/calendar", params={"days": 90}).status_code == 422

@@ -60,3 +60,28 @@ describe('guidance-week', () => {
     expect(attentionDays(days)).toEqual([]);
   });
 });
+
+import { buildMonthGrids } from '@/utils/guidance-week';
+
+describe('buildMonthGrids', () => {
+  it('monta a grade com espaços antes do dia 1 e dias fora do período desativados', () => {
+    // 01/10/2026 é quinta-feira (índice 4): 4 espaços antes do dia 1
+    const days = [mk('2026-10-16'), mk('2026-10-17'), mk('2026-11-02')];
+    const grids = buildMonthGrids(days);
+    expect(grids.map((g) => g.key)).toEqual(['2026-10', '2026-11']);
+    const oct = grids[0];
+    expect(oct.weeks.every((w) => w.length === 7)).toBe(true);
+    expect(oct.weeks[0].slice(0, 4)).toEqual([null, null, null, null]);
+    expect(oct.weeks[0][4]).toMatchObject({ day: 1, data: null });
+    const all = oct.weeks.flat().filter(Boolean) as Array<{ day: number; data: unknown }>;
+    expect(all).toHaveLength(31);
+    expect(all.find((c) => c.day === 16)!.data).not.toBeNull();
+    expect(all.find((c) => c.day === 20)!.data).toBeNull();
+  });
+
+  it('fevereiro bissexto tem 29 dias e a lista vazia não gera grade', () => {
+    const feb = buildMonthGrids([mk('2028-02-10')])[0];
+    expect((feb.weeks.flat().filter(Boolean) as unknown[]).length).toBe(29);
+    expect(buildMonthGrids([])).toEqual([]);
+  });
+});

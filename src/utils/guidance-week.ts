@@ -59,3 +59,38 @@ export const attentionDays = (days: GuidanceWeekDay[]) =>
       return { day, reasons };
     })
     .filter((x) => x.reasons.length > 0);
+
+export interface MonthCell {
+  iso: string;
+  day: number;
+  data: GuidanceWeekDay | null; // null = fora do período calculado (passado ou além do limite)
+}
+
+export interface MonthGrid {
+  key: string; // AAAA-MM
+  label: string; // "outubro de 2026"
+  weeks: Array<Array<MonthCell | null>>; // null = espaço antes do dia 1 / depois do último
+}
+
+const pad = (n: number) => String(n).padStart(2, '0');
+
+/** Agrupa os dias calculados em grades mensais (semana começando no domingo). */
+export const buildMonthGrids = (days: GuidanceWeekDay[]): MonthGrid[] => {
+  const byDate = new Map(days.map((d) => [d.date, d]));
+  const months = Array.from(new Set(days.map((d) => d.date.slice(0, 7))));
+  return months.map((key) => {
+    const [y, m] = key.split('-').map(Number);
+    const total = new Date(y, m, 0).getDate();
+    const firstWeekday = new Date(y, m - 1, 1).getDay();
+    const cells: Array<MonthCell | null> = Array(firstWeekday).fill(null);
+    for (let d = 1; d <= total; d++) {
+      const iso = `${key}-${pad(d)}`;
+      cells.push({ iso, day: d, data: byDate.get(iso) ?? null });
+    }
+    while (cells.length % 7 !== 0) cells.push(null);
+    const weeks: Array<Array<MonthCell | null>> = [];
+    for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7));
+    const label = new Date(y, m - 1, 1).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+    return { key, label, weeks };
+  });
+};

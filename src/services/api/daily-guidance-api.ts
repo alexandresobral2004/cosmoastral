@@ -26,6 +26,8 @@ export interface DailyGuidance {
 export interface GuidanceWeekDay {
   date: string;
   personal_day: number;
+  moon_sign?: string | null;
+  moon_phase?: string | null;
   themes: Record<GuidanceTheme, number>;
   labels: Record<GuidanceTheme, string>;
   void_of_course: { active: boolean; ends_at: string | null };
@@ -41,6 +43,10 @@ export const createDailyGuidanceApi = (http: HttpClient) => ({
   async getDailyGuidanceWeek(date?: string): Promise<{ days: GuidanceWeekDay[] }> {
     const query = date ? `?date=${encodeURIComponent(date)}` : '';
     return await http.request(`/api/daily-guidance/week${query}`, { method: 'GET' });
+  },
+
+  async getDailyGuidanceCalendar(days = 35): Promise<{ start: string; days: GuidanceWeekDay[] }> {
+    return await http.request(`/api/daily-guidance/calendar?days=${days}`, { method: 'GET' });
   },
 
   async getDailyEmailPref(): Promise<{ enabled: boolean }> {

@@ -101,20 +101,32 @@ def collect_raw_transits(birth_chart, months_ahead: int = 1) -> List[Dict[str, A
         months_ahead=months_ahead, max_transits=30)
 
 
+def collect_fast_transits(birth_chart, target: date) -> List[Dict[str, Any]]:
+    """Sol, Lua e planetas rápidos sobre o mapa natal; falha aqui não derruba a leitura."""
+    from app.services.fast_transits import fast_transits
+    try:
+        return fast_transits(birth_chart, target)
+    except Exception as e:
+        logger.warning("Trânsitos rápidos indisponíveis: %s", e)
+        return []
+
+
 def collect_transits(birth_chart, target: date) -> List[Dict[str, Any]]:
-    return active_transits(collect_raw_transits(birth_chart), target)
+    return active_transits(collect_raw_transits(birth_chart), target) + collect_fast_transits(birth_chart, target)
 
 
 def week_overview(birth_chart, start: date, days: int = 7) -> List[Dict[str, Any]]:
-    """Notas dos próximos dias (sem texto de IA): um cálculo de trânsitos para a semana toda."""
+    """Notas dos próximos dias (sem texto de IA): um cálculo de trânsitos lentos para o período todo."""
     from datetime import timedelta
-    raw = collect_raw_transits(birth_chart)
+    raw = collect_raw_transits(birth_chart, months_ahead=days // 30 + 1)
     birth = _parse_day(birth_chart.birth_date)
     out = []
     for i in range(days):
         day = start + timedelta(days=i)
-        payload = assemble_payload(birth, day, collect_sky(birth_chart, day), active_transits(raw, day))
+        payload = assemble_payload(birth, day, collect_sky(birth_chart, day),
+                                   active_transits(raw, day) + collect_fast_transits(birth_chart, day))
         out.append({"date": payload["date"], "personal_day": payload["personal"]["day"],
+                    "moon_sign": payload["sky"]["moon_sign"], "moon_phase": payload["sky"]["moon_phase"],
                     "themes": payload["themes"], "labels": payload["labels"],
                     "void_of_course": payload["sky"]["void_of_course"],
                     "convergences": payload["convergences"]})

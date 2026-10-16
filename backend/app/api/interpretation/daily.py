@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, Header, status
+from fastapi import APIRouter, Depends, HTTPException, Header, Query, status
 from sqlalchemy.orm import Session
 from typing import Optional
 from app.core.database import get_db
@@ -149,6 +149,22 @@ async def get_daily_guidance_week(date: Optional[str] = None,
         print(f"[ERROR] Semana da orientação diária: {e}")
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
                             detail="Não foi possível calcular a semana.")
+
+
+@router.get("/daily-guidance/calendar")
+async def get_daily_guidance_calendar(days: int = Query(35, ge=7, le=60),
+                                      user: User = Depends(require_user),
+                                      db: Session = Depends(get_db)):
+    """Notas por tema dos próximos `days` dias (até 60), para o calendário mensal."""
+    from app.services.daily_guidance_service import today_for, week_overview
+
+    chart = _primary_chart(db, user)
+    try:
+        return {"start": today_for().isoformat(), "days": week_overview(chart, today_for(), days)}
+    except Exception as e:
+        print(f"[ERROR] Calendário da orientação diária: {e}")
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                            detail="Não foi possível calcular o calendário.")
 
 
 class GuidanceFeedback(BaseModel):

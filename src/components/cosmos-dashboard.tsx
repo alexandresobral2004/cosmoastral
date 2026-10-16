@@ -27,6 +27,7 @@ import { BestTimingSection } from './best-timing-section';
 import { DailyGuidanceCard } from './daily-guidance-card';
 import { DailyGuidanceWeek } from './daily-guidance-week';
 import { DailyEmailToggle } from './daily-email-toggle';
+import { DailyGuidanceCalendar } from './daily-guidance-calendar';
 
 // Componente de Menu de Configurações
 interface SettingsMenuProps {
@@ -734,6 +735,7 @@ export const CosmosDashboard = ({ userData, onViewInterpretation, onLogout }: Co
           {/* ===== ORIENTAÇÃO DO DIA (astrologia + numerologia) ===== */}
           <DailyGuidanceCard onMercuryRetrograde={setMercuryRetrograde} />
           <DailyGuidanceWeek />
+          <DailyGuidanceCalendar />
           <DailyEmailToggle />
 
           {/* ===== INSIGHTS DE HOJE (GRID 4 CARDS) ===== */}

@@ -36,7 +36,7 @@ NUMBER_THEMES: Dict[int, Dict[str, float]] = {
 ASPECT_VALUE = {"trígono": 1.0, "sextil": 0.7, "quadratura": -0.7, "oposição": -0.8, "conjunção": 0.0}
 PLANET_WEIGHT = {"Júpiter": 0.6, "Saturno": 0.6, "Urano": 0.5, "Netuno": 0.4, "Plutão": 0.5,
                  "Marte": 0.5, "Vênus": 0.5, "Mercúrio": 0.4, "Sol": 0.5, "Lua": 0.3}
-CONJUNCTION_VALUE = {"Júpiter": 0.7, "Vênus": 0.6, "Sol": 0.3, "Mercúrio": 0.2,
+CONJUNCTION_VALUE = {"Lua": 0.2, "Júpiter": 0.7, "Vênus": 0.6, "Sol": 0.3, "Mercúrio": 0.2,
                      "Marte": -0.3, "Saturno": -0.4, "Urano": -0.3, "Netuno": -0.2, "Plutão": -0.3}
 # Tema afetado pelo ponto natal tocado.
 NATAL_THEME = {"Sol": "energia", "Lua": "emocao", "Mercúrio": "comunicacao", "Vênus": "amor",
@@ -97,7 +97,8 @@ def transit_effect(transit: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     if planet == "Júpiter" and value < 0:
         value *= 0.5  # Júpiter amplia, mesmo na tensão
     orb = transit.get("orb")
-    falloff = 1.0 if orb is None else max(0.0, 1 - abs(float(orb)) / 8.0)
+    scale = float(transit.get("max_orb") or 8.0)  # trânsitos rápidos têm orbe máximo menor
+    falloff = 1.0 if orb is None else max(0.0, 1 - abs(float(orb)) / scale)
     strength = PLANET_WEIGHT.get(planet, 0.4) * falloff
     return {"planet": planet, "aspect": aspect, "natal": natal, "orb": orb,
             "theme": NATAL_THEME.get(natal, "energia"),
