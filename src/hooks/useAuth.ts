@@ -95,6 +95,9 @@ export function useAuth() {
             name: userInfo.name,
             hasCompletedOnboarding: false,
           });
+          // Logado, mas sem mapa: a página /onboarding/google abre com um hook novo, sem o estado
+          // que o login deixou. Recupera os dados pela sessão para não devolver a pessoa ao login.
+          setGoogleData((prev) => prev ?? { email: userInfo.email || '', name: userInfo.name || '', googleId: '' });
         }
       } catch (error) {
         console.error('Erro ao verificar autenticação:', error);
@@ -135,20 +138,18 @@ export function useAuth() {
 
   const handleGoogleOnboardingComplete = async (data: GoogleOnboardingData) => {
     try {
-      const response = await apiService.registerUser({
-        email: googleData!.email,
+      // A conta Google já existe (criada no login): grava só o mapa, com a sessão atual.
+      // /register responderia «Email já cadastrado».
+      await apiService.completeOnboarding({
         name: data.name,
-        birth_data: {
-          name: data.name,
-          birth_date: data.birthDate.toISOString().split('T')[0],
-          birth_time: data.birthTime,
-          birth_place: data.birthPlace,
-          latitude: data.coordinates.latitude,
-          longitude: data.coordinates.longitude,
-        },
+        birth_date: data.birthDate.toISOString().split('T')[0],
+        birth_time: data.birthTime,
+        birth_place: data.birthPlace,
+        latitude: data.coordinates.latitude,
+        longitude: data.coordinates.longitude,
       });
 
-      if ('access_token' in response && response.access_token) {
+      {
         const userInfo = await apiService.getCurrentUser();
         const birthChart = await apiService.getUserBirthChart();
 

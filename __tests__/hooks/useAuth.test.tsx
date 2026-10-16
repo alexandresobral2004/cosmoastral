@@ -15,6 +15,7 @@ jest.mock('@/services/api', () => ({
     getCurrentUser: jest.fn(),
     getUserBirthChart: jest.fn(),
     registerUser: jest.fn(),
+    completeOnboarding: jest.fn(),
     logout: jest.fn(),
   },
 }));
@@ -110,6 +111,28 @@ describe('useAuth Hook', () => {
       expect(result.current.authData).toBeTruthy();
       expect(result.current.authData?.hasCompletedOnboarding).toBe(false);
       expect(result.current.userData).toBeNull();
+    });
+
+    it('recovers googleData for a logged-in user without chart (fresh hook on /onboarding/google)', async () => {
+      localStorage.setItem('auth_token', 'test-token');
+
+      (apiService.getCurrentUser as jest.Mock).mockResolvedValueOnce(
+        createMockUser({ email: 'google@example.com', name: 'Google User' })
+      );
+      (apiService.getUserBirthChart as jest.Mock).mockResolvedValueOnce(null);
+
+      const { result } = renderHook(() => useAuth());
+
+      await waitFor(() => {
+        expect(result.current.isCheckingAuth).toBe(false);
+      });
+
+      // Sem isso a página /onboarding/google devolvia a pessoa ao /login em laço
+      expect(result.current.googleData).toEqual({
+        email: 'google@example.com',
+        name: 'Google User',
+        googleId: '',
+      });
     });
   });
 
@@ -285,7 +308,7 @@ describe('useAuth Hook', () => {
   });
 
   describe('handleGoogleOnboardingComplete', () => {
-    it('should register Google user and redirect to dashboard', async () => {
+    it('should complete onboarding of the Google account (not register) and redirect to dashboard', async () => {
       localStorage.setItem('auth_token', 'test-token');
 
       const mockAuthResponse = {
@@ -296,7 +319,7 @@ describe('useAuth Hook', () => {
       const mockUser = createMockUser({ email: 'google@example.com' });
       const mockBirthChart = createMockBirthChart();
 
-      (apiService.registerUser as jest.Mock).mockResolvedValue(mockAuthResponse);
+      (apiService.completeOnboarding as jest.Mock).mockResolvedValue(mockBirthChart);
       (apiService.getCurrentUser as jest.Mock).mockResolvedValue(mockUser);
       (apiService.getUserBirthChart as jest.Mock).mockResolvedValue(
         mockBirthChart
@@ -331,7 +354,10 @@ describe('useAuth Hook', () => {
         await result.current.handleGoogleOnboardingComplete(googleOnboardingData);
       });
 
-      expect(apiService.registerUser).toHaveBeenCalled();
+      expect(apiService.completeOnboarding).toHaveBeenCalledWith(
+        expect.objectContaining({ birth_date: '1990-01-01', birth_time: '12:00', birth_place: 'São Paulo' })
+      );
+      expect(apiService.registerUser).not.toHaveBeenCalled();
       expect(result.current.userData).toBeTruthy();
       expect(result.current.googleData).toBeNull();
       expect(mockRouter.push).toHaveBeenCalledWith('/dashboard');
