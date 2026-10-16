@@ -9,7 +9,7 @@ Status: proposta para decisão · 2026-10-16
 | 1 · Base numerológica | feita (`numerology_cycles.py`, 9 testes) |
 | 2 · Motor de pontuação | feita (`daily_scoring.py`, 13 testes) |
 | 3 · Leitura diária | feita no backend: texto com IA validada e modelo de reserva, cache por dia (`daily_guidance`), endpoints `/api/daily-guidance`, `/week` e `/feedback` |
-| 4 · Tela | cartão «Orientação do dia» no dashboard (mobile first). **Faltam** a visão semanal, o calendário de melhores dias e o cartão por tema com detalhes |
+| 4 · Tela | cartão «Orientação do dia» e visão «Sua semana» (7 dias, melhores dias, atenção) no dashboard, mobile first. **Falta** o calendário mensal e o detalhe por tema |
 | 5 · Engajamento | pendente (e-mail da manhã; depende do Resend verificado) |
 | 6 · Calibração | pendente (a avaliação «foi útil?» já é gravada) |
 | SEO S0 | feita; **não publicar antes** de o `www` apontar para o Railway e a raiz redirecionar |
@@ -18,7 +18,7 @@ Limites conhecidos da primeira versão:
 - Os trânsitos vêm do calculador existente, que só cobre planetas lentos (Júpiter a Plutão) sobre Sol, Lua, Mercúrio, Vênus, Marte e Ascendente. Lua e planetas rápidos ainda não formam aspectos ao mapa natal.
 - Mercúrio retrógrado ainda não é calculado (fica sempre «direto»).
 - O orbe é estimado pela posição do dia dentro da janela do trânsito.
-- O Jev ainda não confere o texto; a barreira atual é o vocabulário fechado (só astros do JSON) e a lista de termos fatalistas.
+- O Jev confere o texto da IA (fiel, inventa, fatalista) além do vocabulário fechado. Reprova pela soma das probabilidades ruins, porque a «confiança» dele mede concentração numa opção só. Sem chave ou com falha, o texto segue só com a barreira de vocabulário.
 - A tabela número↔planeta e os pesos 60/40 usam os valores padrão do plano e esperam sua revisão.
 - Corrigido no caminho: o calculador de trânsitos perdia os trânsitos de Saturno e Netuno ao Ascendente (nome `None` no dicionário).
 

@@ -53,3 +53,14 @@
   .dg-wrap { max-width: 720px; }
   .dg-themes { grid-template-columns: repeat(3, 1fr); }
 }
+
+/* Semana */
+.dg-days { display: flex; gap: 6px; list-style: none; margin: 0; padding: 0; }
+.dg-d { flex: 1; min-width: 0; text-align: center; background: hsl(var(--card)); border: 1px solid hsl(var(--muted-foreground) / 0.2);
+  border-radius: 14px; padding: 8px 0; font-size: 11px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.dg-d b { font-size: 16px; }
+.dg-d-on { background: hsl(var(--foreground)); color: hsl(var(--background)); border-color: hsl(var(--foreground)); }
+.dg-best { justify-content: space-between; align-items: center; }
+.dg-pill { flex: none; font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 999px; }
+.dg-pill-good { background: #e3f6ee; color: #14724c; }
+.dg-pill-warn { background: #fff4d6; color: #8a5e00; }

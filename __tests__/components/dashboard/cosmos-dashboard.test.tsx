@@ -52,6 +52,14 @@ jest.mock('@/components/complete-birth-chart-section', () => ({
   ),
 }));
 
+// Mock dos cartões de orientação diária (têm testes próprios em daily-guidance.test.tsx)
+jest.mock('@/components/daily-guidance-card', () => ({
+  DailyGuidanceCard: () => <div data-testid="daily-guidance-card" />,
+}));
+jest.mock('@/components/daily-guidance-week', () => ({
+  DailyGuidanceWeek: () => <div data-testid="daily-guidance-week" />,
+}));
+
 // Mock do BestTimingSection
 jest.mock('@/components/best-timing-section', () => ({
   BestTimingSection: ({ userData }: any) => (
