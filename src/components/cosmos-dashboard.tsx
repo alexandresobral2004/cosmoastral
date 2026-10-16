@@ -24,6 +24,7 @@ import {
 } from './dashboard-sections';
 import { CompleteBirthChartSection } from './complete-birth-chart-section';
 import { BestTimingSection } from './best-timing-section';
+import { DailyGuidanceCard } from './daily-guidance-card';
 
 // Componente de Menu de Configurações
 interface SettingsMenuProps {
@@ -725,6 +726,9 @@ export const CosmosDashboard = ({ userData, onViewInterpretation, onLogout }: Co
               </div>
             </div>
           </div>
+
+          {/* ===== ORIENTAÇÃO DO DIA (astrologia + numerologia) ===== */}
+          <DailyGuidanceCard />
 
           {/* ===== INSIGHTS DE HOJE (GRID 4 CARDS) ===== */}
           <div className="dashboard-section">

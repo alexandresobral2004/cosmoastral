@@ -286,7 +286,7 @@ def calculate_future_transits(
         'mercury': 'Mercúrio',
         'venus': 'Vênus',
         'mars': 'Marte',
-        'ascendant': None  # Será calculado separadamente
+        'ascendant': 'Ascendente'  # posição calculada separadamente (abaixo)
     }
     
     # Obter ascendente do mapa natal (fonte única)

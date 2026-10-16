@@ -100,3 +100,21 @@ class NumerologyPart(Base):
     dados = Column(Text, nullable=False)  # JSON: descartados, verificado_por_jev, fontes, fontes_chaves, gerado_por
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+
+
+class DailyGuidance(Base):
+    """Orientação diária já calculada para o usuário (uma por dia).
+
+    `input_hash` resume os dados do dia e a versão do texto; quando muda, o texto é refeito.
+    """
+    __tablename__ = "daily_guidance"
+    __table_args__ = (UniqueConstraint("user_id", "date", name="uq_daily_guidance_user_date"),)
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    date = Column(String(10), nullable=False)  # AAAA-MM-DD, no fuso do usuário
+    input_hash = Column(String(64), nullable=False)
+    payload = Column(Text, nullable=False)  # JSON do dia (ciclos, céu, temas)
+    texto = Column(Text, nullable=False)  # JSON {clima, acoes, gerado_por}
+    helpful = Column(Boolean, nullable=True)  # avaliação do usuário (útil / não útil)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())

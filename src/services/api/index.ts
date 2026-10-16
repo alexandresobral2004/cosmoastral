@@ -4,8 +4,10 @@ import { createInterpretationApi } from './interpretation-api';
 import { createNumerologyApi } from './numerology-api';
 import { createSolarReturnApi } from './solar-return-api';
 import { createTransitsApi } from './transits-api';
+import { createDailyGuidanceApi } from './daily-guidance-api';
 
 export * from './types';
+export * from './daily-guidance-api';
 
 /**
  * Fachada única da API: os componentes continuam chamando `apiService.metodo()`,
@@ -19,6 +21,7 @@ export const apiService = {
   ...createTransitsApi(http),
   ...createSolarReturnApi(http),
   ...createNumerologyApi(http),
+  ...createDailyGuidanceApi(http),
 };
 
 export type ApiService = typeof apiService;
