@@ -22,3 +22,13 @@
 .ceu-box { background: hsl(var(--card)); border: 1px solid hsl(var(--muted-foreground) / 0.25); border-radius: 16px; padding: 16px; margin-top: 24px; }
 .ceu-box h2 { margin-top: 0; }
 .ceu-note { font-size: 12px; opacity: .65; margin-top: 24px; }
+
+/* Calculadora de dia pessoal */
+.pdc-form { display: grid; gap: 8px; }
+.pdc-form label { font-weight: 600; font-size: 14px; }
+.pdc-form input { min-height: 48px; font-size: 16px; padding: 0 12px; border-radius: 12px; border: 1px solid hsl(var(--muted-foreground) / 0.4); background: hsl(var(--card)); color: inherit; }
+.pdc-form button.ceu-cta { border: 0; cursor: pointer; font-size: 16px; }
+.pdc-error { color: #b0293f; font-size: 14px; }
+.pdc-card h3 { margin: 0 0 6px; font-size: 17px; }
+.pdc-card p { margin: 6px 0; font-size: 15px; }
+.pdc-help { font-size: 13px !important; opacity: .7; }
