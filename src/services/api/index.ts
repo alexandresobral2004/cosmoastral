@@ -6,6 +6,7 @@ import { createSolarReturnApi } from './solar-return-api';
 import { createTransitsApi } from './transits-api';
 import { createDailyGuidanceApi } from './daily-guidance-api';
 import { createPushApi } from './push-api';
+import { createAdminApi } from './admin-api';
 
 export * from './types';
 export * from './daily-guidance-api';
@@ -24,6 +25,7 @@ export const apiService = {
   ...createNumerologyApi(http),
   ...createDailyGuidanceApi(http),
   ...createPushApi(http),
+  ...createAdminApi(http),
 };
 
 export type ApiService = typeof apiService;

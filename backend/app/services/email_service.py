@@ -110,6 +110,7 @@ def send_email(to: str, subject: str, html: str, headers: dict = None) -> bool:
         print(f"[EMAIL] Falha de rede ao enviar para {to}: {type(e).__name__}: {e}")
         return False
     if response.is_success:
+        print(f"[EMAIL] Enviado '{subject}' para {to} (id {response.json().get('id')})")
         return True
     print(f"[EMAIL] Resend recusou o envio para {to}: HTTP {response.status_code} - {response.text[:300]}")
     return False

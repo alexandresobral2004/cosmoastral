@@ -8,6 +8,9 @@ import { OnboardingData } from '@/components/onboarding';
 jest.mock('@/services/api', () => ({
   apiService: {
     getDailyInfo: jest.fn(),
+    getAdminStatus: jest.fn(),
+    listAdminUsers: jest.fn(),
+    listAdminArticles: jest.fn(),
   },
 }));
 
@@ -141,6 +144,35 @@ describe('CosmosDashboard', () => {
     expect(container.querySelector('.dashboard-planetary-alert')).toBeNull();
     fireEvent.click(screen.getByTestId('daily-guidance-card'));
     expect(container.querySelector('.dashboard-planetary-alert')).not.toBeNull();
+  });
+
+  it('mostra os menus de administração só para administrador e abre a seção dentro do dashboard', async () => {
+    const view = () => renderWithProviders(
+      <CosmosDashboard userData={mockUserData} onViewInterpretation={mockOnViewInterpretation} onLogout={mockOnLogout} />
+    );
+    (apiService.getAdminStatus as jest.Mock).mockResolvedValueOnce(false);
+    const first = view();
+    await waitFor(() => expect(apiService.getAdminStatus).toHaveBeenCalledTimes(1));
+    expect(screen.queryByText('Usuários')).toBeNull();
+    expect(screen.queryByText('Blog (aprovação)')).toBeNull();
+    first.unmount();
+
+    (apiService.getAdminStatus as jest.Mock).mockResolvedValueOnce(true);
+    (apiService.listAdminUsers as jest.Mock).mockResolvedValue({ users: [], total: 0, page: 1, page_size: 25 });
+    view();
+    expect(await screen.findByText('Blog (aprovação)')).toBeInTheDocument();
+    fireEvent.click(await screen.findByText('Usuários'));
+    expect(await screen.findByRole('heading', { name: 'Usuários' })).toBeInTheDocument();
+    expect(apiService.listAdminUsers).toHaveBeenCalled();
+  });
+
+  it('menu de administração some se a consulta falhar', async () => {
+    (apiService.getAdminStatus as jest.Mock).mockRejectedValueOnce(new Error('401'));
+    renderWithProviders(
+      <CosmosDashboard userData={mockUserData} onViewInterpretation={mockOnViewInterpretation} onLogout={mockOnLogout} />
+    );
+    await waitFor(() => expect(apiService.getAdminStatus).toHaveBeenCalled());
+    expect(screen.queryByText('Usuários')).toBeNull();
   });
 
   it('should render dashboard with user data', () => {

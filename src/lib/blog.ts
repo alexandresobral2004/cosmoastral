@@ -10,9 +10,14 @@ export interface BlogArticle extends BlogCard {
 }
 
 export const SITE = 'https://www.cosmoastral.com.br';
-const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+// Navegador: NEXT_PUBLIC_API_URL ou vazio (mesmo site, o proxy /api do Next leva ao backend).
+const PUBLIC_API = process.env.NEXT_PUBLIC_API_URL || '';
+// Servidor do Next (páginas renderizadas no container): fala direto com o backend, nunca com localhost.
+const API = process.env.BACKEND_URL?.replace(/\/$/, '') || PUBLIC_API || 'http://localhost:8000';
 
-export const imageSrc = (url: string | null): string | null => (url ? `${API}${url}` : null);
+export const imageSrc = (url: string | null): string | null => (url ? `${PUBLIC_API}${url}` : null);
+/** Endereço absoluto da imagem, para Open Graph e dados estruturados. */
+export const absoluteImage = (url: string | null): string | null => (url ? `${PUBLIC_API || SITE}${url}` : null);
 
 export async function getBlogList(): Promise<BlogCard[]> {
   try {

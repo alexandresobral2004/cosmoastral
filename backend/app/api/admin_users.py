@@ -1,0 +1,103 @@
+"""Administração de usuários: listar, editar, tornar admin/premium, ativar/desativar e excluir."""
+from typing import List, Optional
+
+from fastapi import APIRouter, Depends, HTTPException, Query
+from pydantic import BaseModel, EmailStr
+from sqlalchemy import func, or_
+from sqlalchemy.orm import Session
+
+from app.api.dependencies import is_admin, is_env_admin, env_admin_emails, require_admin
+from app.core.database import get_db
+from app.models.database import (BirthChart, DailyEmailPref, DailyGuidance, NumerologyPart, PushSubscription, User)
+
+router = APIRouter()
+
+PAGE_SIZE_MAX = 100
+
+
+class UserPatch(BaseModel):
+    name: Optional[str] = None
+    email: Optional[EmailStr] = None
+    is_active: Optional[bool] = None
+    is_admin: Optional[bool] = None
+    is_premium: Optional[bool] = None
+
+
+def _row(u: User) -> dict:
+    return {
+        "id": u.id, "email": u.email, "name": u.name,
+        "is_active": bool(u.is_active), "email_verified": bool(u.email_verified),
+        "is_admin": is_admin(u), "admin_fixed": is_env_admin(u),  # fixo = vem de ADMIN_EMAILS, não se rebaixa pela tela
+        "is_premium": bool(u.is_premium),
+        "created_at": u.created_at.isoformat() if u.created_at else None,
+    }
+
+
+def _get(db: Session, user_id: int) -> User:
+    user = db.query(User).filter(User.id == user_id).first()
+    if not user:
+        raise HTTPException(status_code=404, detail="Usuário não encontrado.")
+    return user
+
+
+@router.get("/admin/users")
+def list_users(search: Optional[str] = None, filter: Optional[str] = Query(None, pattern="^(admin|premium|inativo)$"),
+               page: int = Query(1, ge=1), page_size: int = Query(25, ge=1, le=PAGE_SIZE_MAX),
+               db: Session = Depends(get_db), _=Depends(require_admin)):
+    q = db.query(User)
+    if search and search.strip():
+        like = f"%{search.strip().lower()}%"
+        q = q.filter(or_(func.lower(User.email).like(like), func.lower(func.coalesce(User.name, "")).like(like)))
+    if filter == "premium":
+        q = q.filter(User.is_premium.is_(True))
+    elif filter == "inativo":
+        q = q.filter(User.is_active.is_(False))
+    elif filter == "admin":
+        fixed = list(env_admin_emails())
+        q = q.filter(or_(User.is_admin.is_(True), func.lower(User.email).in_(fixed) if fixed else False))
+    total = q.count()
+    users: List[User] = q.order_by(User.id.desc()).offset((page - 1) * page_size).limit(page_size).all()
+    return {"users": [_row(u) for u in users], "total": total, "page": page, "page_size": page_size}
+
+
+@router.patch("/admin/users/{user_id}")
+def update_user(user_id: int, patch: UserPatch, db: Session = Depends(get_db), admin: User = Depends(require_admin)):
+    user = _get(db, user_id)
+    data = patch.model_dump(exclude_unset=True)
+
+    if data.get("is_admin") is False and is_env_admin(user):
+        raise HTTPException(status_code=400, detail="Este administrador é fixo (ADMIN_EMAILS) e não pode ser rebaixado pela tela.")
+    if user.id == admin.id and (data.get("is_admin") is False or data.get("is_active") is False):
+        raise HTTPException(status_code=400, detail="Você não pode tirar o próprio acesso nem desativar a própria conta.")
+
+    if "email" in data and data["email"] is not None:
+        email = str(data["email"]).strip()
+        clash = db.query(User).filter(func.lower(User.email) == email.lower(), User.id != user.id).first()
+        if clash:
+            raise HTTPException(status_code=400, detail="Já existe outro usuário com este e-mail.")
+        if email.lower() in env_admin_emails() and email.lower() != (user.email or "").lower():
+            raise HTTPException(status_code=400, detail="Este e-mail é reservado a um administrador fixo.")
+        user.email = email
+    if "name" in data:
+        user.name = (data["name"] or "").strip() or None
+    for field in ("is_active", "is_admin", "is_premium"):
+        if data.get(field) is not None:
+            setattr(user, field, bool(data[field]))
+    db.commit()
+    db.refresh(user)
+    return _row(user)
+
+
+@router.delete("/admin/users/{user_id}")
+def delete_user(user_id: int, db: Session = Depends(get_db), admin: User = Depends(require_admin)):
+    user = _get(db, user_id)
+    if user.id == admin.id:
+        raise HTTPException(status_code=400, detail="Você não pode excluir a própria conta por aqui.")
+    if is_env_admin(user):
+        raise HTTPException(status_code=400, detail="Este administrador é fixo (ADMIN_EMAILS) e não pode ser excluído pela tela.")
+    # apaga os dados ligados explicitamente (o SQLite local não aplica ON DELETE CASCADE)
+    for model in (BirthChart, NumerologyPart, DailyGuidance, DailyEmailPref, PushSubscription):
+        db.query(model).filter(model.user_id == user.id).delete(synchronize_session=False)
+    db.delete(user)
+    db.commit()
+    return {"deleted": user_id}

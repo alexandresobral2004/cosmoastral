@@ -1,0 +1,64 @@
+/* Administração dentro do dashboard (blog e usuários). Usa as cores do tema do painel. */
+.adm { max-width: 960px; margin: 0 auto; display: grid; gap: 1rem; color: var(--foreground); }
+.adm-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.adm-title { font-family: var(--font-serif); font-size: 1.75rem; line-height: 1.2; margin: 0; }
+.adm-sub { margin: 0.35rem 0 0; color: var(--muted-foreground); font-size: 0.95rem; }
+.adm-h2 { font-size: 1.15rem; margin: 0.5rem 0 0; }
+.adm-meta { color: var(--muted-foreground); font-size: 0.85rem; }
+.adm-lead { font-size: 1.05rem; color: var(--muted-foreground); }
+.adm-block { display: block; }
+.adm-empty { color: var(--muted-foreground); padding: 1rem 0; list-style: none; }
+
+.adm-btn { min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--card);
+  color: var(--card-foreground); font: inherit; font-size: 0.9rem; cursor: pointer; }
+.adm-btn:hover:not(:disabled) { background: var(--muted); }
+.adm-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.adm-btn-primary { background: #ff8904; border-color: #ff8904; color: #160f24; font-weight: 700; }
+.adm-btn-primary:hover:not(:disabled) { background: #ff9d2e; }
+.adm-btn-danger { color: #dc2626; border-color: #dc262666; }
+
+.adm-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+.adm-tab { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--border); background: transparent;
+  color: var(--foreground); font: inherit; font-size: 0.9rem; cursor: pointer; }
+.adm-tab[aria-selected='true'] { background: var(--primary); color: var(--primary-foreground, #fff); border-color: var(--primary); font-weight: 700; }
+
+.adm-toolbar { display: flex; gap: 8px; flex-wrap: wrap; }
+.adm-input { min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--card);
+  color: var(--card-foreground); font: inherit; width: 100%; box-sizing: border-box; }
+.adm-toolbar .adm-input { flex: 1 1 240px; width: auto; }
+
+.adm-note { background: var(--muted); border-radius: 12px; padding: 0.85rem 1rem; margin: 0; font-size: 0.9rem; line-height: 1.5; }
+.adm-note-status { border-left: 4px solid #ff8904; }
+
+.adm-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.75rem; }
+.adm-item { width: 100%; text-align: left; display: grid; gap: 4px; padding: 0.9rem 1rem; border-radius: 14px; border: 1px solid var(--border);
+  background: var(--card); color: var(--card-foreground); font: inherit; cursor: pointer; }
+.adm-item:hover { background: var(--muted); }
+
+.adm-user { display: grid; gap: 0.85rem; padding: 1rem; border-radius: 16px; border: 1px solid var(--border); background: var(--card);
+  color: var(--card-foreground); }
+.adm-user-main { display: grid; gap: 4px; min-width: 0; }
+.adm-user-name { font-size: 1.05rem; }
+.adm-user-email { overflow-wrap: anywhere; color: var(--muted-foreground); }
+.adm-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+.adm-chip { font-size: 0.75rem; padding: 3px 10px; border-radius: 999px; background: var(--muted); color: var(--muted-foreground); }
+.adm-chip-admin { background: #7c3aed22; color: #7c3aed; font-weight: 700; }
+.adm-chip-premium { background: #ff890422; color: #c2570c; font-weight: 700; }
+.adm-chip-off { background: #dc262622; color: #dc2626; font-weight: 700; }
+.adm-user-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.adm-confirm { display: inline-flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 0.9rem; }
+
+.adm-edit { display: grid; gap: 0.75rem; padding-top: 0.85rem; border-top: 1px solid var(--border); }
+.adm-edit label { display: grid; gap: 4px; font-size: 0.85rem; color: var(--muted-foreground); }
+.adm-check { display: flex !important; align-items: center; gap: 8px; min-height: 44px; }
+.adm-actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 0.5rem 0; }
+
+.adm-article { display: grid; gap: 0.5rem; }
+.adm-cover { width: 100%; max-height: 360px; object-fit: cover; border-radius: 14px; }
+.adm-pager { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+
+@media (min-width: 720px) {
+  .adm-user { grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
+  .adm-user-actions { justify-content: flex-end; max-width: 380px; }
+  .adm-edit { grid-column: 1 / -1; }
+}

@@ -145,3 +145,11 @@ def test_nao_publica_sem_capa(db, monkeypatch):
     monkeypatch.setattr(settings, "ADMIN_EMAILS", "boss@example.com")
     r = TestClient(app).post(f"/api/admin/blog/{art.id}/publish", headers=auth(db, "boss@example.com"))
     assert r.status_code == 422
+
+
+def test_admin_status_diz_se_mostra_o_menu(db, monkeypatch):
+    monkeypatch.setattr(settings, "ADMIN_EMAILS", "Boss@Example.com")
+    client = TestClient(app)
+    assert client.get("/api/admin/status").status_code == 401
+    assert client.get("/api/admin/status", headers=auth(db, "leitor@example.com")).json() == {"is_admin": False}
+    assert client.get("/api/admin/status", headers=auth(db, "boss@example.com")).json() == {"is_admin": True}

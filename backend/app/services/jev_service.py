@@ -106,3 +106,37 @@ def check_daily_text(text: str, facts: str) -> Optional[bool]:
     except Exception as e:  # falha aberta: a validação de vocabulário segue valendo
         logger.warning("Jev indisponível, texto do dia mantido: %s", e)
         return None
+
+
+NAME_QUESTION = {
+    "type": "choice",
+    "instructions": (
+        "O NOME foi digitado num formulário público de mapa numerológico, que usa o nome completo de "
+        "nascimento. Parece um nome de pessoa (de qualquer país ou apelido comum)?"
+    ),
+    "criteria": {
+        "pessoa": "Parece um nome de pessoa.",
+        "lixo": "Teclado aleatório, palavrão, ofensa, nome de empresa ou texto sem sentido como nome.",
+    },
+}
+
+
+def check_name(name: str) -> Optional[bool]:
+    """False quando o Jev, com confiança suficiente, vê lixo no lugar do nome.
+
+    None = não foi possível conferir (sem chave ou falha); quem chama aceita o nome.
+    """
+    if not enabled():
+        return None
+    body = {"state": {"nome": name[:80]}, "model": "jev-latest", "questions": {"nome": NAME_QUESTION}}
+    try:
+        resp = httpx.post(URL, json=body, timeout=5.0,
+                          headers={"Authorization": f"Bearer {settings.TYPESAFE_API_KEY}"})
+        resp.raise_for_status()
+        answer = resp.json()["answers"]["nome"]
+        probs = answer.get("probabilities") or {}
+        logger.info("Jev nome: %s", probs)  # grava as probabilidades para calibrar o limiar com dados reais
+        return not (answer["choice"] == "lixo" and float(answer.get("confidence", 0)) >= MIN_CONFIDENCE)
+    except Exception as e:  # falha aberta: a validação por regex segue valendo
+        logger.warning("Jev indisponível, nome aceito: %s", e)
+        return None

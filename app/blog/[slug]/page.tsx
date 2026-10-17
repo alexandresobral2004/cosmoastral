@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { fmtDate, getBlogArticle, imageSrc, SITE } from '@/lib/blog';
+import { absoluteImage, fmtDate, getBlogArticle, imageSrc, SITE } from '@/lib/blog';
+import { BlogSidebar } from '@/components/blog-sidebar';
+import { ShareButtons } from '@/components/share-buttons';
 import '@/styles/blog.css';
 
 export const dynamic = 'force-dynamic';
@@ -17,7 +19,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description: a.description,
     alternates: { canonical: url },
     openGraph: { title: a.title, description: a.description, url, type: 'article', locale: 'pt_BR',
-      publishedTime: a.published_at ?? undefined, images: a.image_url ? [imageSrc(a.image_url) as string] : undefined },
+      publishedTime: a.published_at ?? undefined, siteName: 'CosmoAstral',
+      images: a.image_url ? [{ url: absoluteImage(a.image_url) as string, alt: a.image_alt ?? a.title }] : undefined },
+    twitter: { card: a.image_url ? 'summary_large_image' : 'summary', title: a.title, description: a.description,
+      images: a.image_url ? [absoluteImage(a.image_url) as string] : undefined },
   };
 }
 
@@ -33,22 +38,26 @@ export default async function ArticlePage({ params }: Props) {
         { '@type': 'ListItem', position: 2, name: 'Blog', item: `${SITE}/blog` },
         { '@type': 'ListItem', position: 3, name: a.title, item: url } ] },
       { '@type': 'Article', headline: a.title, description: a.description, datePublished: a.published_at,
-        mainEntityOfPage: url, inLanguage: 'pt-BR', image: a.image_url ? [imageSrc(a.image_url)] : undefined,
+        mainEntityOfPage: url, inLanguage: 'pt-BR', image: a.image_url ? [absoluteImage(a.image_url)] : undefined,
         author: { '@type': 'Organization', name: 'Equipe CosmoAstral' },
         publisher: { '@type': 'Organization', name: 'CosmoAstral', url: SITE },
         citation: a.origin ? [a.origin.url] : undefined },
     ],
   };
   return (
+    <div className="blog-page">
+    <div className="blog-shell">
+    <BlogSidebar />
     <main className="blog">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <nav aria-label="Navegação estrutural" className="blog-crumb"><Link href="/">CosmoAstral</Link> / <Link href="/blog">Blog</Link> / <span>{a.category}</span></nav>
-      <article>
+      <article className="blog-article">
         <header>
-          <p className="blog-meta">{a.category} · {fmtDate(a.published_at)} · Equipe CosmoAstral</p>
+          <p className="blog-meta"><span className="blog-chip">{a.category}</span>{fmtDate(a.published_at)} · Equipe CosmoAstral</p>
           <h1>{a.title}</h1>
         </header>
         {a.image_url && <img className="blog-cover" src={imageSrc(a.image_url) ?? ''} alt={a.image_alt ?? a.title} />}
+        <ShareButtons url={url} title={a.title} text={a.description} />
         <p className="blog-summary">{a.summary}</p>
         {a.sections.map((s) => (
           <section key={s.titulo}>
@@ -67,8 +76,11 @@ export default async function ArticlePage({ params }: Props) {
           <ul className="blog-sources">{a.sources.map((s) => <li key={s.url}><a href={s.url}>{s.titulo}</a></li>)}</ul>
         )}
         <p className="blog-note">Astrologia e numerologia são tradições simbólicas de autoconhecimento. Elas não preveem fatos nem substituem orientação médica, jurídica ou financeira.</p>
-        <p><Link href="/login">Ver o meu mapa astral e a orientação do dia</Link></p>
+        <ShareButtons url={url} title={a.title} text={a.description} />
+        <Link href="/blog/mapa-astral-gratis" className="blog-cta">Receber meu mini mapa astral grátis por e-mail</Link>
       </article>
     </main>
+    </div>
+    </div>
   );
 }

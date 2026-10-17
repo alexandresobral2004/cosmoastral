@@ -32,6 +32,8 @@ class User(Base):
     # google_id = Column(String, nullable=True, unique=True)  # Google OAuth ID
     is_active = Column(Boolean, default=False)  # Mudar para False até verificação
     email_verified = Column(Boolean, default=False)  # Novo campo
+    is_admin = Column(Boolean, nullable=False, default=False, server_default="false")  # Acesso à administração (além de ADMIN_EMAILS)
+    is_premium = Column(Boolean, nullable=False, default=False, server_default="false")  # Plano premium (marcado pelo administrador)
     verification_code = Column(String, nullable=True)  # Código de verificação
     verification_code_expires = Column(DateTime, nullable=True)  # Expiração do código
     created_at = Column(DateTime(timezone=True), server_default=func.now())
@@ -187,4 +189,28 @@ class PushSubscription(Base):
     auth = Column(String(64), nullable=False)
     user_agent = Column(String(255), nullable=True)
     last_sent = Column(String(10), nullable=True)  # AAAA-MM-DD do último envio
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+
+class ReadingLead(Base):
+    """Lead captado pelos mini mapas gratuitos do blog (astral e numerológico).
+
+    O mapa é a isca e só sai depois que a pessoa confirma o e-mail (confirmed_at). Guardamos quem pediu, de qual mapa e se aceitou receber novidades.
+    Dados de nascimento ficam só no necessário para refazer o cálculo.
+    """
+    __tablename__ = "reading_leads"
+
+    id = Column(Integer, primary_key=True, index=True)
+    email = Column(String(254), index=True, nullable=False)
+    name = Column(String(80), nullable=False)
+    kind = Column(String(20), nullable=False)  # ASTRAL | NUMEROLOGIA
+    birth_date = Column(String(10), nullable=False)  # AAAA-MM-DD
+    birth_time = Column(String(5), nullable=True)
+    birth_place = Column(String(160), nullable=True)
+    latitude = Column(Float, nullable=True)
+    longitude = Column(Float, nullable=True)
+    marketing_consent = Column(Boolean, nullable=False, default=False)
+    source = Column(String(60), nullable=True)  # página de origem, ex.: blog-sidebar
+    email_sent = Column(Boolean, nullable=False, default=False)  # e-mail de confirmação enviado
+    confirmed_at = Column(DateTime(timezone=True), nullable=True)  # só quem confirmou o e-mail é lead
     created_at = Column(DateTime(timezone=True), server_default=func.now())

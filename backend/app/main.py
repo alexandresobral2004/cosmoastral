@@ -80,6 +80,18 @@ try:
     except Exception as e:
         print(f"[MIGRATION] Aviso ao verificar colunas users: {e}")
     
+    # Colunas de permissão (administrador e premium) em users
+    try:
+        user_columns = [col['name'] for col in inspector.get_columns('users')]
+        for column in ('is_admin', 'is_premium'):
+            if column not in user_columns:
+                print(f"[MIGRATION] Adicionando users.{column}...")
+                with engine.connect() as conn:
+                    conn.execute(text(f"ALTER TABLE users ADD COLUMN {column} BOOLEAN NOT NULL DEFAULT false"))
+                    conn.commit()
+    except Exception as e:
+        print(f"[MIGRATION] Aviso ao adicionar colunas de permissão: {e}")
+
     # Verificar se tabela pending_registrations existe
     try:
         tables = inspector.get_table_names()
@@ -270,6 +282,12 @@ try:
     from app.api import blog as blog_api
     app.include_router(blog_api.router, prefix="/api", tags=["blog"])
     print("[STARTUP] ✅ Router blog registrado")
+    from app.api import admin_users as admin_users_api
+    app.include_router(admin_users_api.router, prefix="/api", tags=["admin"])
+    print("[STARTUP] ✅ Router admin de usuários registrado")
+    from app.api import readings as readings_api
+    app.include_router(readings_api.router, prefix="/api", tags=["readings"])
+    print("[STARTUP] ✅ Router dos mini mapas registrado")
 except Exception as e:
     print(f"[STARTUP] ❌ ERRO ao registrar router blog: {e}")
     sys.exit(1)

@@ -48,6 +48,8 @@ class Settings(BaseSettings):
     EMAIL_FROM_NAME: str = "CosmoAstral"
     # Resumo diário por e-mail (opcional): URL pública da API (links de descadastro) e segredo do agendador
     PUBLIC_API_URL: str = "https://api.cosmoastral.com.br"
+    # Endereço público do site (links dos e-mails e da página de confirmação do mini mapa)
+    SITE_URL: str = "https://www.cosmoastral.com.br"
     CRON_SECRET: str = ""
     # Notificações push (Web Push/VAPID). Gere o par com `vapid --gen`; a chave privada só no ambiente.
     VAPID_PUBLIC_KEY: str = ""

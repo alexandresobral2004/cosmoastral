@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, status, Header, BackgroundTasks, Response
 from app.core.auth_cookie import clear_auth_cookie, set_auth_cookie
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 from datetime import datetime, timedelta
 import bcrypt
@@ -917,11 +918,12 @@ def update_user(
     
     if user_update.email:
         # Verificar se email já está em uso por outro usuário
+        # (sem diferenciar maiúsculas: «Boss@x» não pode «clonar» o e-mail de um administrador)
         existing_user = db.query(User).filter(
-            User.email == user_update.email,
+            func.lower(User.email) == str(user_update.email).lower(),
             User.id != current_user.id
         ).first()
-        if existing_user:
+        if existing_user or str(user_update.email).lower() in {e.strip().lower() for e in settings.ADMIN_EMAILS.split(",") if e.strip()}:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="Email já está em uso"

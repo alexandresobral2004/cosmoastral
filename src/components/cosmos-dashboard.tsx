@@ -12,6 +12,8 @@ import { InactivityWarningModal } from './inactivity-warning-modal';
 import { MobileBottomNav } from './mobile-bottom-nav';
 import { PwaPrompts } from './pwa/pwa-prompts';
 import { apiService } from '../services/api';
+import { AdminBlogSection } from './admin/admin-blog-section';
+import { AdminUsersSection } from './admin/admin-users-section';
 import { 
   OverviewSection, 
   PlanetsSection, 
@@ -151,6 +153,7 @@ interface CosmosDashboardProps {
 export const CosmosDashboard = ({ userData, onViewInterpretation, onLogout }: CosmosDashboardProps) => {
   const [activeSection, setActiveSection] = useState('inicio');
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
   const { language, t } = useLanguage();
   const { theme } = useTheme(); // Adicionar acesso ao tema
   
@@ -289,6 +292,20 @@ export const CosmosDashboard = ({ userData, onViewInterpretation, onLogout }: Co
     // Por enquanto, apenas log. Pode ser implementado como navegação para uma seção específica
   };
 
+  // Menu de administração (blog): só aparece para os e-mails em ADMIN_EMAILS
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      try {
+        const admin = await apiService.getAdminStatus();
+        if (alive) setIsAdmin(admin === true);
+      } catch {
+        if (alive) setIsAdmin(false);
+      }
+    })();
+    return () => { alive = false; };
+  }, []);
+
   // Ícone do signo do usuário baseado no signo solar
   const userSunSign = userData.sunSign || 'Áries';
   const UserZodiacIcon = zodiacSigns.find(z => z.name === userSunSign)?.icon || zodiacSigns[0].icon;
@@ -308,6 +325,12 @@ export const CosmosDashboard = ({ userData, onViewInterpretation, onLogout }: Co
     { id: 'casas', label: t('menu', 'houses'), icon: UIIcons.Home },
     { id: 'aspectos', label: t('menu', 'aspects'), icon: UIIcons.Sparkles },
   ];
+  // Administração (só para administradores): seções dentro do próprio dashboard
+  const adminItems = [
+    { id: 'admin-blog', label: 'Blog (aprovação)', icon: UIIcons.FileText },
+    { id: 'admin-usuarios', label: 'Usuários', icon: UIIcons.Shield },
+  ];
+  const sidebarItems: Array<(typeof menuItems)[number]> = isAdmin ? [...menuItems, ...adminItems] : menuItems;
 
   // Abas do rodapé no celular: as quatro seções mais usadas (o resto fica no «Menu»)
   const bottomNavItems = ['inicio', 'mapa-completo', 'mapa-numerologico', 'sinastria']
@@ -556,7 +579,7 @@ export const CosmosDashboard = ({ userData, onViewInterpretation, onLogout }: Co
 
         {/* Navegação */}
         <nav className="dashboard-sidebar-nav">
-          {menuItems.map((item) => (
+          {sidebarItems.map((item) => (
             <button
               key={item.id}
               onClick={() => {
@@ -702,6 +725,10 @@ export const CosmosDashboard = ({ userData, onViewInterpretation, onLogout }: Co
             <BiorhythmsSection userData={userData} onBack={() => setActiveSection('inicio')} />
           ) : activeSection === 'sinastria' ? (
             <SynastrySection userData={userData} onBack={() => setActiveSection('inicio')} />
+          ) : isAdmin && activeSection === 'admin-blog' ? (
+            <AdminBlogSection />
+          ) : isAdmin && activeSection === 'admin-usuarios' ? (
+            <AdminUsersSection />
           ) : (
           <>
           {/* ===== HERO SECTION ===== */}

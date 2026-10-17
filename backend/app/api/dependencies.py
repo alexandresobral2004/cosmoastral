@@ -40,9 +40,22 @@ def llm_rate_limit(user: User = Depends(require_user)) -> None:
         )
 
 
+def env_admin_emails() -> set:
+    return {e.strip().lower() for e in settings.ADMIN_EMAILS.split(",") if e.strip()}
+
+
+def is_env_admin(user: User) -> bool:
+    """Administrador fixo, definido em ADMIN_EMAILS (não pode ser rebaixado pela tela)."""
+    return (user.email or "").lower() in env_admin_emails()
+
+
+def is_admin(user: User) -> bool:
+    """Administrador: e-mail em ADMIN_EMAILS ou marcado como admin pela tela de usuários."""
+    return bool(getattr(user, "is_admin", False)) or is_env_admin(user)
+
+
 def require_admin(user: User = Depends(require_user)) -> User:
     """Exige que o e-mail do usuário esteja em ADMIN_EMAILS (blog: aprovar rascunhos)."""
-    admins = {e.strip().lower() for e in settings.ADMIN_EMAILS.split(",") if e.strip()}
-    if (user.email or "").lower() not in admins:
+    if not is_admin(user):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Acesso restrito.")
     return user
