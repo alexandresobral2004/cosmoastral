@@ -9,7 +9,7 @@
 .cd-meta { font-size: 12px; opacity: .75; margin: 10px 0 0; }
 .cd-h { font-size: 14px; font-weight: 700; margin: 18px 0 6px; }
 .cd-note { font-size: 12px; opacity: .75; margin: 0 0 6px; }
-.cd-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.cd-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; position: relative; /* prende os .cd-sr (absolutos) à rolagem, senão alargam a página */ }
 .cd-table { border-collapse: collapse; font-size: 13px; width: 100%; }
 .cd-table th, .cd-table td { padding: 6px 8px; border-bottom: 1px solid hsl(var(--muted-foreground) / 0.2); text-align: left; white-space: nowrap; }
 .cd-table thead th { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; opacity: .7; }
@@ -69,7 +69,17 @@
 .cd-count { font-size: 12px; font-weight: 600; opacity: .7; white-space: nowrap; }
 .cd-tile dd { margin: 0; font-size: 14px; line-height: 1.6; opacity: .88; }
 
-@media (max-width: 520px) { .cd-card { padding: 18px 16px; } .cd-positions th, .cd-positions td { padding: 10px 6px; } }
+.cd-aspects thead th { opacity: 1; font-size: 15px; text-transform: none; letter-spacing: 0; border-top: 0; }
+.cd-aspects tbody th { position: sticky; left: 0; z-index: 1; background: hsl(var(--card)); }
+
+@media (max-width: 520px) {
+  .cd-card { padding: 18px 16px; }
+  .cd-positions th, .cd-positions td { padding: 10px 4px; }
+  .cd-positions .cd-sym { width: 22px; margin-right: 2px; }
+  /* a etiqueta "retrógrado" vai para baixo da posição, senão a coluna Casa sai da tela */
+  .cd-retro { display: block; width: fit-content; margin: 4px 0 0; }
+  .cd-aspects th, .cd-aspects td { min-width: 36px; }
+}
 .cd-card-aspects { margin-top: 20px; }
 .cd-actions { margin-bottom: 4px; }
 .cd-meta { margin-top: 14px; }

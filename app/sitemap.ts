@@ -9,6 +9,7 @@ import { MetadataRoute } from 'next'
  */
 import { MOON_SIGNS } from '@/content/lua'
 import { getBlogList } from '@/lib/blog'
+import { PERIODOS, SIGNOS, type Periodo } from '@/lib/horoscope'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const articles = await getBlogList()
@@ -47,6 +48,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.6,
     })),
     { url: `${baseUrl}/blog`, lastModified: currentDate, changeFrequency: 'weekly', priority: 0.7 },
+    ...(Object.keys(PERIODOS) as Periodo[]).flatMap((p) => [
+      { url: `${baseUrl}/blog/horoscopo/${p}`, lastModified: currentDate, changeFrequency: 'daily' as const, priority: 0.8 },
+      ...SIGNOS.map((s) => ({ url: `${baseUrl}/blog/horoscopo/${p}/${s.slug}`, lastModified: currentDate,
+        changeFrequency: 'daily' as const, priority: 0.7 })),
+    ]),
     ...articles.map((a) => ({
       url: `${baseUrl}/blog/${a.slug}`,
       lastModified: a.published_at ? new Date(a.published_at) : currentDate,

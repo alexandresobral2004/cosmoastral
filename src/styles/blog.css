@@ -139,3 +139,31 @@
 .minimap-place > div, .minimap-place div > div { width: 100%; }
 .minimap-place input { width: 100%; min-height: 46px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--bl-line);
   background: rgba(255, 255, 255, .08); color: var(--bl-text); font: inherit; }
+
+/* Horóscopo: abas, grade dos 12 signos e página do signo */
+.hs-head { text-align: center; margin: 8px 0 4px; }
+.hs-tabs { display: flex; justify-content: center; gap: 8px; margin: 14px 0 22px; flex-wrap: wrap; }
+.hs-tab { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid var(--bl-line);
+  color: var(--bl-soft) !important; text-decoration: none; font-weight: 600; }
+.hs-tab:hover, .hs-tab:focus-visible { border-color: var(--bl-gold); color: #fff !important; }
+.hs-tab-on { background: var(--bl-gold); border-color: var(--bl-gold); color: var(--bl-bg) !important; }
+.hs-grid { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 640px) { .hs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .hs-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.hs-card { display: flex; flex-direction: column; gap: 6px; padding: 18px 20px; border: 1px solid var(--bl-line); border-radius: 18px;
+  background: var(--bl-card); text-decoration: none; color: inherit; transition: transform .18s, border-color .18s; }
+.hs-card:hover, .hs-card:focus-visible { transform: translateY(-3px); border-color: var(--bl-gold); }
+.hs-card h2 { margin: 0; font-size: 22px; }
+.hs-card p { margin: 0; font-size: 15px; color: var(--bl-soft); }
+.hs-glyph { color: var(--bl-gold); font-size: 1.1em; }
+.hs-card .hs-glyph { font-size: 30px; line-height: 1; }
+.hs-signs { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; list-style: none; padding: 0; margin: 0 0 12px; }
+.hs-sign { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--bl-line);
+  color: var(--bl-soft) !important; text-decoration: none; font-size: 14px; }
+.hs-sign:hover, .hs-sign:focus-visible { border-color: var(--bl-gold); }
+.hs-sign-on { background: rgba(255, 137, 4, .18); border-color: var(--bl-gold); color: #fff !important; }
+.hs-sign > span:first-child { color: var(--bl-gold); font-size: 18px; }
+@media (max-width: 520px) { .hs-sign-name { display: none; } }
+.hs-article section h2::before { content: "✦"; color: var(--bl-gold); font-size: .6em; margin-right: 10px; vertical-align: middle; }
+.hs-article section p { font-size: 18px; color: var(--bl-soft); margin: 0 0 1em; }
+.hs-tip { margin: 22px 0; padding: 14px 18px; border-left: 3px solid var(--bl-gold); background: var(--bl-card); border-radius: 0 14px 14px 0; color: var(--bl-soft); }

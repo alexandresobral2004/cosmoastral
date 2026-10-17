@@ -218,8 +218,8 @@
 }
 
 .birth-chart-wheel-wrapper {
-  width: 200px;
-  height: 200px;
+  width: min(100%, 340px);
+  aspect-ratio: 1;
   position: relative;
 }
 

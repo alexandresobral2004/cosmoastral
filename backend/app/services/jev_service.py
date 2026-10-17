@@ -140,3 +140,43 @@ def check_name(name: str) -> Optional[bool]:
     except Exception as e:  # falha aberta: a validação por regex segue valendo
         logger.warning("Jev indisponível, nome aceito: %s", e)
         return None
+
+
+HOROSCOPE_QUESTION = {
+    "type": "choice",
+    "instructions": (
+        "O TEXTO é um horóscopo (diário, semanal ou mensal) de um signo solar, com as áreas amor, trabalho, "
+        "emocional, futuro e família, escrito a partir dos DADOS DO PERÍODO (astros, signos, casas e temas das "
+        "casas calculados). Ele fica dentro do que os dados indicam, em tom de tendência e sugestão prática?"
+    ),
+    "criteria": {
+        "fiel": "Só reformula os dados do período em tendências e sugestões práticas, sem certeza nem fatalismo.",
+        "inventa": "Cita astro, aspecto, data, fase da Lua, casa ou fato que não está nos dados, ou contradiz os dados.",
+        "fatalista": "Prevê acidente, doença, perda, fracasso, separação ou diz que o período será ruim; promete resultado "
+                     "certo; ou dá conselho médico, jurídico ou de investimento.",
+    },
+}
+
+
+def check_horoscope(text: str, facts: str) -> Optional[bool]:
+    """True = o Jev aprovou; False = viu invenção ou fatalismo; None = não foi possível conferir (sem chave ou falha).
+
+    Quem chama o horóscopo só publica com True: None não conta como aprovação.
+    """
+    if not enabled():
+        return None
+    body = {
+        "state": {"texto": text[:3500], "dados_do_periodo": facts[:6000]},
+        "model": "jev-latest",
+        "questions": {"fidelidade": HOROSCOPE_QUESTION},
+    }
+    try:
+        resp = httpx.post(URL, json=body, timeout=15.0,
+                          headers={"Authorization": f"Bearer {settings.TYPESAFE_API_KEY}"})
+        resp.raise_for_status()
+        probs = resp.json()["answers"]["fidelidade"].get("probabilities") or {}
+        logger.info("Jev horóscopo: %s", probs)
+        return not (probs.get("inventa", 0) + probs.get("fatalista", 0) >= MIN_CONFIDENCE)
+    except Exception as e:
+        logger.warning("Jev indisponível, horóscopo não conferido: %s", e)
+        return None

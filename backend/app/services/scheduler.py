@@ -1,4 +1,4 @@
-"""Agendador interno: e-mail da manhã (todo dia, 10h UTC = 7h em Brasília) e robô de artigos (segunda, 10h UTC).
+"""Agendador interno: e-mail e horóscopo da manhã (todo dia, 10h UTC = 7h em Brasília) e robô de artigos (segunda, 10h UTC).
 
 É uma thread leve, sem dependência nova. Ligue SCHEDULER_ENABLED em UMA instância só. As duas tarefas são
 idempotentes (o e-mail guarda o último envio por usuário; o robô olha a última rodada), então um reinício
@@ -25,6 +25,8 @@ def due_jobs(now: datetime, done: dict) -> list:
         jobs.append("daily_email")
     if done.get("daily_push") != today:
         jobs.append("daily_push")
+    if done.get("horoscope") != today:  # diário, semanal e mensal: a própria rotina só cria o que falta
+        jobs.append("horoscope")
     if now.weekday() == 0 and done.get("blog_round") != today:
         jobs.append("blog_round")
     return jobs
@@ -66,6 +68,23 @@ def run_blog_round_job() -> None:
         db.close()
 
 
+def run_horoscope_job() -> None:
+    from app.core.database import SessionLocal
+    from app.services import jev_service
+    from app.services.ai_provider_service import get_ai_provider
+    from app.services.daily_guidance_service import today_for
+    from app.services.horoscope import pipeline
+
+    provider = get_ai_provider()
+    generate = provider.generate_text if provider and provider.is_available() else None
+    verify = jev_service.check_horoscope  # sem o aval do Jev a edição fica como rascunho
+    db = SessionLocal()
+    try:
+        print(f"[SCHEDULER] Horóscopo: {pipeline.run_all(db, today_for(), generate, verify)}")
+    finally:
+        db.close()
+
+
 def run_daily_push_job() -> None:
     from app.core.database import SessionLocal
     from app.services import jev_service, push_service
@@ -85,7 +104,8 @@ def run_daily_push_job() -> None:
         db.close()
 
 
-JOBS = {"daily_email": run_daily_email_job, "daily_push": run_daily_push_job, "blog_round": run_blog_round_job}
+JOBS = {"daily_email": run_daily_email_job, "daily_push": run_daily_push_job, "horoscope": run_horoscope_job,
+        "blog_round": run_blog_round_job}
 
 
 def _loop(stop: threading.Event, jobs: dict, now_fn: Callable[[], datetime]) -> None:
@@ -110,7 +130,7 @@ def start(jobs: dict = None, now_fn: Callable[[], datetime] = lambda: datetime.n
         return None
     _stop = threading.Event()
     threading.Thread(target=_loop, args=(_stop, jobs or JOBS, now_fn), name="scheduler", daemon=True).start()
-    print("[SCHEDULER] Ligado (e-mail e push da manhã, robô de artigos; 10h UTC)")
+    print("[SCHEDULER] Ligado (e-mail, push e horóscopo da manhã, robô de artigos; 10h UTC)")
     return _stop
 
 

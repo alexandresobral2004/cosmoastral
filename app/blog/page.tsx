@@ -16,10 +16,8 @@ export const metadata: Metadata = {
 // \uFE0E força o símbolo em texto (dourado, via CSS) em vez do emoji colorido do sistema
 const SIGNOS = ['♈', '♉', '♊', '♋', '♌', '♍', '♎', '♏', '♐', '♑', '♒', '♓'].map((g) => `${g}\uFE0E`);
 
-export default async function BlogPage({ searchParams }: { searchParams?: { tipo?: string } }) {
-  const semanal = searchParams?.tipo === 'semana';
-  const todos = await getBlogList();
-  const articles = semanal ? todos.filter((a) => a.kind === 'CEU_SEMANA') : todos;
+export default async function BlogPage() {
+  const articles = await getBlogList();
   return (
     <div className="blog-page">
       <header className="blog-top">
@@ -28,11 +26,10 @@ export default async function BlogPage({ searchParams }: { searchParams?: { tipo
         <h1 className="blog-title">Astrologia e numerologia revelados de forma simples e orientada</h1>
       </header>
       <div className="blog-shell blog-shell-list">
-        <BlogSidebar horoscopoAberto={semanal} />
+        <BlogSidebar />
         <main className="blog">
-          {semanal && <p className="blog-filter">Horóscopo semanal: artigos do céu da semana. <Link href="/blog">Ver todos os artigos</Link></p>}
           {articles.length === 0 ? (
-            <p className="blog-note blog-empty" role="status">☽ {semanal ? 'O céu da semana ainda não foi publicado. Volte em breve.' : 'Os primeiros artigos estão sendo preparados. Volte em breve.'}</p>
+            <p className="blog-note blog-empty" role="status">☽ Os primeiros artigos estão sendo preparados. Volte em breve.</p>
           ) : (
             <div className="blog-grid">
               {articles.map((a, i) => (

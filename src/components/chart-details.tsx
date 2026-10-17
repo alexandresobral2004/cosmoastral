@@ -164,6 +164,17 @@ export const ChartDetails: React.FC<{ data: BirthChartWheelData; userData?: any 
       </p>
       <div className="cd-scroll">
         <table className="cd-table cd-aspects" aria-label="Grade de aspectos entre os astros">
+          <thead>
+            <tr>
+              <td aria-hidden="true" />
+              {items.slice(0, -1).map((col) => (
+                <th key={col.key} scope="col">
+                  {col.key === 'ascendant' || col.key === 'midheaven' ? col.label : symbolOf(col.label)}
+                  <span className="cd-sr"> {col.label}</span>
+                </th>
+              ))}
+            </tr>
+          </thead>
           <tbody>
             {items.map((row, r) => (
               <tr key={row.key}>

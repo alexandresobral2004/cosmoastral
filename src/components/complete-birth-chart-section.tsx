@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { UIIcons } from './ui-icons';
 import { zodiacSigns } from './zodiac-icons';
-import { BirthChartWheel } from './birth-chart-wheel';
+import { BirthChartWheel, BirthChartDetails } from './birth-chart-wheel';
 import { apiService } from '../services/api';
 import { useLanguage } from '../i18n';
 import { OnboardingData } from './onboarding';
@@ -446,7 +446,7 @@ export const CompleteBirthChartSection = ({ userData, onBack }: CompleteBirthCha
             {/* Wheel Preview */}
             <div className="birth-chart-wheel-container">
               <div className="birth-chart-wheel-wrapper">
-                <BirthChartWheel userData={userData} size={280} />
+                <BirthChartWheel userData={userData} size={360} details={false} />
               </div>
             </div>
             
@@ -520,6 +520,7 @@ export const CompleteBirthChartSection = ({ userData, onBack }: CompleteBirthCha
             </div>
           </div>
         </div>
+        <BirthChartDetails userData={userData} />
       </div>
     );
   }
@@ -564,7 +565,7 @@ export const CompleteBirthChartSection = ({ userData, onBack }: CompleteBirthCha
             {/* Wheel Preview */}
             <div className="birth-chart-wheel-container">
               <div className="birth-chart-wheel-wrapper">
-                <BirthChartWheel userData={userData} size={280} />
+                <BirthChartWheel userData={userData} size={360} details={false} />
               </div>
             </div>
             
@@ -638,6 +639,7 @@ export const CompleteBirthChartSection = ({ userData, onBack }: CompleteBirthCha
             </div>
           </div>
         </div>
+        <BirthChartDetails userData={userData} />
 
         {/* Loading State */}
         <div className="birth-chart-sections">
@@ -700,7 +702,7 @@ export const CompleteBirthChartSection = ({ userData, onBack }: CompleteBirthCha
           {/* Wheel Preview */}
           <div className="birth-chart-wheel-container">
             <div className="birth-chart-wheel-wrapper">
-              <BirthChartWheel userData={userData} size={280} />
+              <BirthChartWheel userData={userData} size={360} details={false} />
             </div>
           </div>
           
@@ -774,6 +776,7 @@ export const CompleteBirthChartSection = ({ userData, onBack }: CompleteBirthCha
           </div>
         </div>
       </div>
+      <BirthChartDetails userData={userData} />
 
       {/* Lista de Planetas e Pontos - Cards Expansíveis Individuais */}
         <div className="birth-chart-sections">

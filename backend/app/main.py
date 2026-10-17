@@ -288,6 +288,9 @@ try:
     from app.api import readings as readings_api
     app.include_router(readings_api.router, prefix="/api", tags=["readings"])
     print("[STARTUP] ✅ Router dos mini mapas registrado")
+    from app.api import horoscope as horoscope_api
+    app.include_router(horoscope_api.router, prefix="/api", tags=["horoscope"])
+    print("[STARTUP] ✅ Router do horóscopo registrado")
 except Exception as e:
     print(f"[STARTUP] ❌ ERRO ao registrar router blog: {e}")
     sys.exit(1)

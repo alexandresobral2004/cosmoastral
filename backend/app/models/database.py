@@ -214,3 +214,27 @@ class ReadingLead(Base):
     email_sent = Column(Boolean, nullable=False, default=False)  # e-mail de confirmação enviado
     confirmed_at = Column(DateTime(timezone=True), nullable=True)  # só quem confirmou o e-mail é lead
     created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+
+class Horoscope(Base):
+    """Horóscopo do blog por signo solar: uma edição por (período, signo, chave do período).
+
+    Escrito pela rotina automática (céu calculado + texto barrado por travas e pelo Jev) e publicado na hora;
+    o administrador pode despublicar uma edição.
+    """
+    __tablename__ = "horoscopes"
+    __table_args__ = (UniqueConstraint("period", "sign", "period_key", name="uq_horoscope_edition"),)
+
+    id = Column(Integer, primary_key=True, index=True)
+    period = Column(String(10), nullable=False, index=True)  # DIARIO | SEMANAL | MENSAL
+    sign = Column(String(20), nullable=False, index=True)  # slug: aries, touro...
+    period_key = Column(String(10), nullable=False)  # 2026-10-17 | 2026-W42 | 2026-10
+    period_label = Column(String(30), nullable=False)
+    status = Column(String(20), nullable=False, default="PUBLICADO", index=True)  # PUBLICADO | DESPUBLICADO
+    summary = Column(Text, nullable=False)
+    tip = Column(Text, nullable=False)
+    areas = Column(JSON, nullable=False)  # {amor, trabalho, emocional, futuro, familia}
+    facts = Column(JSON, nullable=True)  # céu calculado que embasou o texto
+    generated_by = Column(String(10), nullable=False, default="ia")  # ia | modelo
+    jev_checked = Column(Boolean, nullable=False, default=False)
+    published_at = Column(DateTime(timezone=True), server_default=func.now())

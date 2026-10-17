@@ -113,9 +113,9 @@ def test_agendador_roda_uma_vez_por_dia_e_o_robo_so_na_segunda():
     seg = datetime(2026, 10, 19, 10, 5, tzinfo=timezone.utc)
     ter = datetime(2026, 10, 20, 10, 5, tzinfo=timezone.utc)
     assert due_jobs(seg_cedo, {}) == []
-    assert due_jobs(seg, {}) == ["daily_email", "daily_push", "blog_round"]
-    assert due_jobs(seg, {"daily_email": "2026-10-19", "daily_push": "2026-10-19", "blog_round": "2026-10-19"}) == []
-    assert due_jobs(ter, {}) == ["daily_email", "daily_push"]
+    assert due_jobs(seg, {}) == ["daily_email", "daily_push", "horoscope", "blog_round"]
+    assert due_jobs(seg, {"daily_email": "2026-10-19", "daily_push": "2026-10-19", "horoscope": "2026-10-19", "blog_round": "2026-10-19"}) == []
+    assert due_jobs(ter, {}) == ["daily_email", "daily_push", "horoscope"]
 
 
 def test_descricao_fora_do_limite_e_refeita_com_frases_inteiras():

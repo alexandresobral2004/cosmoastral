@@ -8,12 +8,12 @@ import { hasData } from '../utils/chart-sheet';
 interface BirthChartWheelProps {
   userData?: any;
   size?: number;
+  /** false: só a roda; os detalhes saem em <BirthChartDetails>, fora da caixa de largura fixa da roda */
+  details?: boolean;
 }
 
-export const BirthChartWheel = ({ userData, size = 400 }: BirthChartWheelProps) => {
+const useWheelData = () => {
   const [data, setData] = useState<BirthChartWheelData | null>(null);
-  const [hoveredPlanet, setHoveredPlanet] = useState<string | null>(null);
-
   useEffect(() => {
     let cancelled = false;
     apiService.getBirthChartWheel().then(result => {
@@ -23,6 +23,17 @@ export const BirthChartWheel = ({ userData, size = 400 }: BirthChartWheelProps) 
       cancelled = true;
     };
   }, []);
+  return data;
+};
+
+export const BirthChartDetails = ({ userData }: { userData?: any }) => {
+  const data = useWheelData();
+  return hasData(data) ? <ChartDetails data={data} userData={userData} /> : null;
+};
+
+export const BirthChartWheel = ({ userData, size = 400, details = true }: BirthChartWheelProps) => {
+  const data = useWheelData();
+  const [hoveredPlanet, setHoveredPlanet] = useState<string | null>(null);
 
   const hovered = data?.planets.find(p => p.name === hoveredPlanet);
 
@@ -55,7 +66,7 @@ export const BirthChartWheel = ({ userData, size = 400 }: BirthChartWheelProps) 
         </div>
       )}
     </div>
-    {hasData(data) && <ChartDetails data={data} userData={userData} />}
+    {details && hasData(data) && <ChartDetails data={data} userData={userData} />}
     </>
   );
 };

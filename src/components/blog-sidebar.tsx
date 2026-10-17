@@ -1,9 +1,9 @@
 import Link from 'next/link';
 
 const HOROSCOPO = [
-  { href: '/ceu-de-hoje', label: 'Diário' },
-  { href: '/blog?tipo=semana', label: 'Semanal' },
-  { href: '/lua/fases', label: 'Mensal' },
+  { href: '/blog/horoscopo/diario', label: 'Diário' },
+  { href: '/blog/horoscopo/semanal', label: 'Semanal' },
+  { href: '/blog/horoscopo/mensal', label: 'Mensal' },
 ];
 
 /** Menu lateral do blog (servidor, sem JavaScript): o submenu do horóscopo usa <details>. */
@@ -12,6 +12,11 @@ export function BlogSidebar({ horoscopoAberto = false }: { horoscopoAberto?: boo
     <aside className="blog-side">
       <nav aria-label="Menu do blog">
         <ul className="blog-side-list">
+          <li>
+            <Link href="/blog" className="blog-side-link">
+              <span className="blog-side-glyph" aria-hidden="true">⌂&#xFE0E;</span>Home
+            </Link>
+          </li>
           <li>
             <Link href="/blog/mapa-astral-gratis" className="blog-side-link">
               <span className="blog-side-glyph" aria-hidden="true">✦</span>Mapa Astral

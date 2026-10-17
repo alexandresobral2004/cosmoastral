@@ -17,6 +17,7 @@ jest.mock('@/components/birth-chart-wheel', () => ({
   BirthChartWheel: ({ userData }: { userData: any }) => (
     <div data-testid="birth-chart-wheel">Birth Chart Wheel</div>
   ),
+  BirthChartDetails: () => <div data-testid="birth-chart-details">Birth Chart Details</div>,
 }));
 
 // Mock do generateBirthChartPDF
