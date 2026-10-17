@@ -104,6 +104,25 @@ class NumerologyPart(Base):
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
 
+class UserInterpretation(Base):
+    """Interpretação de IA guardada por usuário, tipo e idioma (ex.: nodos lunares).
+
+    `input_hash` resume os dados do mapa usados; a IA só roda de novo quando ele muda.
+    """
+    __tablename__ = "user_interpretations"
+    __table_args__ = (UniqueConstraint("user_id", "kind", "language", name="uq_user_interpretation"),)
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    kind = Column(String(40), nullable=False)
+    language = Column(String(5), nullable=False)
+    input_hash = Column(String(64), nullable=False)
+    texto = Column(Text, nullable=False)
+    generated_by = Column(String(40))
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+
+
 class DailyGuidance(Base):
     """Orientação diária já calculada para o usuário (uma por dia).
 

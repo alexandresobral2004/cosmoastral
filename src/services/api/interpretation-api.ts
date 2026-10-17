@@ -1,6 +1,38 @@
 import type { HttpClient } from './http-client';
 
+export interface SavedInterpretation {
+  found: boolean;
+  interpretation?: string;
+  generated_by?: string;
+  saved?: boolean;
+}
+
 export const createInterpretationApi = (http: HttpClient) => ({
+  /** Interpretação já salva no banco para estes dados (sem IA). */
+  async lookupSavedInterpretation(params: {
+    kind: string;
+    language: string;
+    input: Record<string, unknown>;
+  }): Promise<SavedInterpretation> {
+    return await http.request('/api/interpretation/saved/lookup', {
+      method: 'POST',
+      body: JSON.stringify(params),
+    });
+  },
+
+  /** Gera com a IA e salva; se já estava salva para estes dados, devolve a salva. */
+  async generateSavedInterpretation(params: {
+    kind: string;
+    language: string;
+    input: Record<string, unknown>;
+    custom_query: string;
+  }): Promise<SavedInterpretation> {
+    return await http.request('/api/interpretation/saved/generate', {
+      method: 'POST',
+      body: JSON.stringify(params),
+    }, 60000);
+  },
+
   async getInterpretation(params: {
     planet?: string;
     sign?: string;

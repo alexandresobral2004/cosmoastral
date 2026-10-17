@@ -48,6 +48,29 @@ export const LunarNodesSection = ({ userData, onBack }: LunarNodesSectionProps) 
         const chironDataEn = chironSign ? `\n- Chiron in ${chironSign} ${chironDegree}° (Level 4 - The Wounded Healer)` : '';
         const chironWoundEn = chironSign ? ` Where is the wound (Chiron in ${chironSign})?` : '';
         const chironGiftEn = chironSign ? " How to transform Chiron's wound into healing gift?" : '';
+
+        // O mapa não muda: a IA só roda na 1ª vez (ou se estes dados mudarem). `v` = versão do prompt;
+        // aumente-a quando o texto do prompt mudar e a leitura precisar ser refeita.
+        const savedRequest = {
+          kind: 'lunar_nodes',
+          language,
+          input: {
+            v: 1,
+            name: userData.name,
+            sun: userData.sunSign,
+            moon: userData.moonSign,
+            asc: userData.ascendant,
+            north: [northNode, northNodeDegree],
+            south: [southNode, southNodeDegree],
+            saturn: [saturnSign, saturnDegree],
+            chiron: chironSign ? [chironSign, chironDegree] : null,
+          },
+        };
+        const saved = await apiService.lookupSavedInterpretation(savedRequest);
+        if (saved.found && saved.interpretation) {
+          setInterpretation(saved.interpretation);
+          return;
+        }
         setIsLoading(true);
         
         // Prompt Mestre com hierarquia de corpos celestes
@@ -137,11 +160,11 @@ Structure in three blocks:
 Write the complete analysis for ${userData.name}, with 2-3 paragraphs per section.
 `;
 
-        const result = await apiService.getInterpretation({
+        const result = await apiService.generateSavedInterpretation({
+          ...savedRequest,
           custom_query: language === 'pt' ? promptPt : promptEn,
-          use_groq: true,
         });
-        setInterpretation(result.interpretation);
+        setInterpretation(result.interpretation ?? '');
       } catch (error) {
         console.error('Erro ao buscar interpretação:', error);
         setInterpretation(
