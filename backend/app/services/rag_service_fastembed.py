@@ -415,7 +415,34 @@ class RAGServiceFastEmbed:
             print("[RAG-FastEmbed] Índice não carregado; tentando recarregar do disco...")
             if self.load_index():
                 self.load_learned_documents()
-        return self.search(query, top_k=top_k, expand_query=True, category=category)
+        results = self.search(query, top_k=top_k, expand_query=True, category=category)
+        return self._add_english_results(query, results, top_k, category)
+
+    def _add_english_results(self, query: str, results: List[Dict[str, Any]], top_k: int, category: Optional[str]):
+        """Livros em inglês só aparecem em buscas em inglês: repete a busca com os termos em inglês e junta."""
+        if category == 'numerology':
+            return results
+        from app.services.query_translation import to_english_query
+        english = to_english_query(query)
+        if not english:
+            return results
+        try:
+            extra = self.search(english, top_k=top_k, expand_query=False, category=category)
+        except Exception as e:
+            print(f"[RAG-FastEmbed] Busca em inglês falhou ({e}); mantendo só a busca original")
+            return results
+        def chave(r):
+            return (r.get('source'), r.get('page'), (r.get('text') or '')[:80])
+
+        # Os guias em português tendem a ter nota um pouco maior; sem cota, os livros em inglês nunca entrariam.
+        cota = max(2, top_k // 3)
+        do_ingles = sorted(extra, key=lambda x: x.get('score', 0), reverse=True)[:cota]
+        escolhidos, vistos = [], set()
+        for r in do_ingles + sorted(results, key=lambda x: x.get('score', 0), reverse=True):
+            if chave(r) not in vistos and len(escolhidos) < top_k:
+                vistos.add(chave(r))
+                escolhidos.append(r)
+        return sorted(escolhidos, key=lambda x: x.get('score', 0), reverse=True)
 
     def load_index(self) -> bool:
         """Carrega o índice do disco."""
