@@ -25,9 +25,11 @@ except ImportError:  # PyPDF2 é o que a imagem do backend traz
     from PyPDF2 import PdfReader
 
 
-def book_chunks(pdf: Path, fonte: str, categoria: str, service) -> list:
+def book_chunks(pdf: Path, fonte: str, categoria: str, service, deslocamento: int = 0) -> list:
     chunks = []
     for numero, page in enumerate(PdfReader(str(pdf)).pages, start=1):
+        # Página IMPRESSA = página do PDF - deslocamento (capa e sumário). Antes do deslocamento, mantém a do PDF.
+        impressa = numero - deslocamento if numero > deslocamento else numero
         text = service._clean_text(page.extract_text() or "")
         for trecho in _chunk_text(text, chunk_size=1000, chunk_overlap=200) if text else []:
             if len(trecho.strip()) > 50:
@@ -36,8 +38,9 @@ def book_chunks(pdf: Path, fonte: str, categoria: str, service) -> list:
                     "source": fonte,
                     "file_type": "pdf",
                     "category": categoria,
-                    "page": numero,  # página do PDF
-                    "metadata": {"source": fonte, "file_type": "pdf", "category": categoria, "arquivo": pdf.name},
+                    "page": impressa,  # é a que aparece nas citações
+                    "metadata": {"source": fonte, "file_type": "pdf", "category": categoria, "arquivo": pdf.name,
+                                 "pagina_pdf": numero},
                 })
     return chunks
 
@@ -47,6 +50,8 @@ def main() -> int:
     ap.add_argument("pdf", type=Path)
     ap.add_argument("--fonte", required=True, help='Nome mostrado nas citações, ex.: "Woolfolk - The Only Astrology Book You\'ll Ever Need"')
     ap.add_argument("--categoria", default="astrology", choices=["astrology", "numerology"])
+    ap.add_argument("--deslocamento", type=int, default=0,
+                    help="Páginas do PDF antes da página 1 impressa (Woolfolk: 15). Sem isso, a citação aponta a página errada.")
     args = ap.parse_args()
 
     service = get_rag_service()
@@ -55,7 +60,7 @@ def main() -> int:
         return 1
     antes = len(service.documents)
 
-    novos = book_chunks(args.pdf, args.fonte, args.categoria, service)
+    novos = book_chunks(args.pdf, args.fonte, args.categoria, service, args.deslocamento)
     if not novos:
         print("Nenhum texto extraído do PDF (talvez seja imagem); nada foi alterado.")
         return 1
