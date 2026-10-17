@@ -409,6 +409,14 @@ class RAGServiceFastEmbed:
         
         print(f"[RAG-FastEmbed] Índice salvo em {self.index_path}")
     
+    def _search_recovering_index(self, query: str, top_k: int, category: Optional[str]) -> List[Dict[str, Any]]:
+        """Busca; se o índice não estiver carregado (singleton que falhou ao subir), recarrega uma vez e repete."""
+        if HAS_FASTEMBED and self.embedding_model is not None and (not self.documents or self.embeddings_matrix is None):
+            print("[RAG-FastEmbed] Índice não carregado; tentando recarregar do disco...")
+            if self.load_index():
+                self.load_learned_documents()
+        return self.search(query, top_k=top_k, expand_query=True, category=category)
+
     def load_index(self) -> bool:
         """Carrega o índice do disco."""
         if not HAS_FASTEMBED:
@@ -956,10 +964,12 @@ INSTRUÇÕES:
         
         # Buscar documentos relevantes
         results = []
+        search_error: Optional[str] = None
         try:
-            results = self.search(query, top_k=top_k, expand_query=True, category=category)
+            results = self._search_recovering_index(query, top_k=top_k, category=category)
             print(f"[RAG-FastEmbed] Busca retornou {len(results)} resultados para query: {query[:100]} (categoria: {category})")
         except Exception as e:
+            search_error = str(e)
             print(f"[RAG-FastEmbed] Erro na busca: {e}")
         
         # Fallback para base local se não houver resultados
@@ -1002,6 +1012,14 @@ INSTRUÇÕES:
         ])
         
         if not interpretation_text or len(interpretation_text.strip()) < 50:
+            if search_error:
+                # Falha da busca (ex.: índice não carregou) não é "tema sem conteúdo": avisa para tentar de novo.
+                return {
+                    'interpretation': "A base de conhecimento está indisponível no momento. Tente novamente em instantes.",
+                    'sources': [],
+                    'query_used': query,
+                    'generated_by': 'error'
+                }
             return {
                 'interpretation': "Não foi possível encontrar informações suficientes sobre este tema na base de conhecimento.",
                 'sources': [],
