@@ -18,22 +18,36 @@ export const LunarNodesSection = ({ userData, onBack }: LunarNodesSectionProps) 
   const [isLoading, setIsLoading] = useState(true);
 
   // Dados dos nodos (reais do mapa do usuário)
-  const northNode = userData.northNodeSign || 'Virgem';
-  const southNode = userData.southNodeSign || 'Peixes';
+  // Sem valor de reserva: dado ausente não pode virar signo inventado na interpretação.
+  const northNode = userData.northNodeSign || '';
+  const southNode = userData.southNodeSign || '';
   const northNodeDegree = userData.northNodeDegree ? Math.floor(userData.northNodeDegree) : 0;
   const southNodeDegree = userData.southNodeDegree ? Math.floor(userData.southNodeDegree) : 0;
   
   // Saturno do usuário (importante para karma e desafios)
-  const saturnSign = userData.saturnSign || 'Capricórnio';
+  const saturnSign = userData.saturnSign || '';
   const saturnDegree = userData.saturnDegree ? Math.floor(userData.saturnDegree) : 0;
   
   // Quíron - a ferida do curador
-  const chironSign = userData.chironSign || 'Áries';
+  const chironSign = userData.chironSign || '';
   const chironDegree = userData.chironDegree ? Math.floor(userData.chironDegree) : 0;
 
+  // Nodos e Saturno são obrigatórios; Quíron é opcional e sai do texto quando falta.
+  const hasNodesData = Boolean(northNode && southNode && saturnSign);
+
   useEffect(() => {
+    if (!hasNodesData) {
+      setIsLoading(false);
+      return;
+    }
     const fetchInterpretation = async () => {
       try {
+        const chironDataPt = chironSign ? `\n- Quíron em ${chironSign} ${chironDegree}° (Nível 4 - O Curador Ferido)` : '';
+        const chironWoundPt = chironSign ? ` Onde está a ferida (Quíron em ${chironSign})?` : '';
+        const chironGiftPt = chironSign ? ' Como transformar a ferida de Quíron em dom de cura?' : '';
+        const chironDataEn = chironSign ? `\n- Chiron in ${chironSign} ${chironDegree}° (Level 4 - The Wounded Healer)` : '';
+        const chironWoundEn = chironSign ? ` Where is the wound (Chiron in ${chironSign})?` : '';
+        const chironGiftEn = chironSign ? " How to transform Chiron's wound into healing gift?" : '';
         setIsLoading(true);
         
         // Prompt Mestre com hierarquia de corpos celestes
@@ -62,8 +76,7 @@ Você é o COSMOS ASTRAL, uma engine astrológica avançada. Sua função é ger
 - Ascendente em ${userData.ascendant} (Nível 1 - Identidade Projetada)
 - Nodo Norte em ${northNode} ${northNodeDegree}° (Nível 3 - Missão de Vida)
 - Nodo Sul em ${southNode} ${southNodeDegree}° (Nível 3 - Bagagem de Vidas Passadas)
-- Saturno em ${saturnSign} ${saturnDegree}° (Nível 3 - Mestre Kármico, Estrutura)
-- Quíron em ${chironSign} ${chironDegree}° (Nível 4 - O Curador Ferido)
+- Saturno em ${saturnSign} ${saturnDegree}° (Nível 3 - Mestre Kármico, Estrutura)${chironDataPt}
 
 **SEÇÃO: CARMA, DESAFIOS E EVOLUÇÃO (A MISSÃO DA ALMA)**
 
@@ -71,9 +84,9 @@ Estruture em três blocos:
 
 **PASSADO/KARMA:** Analise o Nodo Sul em ${southNode} como zona de conforto e padrões trazidos. Como isso se conecta com Saturno em ${saturnSign}?
 
-**PRESENTE/ESSÊNCIA:** Como a combinação Sol em ${userData.sunSign}, Lua em ${userData.moonSign} e Ascendente em ${userData.ascendant} cria tensões ou harmonias com o eixo nodal? Onde está a ferida (Quíron em ${chironSign})?
+**PRESENTE/ESSÊNCIA:** Como a combinação Sol em ${userData.sunSign}, Lua em ${userData.moonSign} e Ascendente em ${userData.ascendant} cria tensões ou harmonias com o eixo nodal?${chironWoundPt}
 
-**FUTURO/EVOLUÇÃO:** O que o Nodo Norte em ${northNode} pede como desafio evolutivo? Como transformar a ferida de Quíron em dom de cura?
+**FUTURO/EVOLUÇÃO:** O que o Nodo Norte em ${northNode} pede como desafio evolutivo?${chironGiftPt}
 
 **EXEMPLO DE PROFUNDIDADE:**
 "Seu Nodo Sul em Libra indica que você se definiu através dos outros. Seu desafio kármico (Nodo Norte em Áries) é aprender a bancar suas vontades sozinho. Quíron em Gêmeos sugere uma ferida na comunicação - talvez você tenha sido silenciado. Mas essa mesma ferida te torna um comunicador extraordinário quando curada. Saturno em Capricórnio avisa: o reconhecimento virá tarde, mas sólido."
@@ -106,8 +119,7 @@ You are COSMOS ASTRAL, an advanced astrological engine. Your function is to gene
 - Ascendant in ${userData.ascendant} (Level 1 - Projected Identity)
 - North Node in ${northNode} ${northNodeDegree}° (Level 3 - Life Mission)
 - South Node in ${southNode} ${southNodeDegree}° (Level 3 - Past Lives Baggage)
-- Saturn in ${saturnSign} ${saturnDegree}° (Level 3 - Karmic Master, Structure)
-- Chiron in ${chironSign} ${chironDegree}° (Level 4 - The Wounded Healer)
+- Saturn in ${saturnSign} ${saturnDegree}° (Level 3 - Karmic Master, Structure)${chironDataEn}
 
 **SECTION: KARMA, CHALLENGES AND EVOLUTION (THE SOUL'S MISSION)**
 
@@ -115,9 +127,9 @@ Structure in three blocks:
 
 **PAST/KARMA:** Analyze the South Node in ${southNode} as comfort zone and brought patterns. How does this connect with Saturn in ${saturnSign}?
 
-**PRESENT/ESSENCE:** How does the combination Sun in ${userData.sunSign}, Moon in ${userData.moonSign} and Ascendant in ${userData.ascendant} create tensions or harmonies with the nodal axis? Where is the wound (Chiron in ${chironSign})?
+**PRESENT/ESSENCE:** How does the combination Sun in ${userData.sunSign}, Moon in ${userData.moonSign} and Ascendant in ${userData.ascendant} create tensions or harmonies with the nodal axis?${chironWoundEn}
 
-**FUTURE/EVOLUTION:** What does the North Node in ${northNode} ask as evolutionary challenge? How to transform Chiron's wound into healing gift?
+**FUTURE/EVOLUTION:** What does the North Node in ${northNode} ask as evolutionary challenge?${chironGiftEn}
 
 **DEPTH EXAMPLE:**
 "Your South Node in Libra indicates you defined yourself through others. Your karmic challenge (North Node in Aries) is learning to stand by your wishes alone. Chiron in Gemini suggests a wound in communication - perhaps you were silenced. But this same wound makes you an extraordinary communicator when healed. Saturn in Capricorn warns: recognition will come late, but solid."
@@ -142,7 +154,7 @@ Write the complete analysis for ${userData.name}, with 2-3 paragraphs per sectio
       }
     };
     fetchInterpretation();
-  }, [language, northNode, southNode, saturnSign, userData]);
+  }, [language, northNode, southNode, saturnSign, chironSign, hasNodesData, userData]);
 
   const NorthIcon = zodiacSigns.find(z => z.name === northNode)?.icon;
   const SouthIcon = zodiacSigns.find(z => z.name === southNode)?.icon;
@@ -170,6 +182,19 @@ Write the complete analysis for ${userData.name}, with 2-3 paragraphs per sectio
         </button>
       </div>
 
+      {!hasNodesData ? (
+        <div className="lunar-nodes-interpretation-card">
+          <h3 className="lunar-nodes-interpretation-title">
+            {language === 'pt' ? 'Mapa sem dados dos nodos' : 'Chart without node data'}
+          </h3>
+          <p className="lunar-nodes-interpretation-loading-text">
+            {language === 'pt'
+              ? 'Seu mapa salvo não tem os Nodos Lunares ou Saturno. Atualize seus dados de nascimento para recalcular o mapa e gerar esta leitura.'
+              : 'Your saved chart has no Lunar Nodes or Saturn. Update your birth data to recalculate the chart and generate this reading.'}
+          </p>
+        </div>
+      ) : (
+      <>
       {/* Nodes, Saturn and Chiron Cards */}
       <div className="lunar-nodes-cards-grid">
         {/* North Node */}
@@ -239,6 +264,7 @@ Write the complete analysis for ${userData.name}, with 2-3 paragraphs per sectio
         </div>
 
         {/* Chiron - A ferida do curador */}
+        {chironSign && (
         <div className="lunar-nodes-card lunar-nodes-card-rose">
           <div className="lunar-nodes-card-header">
             <div className="lunar-nodes-card-icon-container lunar-nodes-card-icon-container-rose">
@@ -259,6 +285,7 @@ Write the complete analysis for ${userData.name}, with 2-3 paragraphs per sectio
               : 'The wound that can become your greatest healing gift'}
           </p>
         </div>
+        )}
       </div>
 
       {/* Interpretation */}
@@ -277,6 +304,8 @@ Write the complete analysis for ${userData.name}, with 2-3 paragraphs per sectio
           <FormattedInterpretation text={interpretation} language={language} />
         )}
       </div>
+      </>
+      )}
     </div>
   );
 };

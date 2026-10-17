@@ -100,9 +100,9 @@ def calculate_chiron(observer) -> float:
 
 
 def calculate_lunar_nodes(observer) -> Dict[str, float]:
-    """Nodos Lunares (médios) pela Swiss Ephemeris. O Nodo Sul é o oposto do Norte."""
+    """Nodos Lunares (verdadeiros, como o mapa principal) pela Swiss Ephemeris. O Nodo Sul é o oposto do Norte."""
     from app.services import ephemeris
-    north = ephemeris.longitude("mean_node", observer.date.datetime())
+    north = ephemeris.longitude("true_node", observer.date.datetime())
     return {"north_node": north, "south_node": (north + 180) % 360}
 
 
