@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!a) return { title: 'Artigo não encontrado', robots: { index: false } };
   const url = `${SITE}/blog/${a.slug}`;
   return {
-    title: `${a.title} | CosmoAstral`,
+    title: a.title,
     description: a.description,
     alternates: { canonical: url },
     openGraph: { title: a.title, description: a.description, url, type: 'article', locale: 'pt_BR',

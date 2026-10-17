@@ -7,7 +7,7 @@ import '@/styles/blog.css';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Blog de astrologia e numerologia | CosmoAstral',
+  title: 'Blog de astrologia e numerologia',
   description: 'Artigos sobre o céu da semana, a Lua, os trânsitos, o mapa astral e a numerologia, com cálculos reais e fontes de referência.',
   alternates: { canonical: `${SITE}/blog` },
   openGraph: { title: 'Blog CosmoAstral', url: `${SITE}/blog`, type: 'website', locale: 'pt_BR' },
