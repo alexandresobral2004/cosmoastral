@@ -95,6 +95,37 @@ def test_checkout_cobra_o_valor_do_catalogo_e_devolve_o_link(db, monkeypatch):
     assert user.plan == "free"  # só o webhook libera o plano
 
 
+def test_checkout_com_cartao_autoriza_e_libera_o_plano_sem_sair_do_site(db, monkeypatch):
+    fake, user = FakeMP(monkeypatch), make_user(db)
+
+    def autorizada(**kw):
+        fake.created.append(kw)
+        return {"id": "pre-123", "status": "authorized", "external_reference": kw["external_reference"],
+                "auto_recurring": {"transaction_amount": float(kw["amount"])}}
+    monkeypatch.setattr(mp, "create_subscription", autorizada)
+
+    r = TestClient(app).post("/api/billing/checkout", json={"plan": "mestre", "card_token_id": "tok-1"}, headers=head(user))
+
+    assert r.status_code == 200
+    assert r.json()["url"] is None and r.json()["status"] == "authorized" and r.json()["plano"]["id"] == "mestre"
+    assert fake.created[0]["card_token_id"] == "tok-1" and fake.created[0]["amount"] == Decimal("59.90")
+    db.refresh(user)
+    assert user.plan == "mestre"
+
+
+def test_cartao_recusado_da_402_e_nao_deixa_assinatura(db, monkeypatch):
+    user = make_user(db)
+
+    def recusa(**kw):
+        raise mp.MercadoPagoError("Mercado Pago recusou (400): cc_rejected")
+    monkeypatch.setattr(mp, "create_subscription", recusa)
+
+    r = TestClient(app).post("/api/billing/checkout", json={"plan": "completo", "card_token_id": "tok-ruim"}, headers=head(user))
+
+    assert r.status_code == 402 and "cartão" in r.json()["detail"]
+    assert db.query(Subscription).count() == 0
+
+
 def test_checkout_recusa_plano_gratis_desconhecido_e_sem_login(db, monkeypatch):
     FakeMP(monkeypatch)
     user, c = make_user(db), TestClient(app)

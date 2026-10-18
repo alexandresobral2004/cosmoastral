@@ -7,5 +7,6 @@ export { LunarNodesSection } from './lunar-nodes-section';
 export { BiorhythmsSection } from './biorhythms-section';
 export { SynastrySection } from './synastry-section';
 export { ChatSection } from './chat-section';
+export { SubscriptionSection } from './subscription-section';
 export { SolarReturnSection } from '../solar-return-section';
 export { NumerologySection } from '../numerology-section';

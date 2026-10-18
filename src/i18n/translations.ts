@@ -227,6 +227,10 @@ export const translations = {
       pt: 'Pergunte ao mapa',
       en: 'Ask your chart',
     },
+    plans: {
+      pt: 'Planos e assinatura',
+      en: 'Plans and billing',
+    },
     new: {
       pt: 'Novo',
       en: 'New',

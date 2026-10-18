@@ -42,21 +42,28 @@ def _request(method: str, path: str, body: Optional[Dict[str, Any]] = None) -> D
     return response.json()
 
 
-def create_subscription(*, reason: str, amount: Decimal, payer_email: str, external_reference: str) -> Dict[str, Any]:
-    """Cria a assinatura mensal pendente. A resposta traz `id`, `status` e `init_point` (link do checkout)."""
-    return _request("POST", "/preapproval", {
+def create_subscription(*, reason: str, amount: Decimal, payer_email: str, external_reference: str,
+                        card_token_id: Optional[str] = None) -> Dict[str, Any]:
+    """Cria a assinatura mensal. Sem cartão fica `pending` e a resposta traz `init_point` (link do checkout).
+
+    Com `card_token_id` (cartão tokenizado no navegador) nasce `authorized`, sem sair do site.
+    """
+    body: Dict[str, Any] = {
         "reason": reason,
         "external_reference": external_reference,
         "payer_email": payer_email,
         "back_url": back_url(),
-        "status": "pending",
+        "status": "authorized" if card_token_id else "pending",
         "auto_recurring": {
             "frequency": 1,
             "frequency_type": "months",
             "transaction_amount": float(amount),
             "currency_id": "BRL",
         },
-    })
+    }
+    if card_token_id:
+        body["card_token_id"] = card_token_id
+    return _request("POST", "/preapproval", body)
 
 
 def get_subscription(preapproval_id: str) -> Dict[str, Any]:

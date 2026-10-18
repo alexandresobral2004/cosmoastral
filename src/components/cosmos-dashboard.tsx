@@ -25,7 +25,8 @@ import {
   SynastrySection,
   SolarReturnSection,
   NumerologySection,
-  ChatSection
+  ChatSection,
+  SubscriptionSection
 } from './dashboard-sections';
 import { CompleteBirthChartSection } from './complete-birth-chart-section';
 import { BestTimingSection } from './best-timing-section';
@@ -297,6 +298,7 @@ export const CosmosDashboard = ({ userData, onViewInterpretation, onLogout }: Co
     { id: 'revolucao-solar', label: t('menu', 'solarReturn'), icon: UIIcons.Sun },
     { id: 'mapa-numerologico', label: t('menu', 'numerologyMap'), icon: UIIcons.Hash },
     { id: 'chat', label: t('menu', 'chat'), icon: UIIcons.MessageCircle, badge: 'Mestre' },
+    { id: 'assinatura', label: t('menu', 'plans'), icon: UIIcons.Star },
     { id: 'biorritmos', label: t('menu', 'biorhythms'), icon: UIIcons.Activity },
     { id: 'sinastria', label: t('menu', 'synastry'), icon: UIIcons.Heart },
     { id: 'guia-2026', label: t('menu', 'guide2026'), icon: UIIcons.Calendar },
@@ -701,6 +703,8 @@ export const CosmosDashboard = ({ userData, onViewInterpretation, onLogout }: Co
             <NumerologySection userData={userData} onBack={() => setActiveSection('inicio')} />
           ) : activeSection === 'chat' ? (
             <ChatSection onBack={() => setActiveSection('inicio')} />
+          ) : activeSection === 'assinatura' ? (
+            <SubscriptionSection onBack={() => setActiveSection('inicio')} />
           ) : activeSection === 'planetas' ? (
             <PlanetsSection userData={userData} onBack={() => setActiveSection('inicio')} />
           ) : activeSection === 'casas' ? (

@@ -22,6 +22,7 @@ PREAPPROVAL_TOPICS = {"subscription_preapproval", "subscription", "preapproval"}
 
 class CheckoutRequest(BaseModel):
     plan: str
+    card_token_id: Optional[str] = None  # cartão tokenizado no navegador (MercadoPago.js); sem ele, volta o link do checkout
 
 
 def _plan_json(plan) -> Dict[str, Any]:
@@ -74,7 +75,10 @@ def my_plan(user: User = Depends(require_user), db: Session = Depends(get_db)):
 
 @router.post("/checkout")
 def checkout(body: CheckoutRequest, user: User = Depends(require_user), db: Session = Depends(get_db)):
-    """Cria a assinatura pendente e devolve o link do Mercado Pago. O valor vem do catálogo, não do cliente."""
+    """Cria a assinatura. O valor vem do catálogo, não do cliente.
+
+    Com `card_token_id` a cobrança é autorizada aqui mesmo; sem ele, devolve o link do checkout do Mercado Pago.
+    """
     if not is_paid(body.plan):
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Escolha um plano pago.")
     if not mp.enabled():
@@ -88,16 +92,24 @@ def checkout(body: CheckoutRequest, user: User = Depends(require_user), db: Sess
     db.add(sub)
     db.commit()
     try:
-        created = mp.create_subscription(reason=f"CosmoAstral {plan.nome}", amount=plan.preco,
-                                         payer_email=user.email, external_reference=f"sub-{sub.id}")
+        created = mp.create_subscription(reason=f"CosmoAstrologia {plan.nome}", amount=plan.preco,
+                                         payer_email=user.email, external_reference=f"sub-{sub.id}",
+                                         card_token_id=body.card_token_id)
     except mp.MercadoPagoError as e:
         print(f"[BILLING] Falha ao criar assinatura {sub.id}: {e}")
         db.delete(sub)
         db.commit()
+        if body.card_token_id:
+            raise HTTPException(status_code=status.HTTP_402_PAYMENT_REQUIRED,
+                                detail="O cartão não foi aprovado. Confira os dados ou tente outro cartão.")
         raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail="Não foi possível abrir o pagamento. Tente novamente.")
     sub.mp_preapproval_id = str(created["id"])
     db.commit()
-    return {"url": created.get("init_point"), "assinatura_id": sub.id}
+    if body.card_token_id:
+        apply_preapproval(db, created)  # libera o plano já, sem esperar o webhook
+        db.refresh(user)
+        return {"url": None, "assinatura_id": sub.id, "status": sub.status, "plano": _plan_json(plan_of(user))}
+    return {"url": created.get("init_point"), "assinatura_id": sub.id, "status": sub.status}
 
 
 @router.post("/cancel")
