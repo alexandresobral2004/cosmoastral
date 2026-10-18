@@ -71,6 +71,7 @@ services:
         BACKEND_URL: http://backend:8000
         NEXT_PUBLIC_AUTH_MODE: cookie
         NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+        NEXT_PUBLIC_MP_PUBLIC_KEY: ${NEXT_PUBLIC_MP_PUBLIC_KEY:-}
     environment:
       # Em execução: as páginas do blog (renderizadas no servidor do Next) buscam os artigos direto no backend
       - BACKEND_URL=http://backend:8000
