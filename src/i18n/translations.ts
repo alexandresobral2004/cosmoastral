@@ -223,6 +223,10 @@ export const translations = {
       pt: 'Mapa Numerológico',
       en: 'Numerology Map',
     },
+    chat: {
+      pt: 'Pergunte ao mapa',
+      en: 'Ask your chart',
+    },
     new: {
       pt: 'Novo',
       en: 'New',

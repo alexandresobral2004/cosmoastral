@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { ChevronUp } from 'lucide-react';
+import '../styles/scroll-to-top.css';
 
 export const ScrollToTop = () => {
   const [isVisible, setIsVisible] = useState(false);
@@ -38,20 +39,10 @@ export const ScrollToTop = () => {
   return (
     <button
       onClick={scrollToTop}
-      className="fixed bottom-8 right-8 z-[9999] p-3 rounded-full bg-accent hover:bg-accent/80 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-110 backdrop-blur-sm border border-accent/30"
+      className="scroll-top-btn"
       aria-label="Voltar ao topo"
-      style={{ 
-        position: 'fixed',
-        bottom: '2rem',
-        right: '2rem',
-        zIndex: 9999,
-        color: 'var(--background)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center'
-      }}
     >
-      <ChevronUp size={24} style={{ color: 'var(--background)' }} />
+      <ChevronUp size={24} />
     </button>
   );
 };

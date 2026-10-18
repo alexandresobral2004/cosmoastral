@@ -24,7 +24,8 @@ import {
   BiorhythmsSection,
   SynastrySection,
   SolarReturnSection,
-  NumerologySection
+  NumerologySection,
+  ChatSection
 } from './dashboard-sections';
 import { CompleteBirthChartSection } from './complete-birth-chart-section';
 import { BestTimingSection } from './best-timing-section';
@@ -34,11 +35,8 @@ import { DailyEmailToggle } from './daily-email-toggle';
 import { DailyGuidanceCalendar } from './daily-guidance-calendar';
 
 // Componente de Menu de Configurações
-interface SettingsMenuProps {
-  onLogout: () => void;
-}
-
-const SettingsMenu = ({ onLogout }: SettingsMenuProps) => {
+// O botão Sair fica só no menu lateral (dashboard-sidebar-footer)
+const SettingsMenu = () => {
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const { theme, toggleTheme } = useTheme();
@@ -115,25 +113,6 @@ const SettingsMenu = ({ onLogout }: SettingsMenuProps) => {
               </span>
               <span className="dashboard-settings-option-badge">
                 {language === 'pt' ? 'PT' : 'EN'}
-              </span>
-            </button>
-
-            {/* Separador */}
-            <div className="dashboard-settings-separator" />
-
-            {/* Botão Sair */}
-            <button
-              onClick={() => {
-                setIsOpen(false);
-                onLogout();
-              }}
-              className="dashboard-settings-option dashboard-settings-option-danger"
-            >
-              <span className="dashboard-settings-option-icon">
-              <UIIcons.LogOut size={18} className="text-destructive" />
-              </span>
-              <span className="dashboard-settings-option-text" style={{ color: 'hsl(var(--destructive))', fontWeight: '500' }}>
-                {language === 'pt' ? 'Sair' : 'Logout'}
               </span>
             </button>
           </div>
@@ -317,6 +296,7 @@ export const CosmosDashboard = ({ userData, onViewInterpretation, onLogout }: Co
     { id: 'visao-geral', label: t('menu', 'overview'), icon: UIIcons.Eye },
     { id: 'revolucao-solar', label: t('menu', 'solarReturn'), icon: UIIcons.Sun },
     { id: 'mapa-numerologico', label: t('menu', 'numerologyMap'), icon: UIIcons.Hash },
+    { id: 'chat', label: t('menu', 'chat'), icon: UIIcons.MessageCircle, badge: 'Mestre' },
     { id: 'biorritmos', label: t('menu', 'biorhythms'), icon: UIIcons.Activity },
     { id: 'sinastria', label: t('menu', 'synastry'), icon: UIIcons.Heart },
     { id: 'guia-2026', label: t('menu', 'guide2026'), icon: UIIcons.Calendar },
@@ -662,6 +642,14 @@ export const CosmosDashboard = ({ userData, onViewInterpretation, onLogout }: Co
             </div>
           </div>
         </div>
+
+        {/* Sair: fixo no rodapé do menu, sempre à vista (no celular fica acima da barra de abas) */}
+        <div className="dashboard-sidebar-footer">
+          <button type="button" className="dashboard-sidebar-logout" onClick={onLogout}>
+            <UIIcons.LogOut size={20} />
+            <span>{language === 'pt' ? 'Sair' : 'Log out'}</span>
+          </button>
+        </div>
       </aside>
 
       {/* ===== ÁREA PRINCIPAL (com margin-left para sidebar) ===== */}
@@ -695,7 +683,7 @@ export const CosmosDashboard = ({ userData, onViewInterpretation, onLogout }: Co
               </button>
 
               {/* Menu de Configurações */}
-              <SettingsMenu onLogout={onLogout} />
+              <SettingsMenu />
             </div>
           </div>
         </header>
@@ -711,6 +699,8 @@ export const CosmosDashboard = ({ userData, onViewInterpretation, onLogout }: Co
             <SolarReturnSection userData={userData} onBack={() => setActiveSection('inicio')} />
           ) : activeSection === 'mapa-numerologico' ? (
             <NumerologySection userData={userData} onBack={() => setActiveSection('inicio')} />
+          ) : activeSection === 'chat' ? (
+            <ChatSection onBack={() => setActiveSection('inicio')} />
           ) : activeSection === 'planetas' ? (
             <PlanetsSection userData={userData} onBack={() => setActiveSection('inicio')} />
           ) : activeSection === 'casas' ? (

@@ -46,6 +46,9 @@ jest.mock('@/components/dashboard-sections', () => ({
   NumerologySection: ({ userData, onBack }: any) => (
     <div data-testid="numerology-section">Numerology Section</div>
   ),
+  ChatSection: ({ onBack }: any) => (
+    <div data-testid="chat-section">Chat Section</div>
+  ),
 }));
 
 // Mock do CompleteBirthChartSection
@@ -258,7 +261,7 @@ describe('CosmosDashboard', () => {
       // Verificar se o menu está aberto (deve ter opções de tema, idioma, logout)
       const themeOption = screen.queryByText(/Modo Noturno|Dark Mode/);
       const languageOption = screen.queryByText(/Idioma|Language/);
-      const logoutOption = screen.queryByText(/Sair|Logout/);
+      const logoutOption = screen.queryAllByText(/Sair|Logout/)[0];
       
       // Pelo menos uma opção deve estar visível
       expect(themeOption || languageOption || logoutOption).toBeTruthy();
@@ -668,5 +671,42 @@ describe('CosmosDashboard', () => {
     expect(screen.getByText(/CosmoAstral/)).toBeInTheDocument();
     // As posições planetárias devem estar presentes no dashboard
     expect(screen.getByText('Test User')).toBeInTheDocument();
+  });
+
+  describe('Sair e chat no menu', () => {
+    const renderDash = () => {
+      const onLogout = jest.fn();
+      renderWithProviders(
+        <CosmosDashboard userData={mockUserData} onViewInterpretation={jest.fn()} onLogout={onLogout} />
+      );
+      return onLogout;
+    };
+
+    it('mostra o botão Sair fixo no rodapé do menu lateral e ele desconecta', () => {
+      const onLogout = renderDash();
+      const footer = document.querySelector('.dashboard-sidebar-footer') as HTMLElement;
+      expect(footer).toBeInTheDocument();
+      expect(footer.closest('aside')).toHaveClass('dashboard-sidebar');
+      const sair = footer.querySelector('button.dashboard-sidebar-logout') as HTMLElement;
+      expect(sair).toHaveTextContent(/Sair|Log out/);
+      fireEvent.click(sair);
+      expect(onLogout).toHaveBeenCalledTimes(1);
+    });
+
+    it('o Sair existe só no menu lateral: a engrenagem não tem mais Sair', () => {
+      renderDash();
+      const engrenagem = screen.queryByTitle(/Configurações|Settings/) || screen.queryByRole('button', { name: /configurações|settings/i });
+      if (engrenagem) fireEvent.click(engrenagem);
+      expect(document.querySelectorAll('.dashboard-settings-option-danger')).toHaveLength(0);
+      expect(document.querySelectorAll('button.dashboard-sidebar-logout')).toHaveLength(1);
+    });
+
+    it('o chat aparece no menu com a etiqueta Mestre e abre a seção', () => {
+      renderDash();
+      const item = screen.getAllByRole('button', { name: /Pergunte ao mapa|Ask your chart/ })[0];
+      expect(item).toHaveTextContent('Mestre');
+      fireEvent.click(item);
+      expect(screen.getByTestId('chat-section')).toBeInTheDocument();
+    });
   });
 });

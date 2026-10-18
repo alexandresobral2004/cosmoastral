@@ -15,6 +15,8 @@ interface GoogleOnboardingProps {
   name: string;
   onComplete: (data: GoogleOnboardingData) => void | Promise<void>;
   onBack?: () => void;
+  /** Texto do botão do primeiro passo (padrão: Voltar). */
+  backLabel?: string;
 }
 
 export interface GoogleOnboardingData {
@@ -28,7 +30,7 @@ export interface GoogleOnboardingData {
   };
 }
 
-export const GoogleOnboarding = ({ email, name: initialName, onComplete, onBack }: GoogleOnboardingProps) => {
+export const GoogleOnboarding = ({ email, name: initialName, onComplete, onBack, backLabel }: GoogleOnboardingProps) => {
   const { language } = useLanguage();
   const [step, setStep] = useState(1);
   const [name, setName] = useState(initialName || '');
@@ -315,7 +317,7 @@ export const GoogleOnboarding = ({ email, name: initialName, onComplete, onBack 
             ) : onBack && (
               <AstroButton variant="secondary" onClick={onBack} className="flex-1">
                 <UIIcons.ArrowLeft className="mr-2" size={16} />
-                {texts.back}
+                {backLabel || texts.back}
               </AstroButton>
             )}
             {step < 4 ? (

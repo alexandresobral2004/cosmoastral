@@ -11,6 +11,7 @@ export default function DashboardPage() {
   const {
     userData,
     isCheckingAuth,
+    needsBirthData,
     handleViewInterpretation,
     handleLogout,
     setUserData,
@@ -18,9 +19,10 @@ export default function DashboardPage() {
 
   useEffect(() => {
     if (!isCheckingAuth && !userData) {
-      router.push('/login');
+      // Logado sem mapa: o cadastro dos dados é obrigatório antes de usar o sistema
+      router.push(needsBirthData ? '/onboarding/google' : '/login');
     }
-  }, [userData, isCheckingAuth, router]);
+  }, [userData, isCheckingAuth, needsBirthData, router]);
 
   if (isCheckingAuth) {
     return (

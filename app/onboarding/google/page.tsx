@@ -11,6 +11,7 @@ export default function GoogleOnboardingPage() {
   const {
     googleData,
     handleGoogleOnboardingComplete,
+    handleLogout,
     isCheckingAuth,
   } = useAuth();
 
@@ -56,9 +57,8 @@ export default function GoogleOnboardingPage() {
         email={googleData.email}
         name={googleData.name}
         onComplete={handleGoogleOnboardingComplete}
-        onBack={() => {
-          router.push('/login');
-        }}
+        backLabel="Sair"
+        onBack={handleLogout}
       />
     </>
   );

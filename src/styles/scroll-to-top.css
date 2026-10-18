@@ -1,0 +1,8 @@
+/* Botão "voltar ao topo": no celular fica acima da barra de abas (antes cobria as abas) e some no chat (cobria o campo de digitar). */
+.scroll-top-btn { position: fixed; right: 1rem; bottom: 2rem; z-index: 80; display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; padding: 0; border: 1px solid hsl(var(--accent) / 0.3); border-radius: 50%; background: hsl(var(--accent)); color: #fff; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2); cursor: pointer; transition: transform 0.2s ease; }
+.scroll-top-btn:hover { transform: scale(1.08); }
+@media (max-width: 767px) {
+  .scroll-top-btn { right: 0.75rem; bottom: calc(84px + env(safe-area-inset-bottom)); width: 44px; height: 44px; }
+}
+body.chat-open .scroll-top-btn { display: none; }
+@media (prefers-reduced-motion: reduce) { .scroll-top-btn { transition: none; } }

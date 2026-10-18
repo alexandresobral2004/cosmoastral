@@ -263,9 +263,13 @@ export function useAuth() {
     router.push('/');
   };
 
+  // Logado (a sessão vale) mas sem dados de nascimento: só pode cadastrar o mapa ou sair
+  const needsBirthData = !userData && !!authData && !authData.hasCompletedOnboarding;
+
   return {
     userData,
     authData,
+    needsBirthData,
     googleData,
     tempPassword,
     selectedTopic,

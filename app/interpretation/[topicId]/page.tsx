@@ -9,13 +9,13 @@ export default function InterpretationRoutePage() {
   const router = useRouter();
   const params = useParams();
   const topicId = params?.topicId as string;
-  const { userData, isCheckingAuth } = useAuth();
+  const { userData, isCheckingAuth, needsBirthData } = useAuth();
 
   useEffect(() => {
     if (!isCheckingAuth && !userData) {
-      router.push('/login');
+      router.push(needsBirthData ? '/onboarding/google' : '/login');
     }
-  }, [userData, isCheckingAuth, router]);
+  }, [userData, isCheckingAuth, needsBirthData, router]);
 
   if (isCheckingAuth || !userData) {
     return null;

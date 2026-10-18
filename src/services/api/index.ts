@@ -7,9 +7,11 @@ import { createTransitsApi } from './transits-api';
 import { createDailyGuidanceApi } from './daily-guidance-api';
 import { createPushApi } from './push-api';
 import { createAdminApi } from './admin-api';
+import { createChatApi } from './chat-api';
 
 export * from './types';
 export * from './daily-guidance-api';
+export * from './chat-api';
 
 /**
  * Fachada única da API: os componentes continuam chamando `apiService.metodo()`,
@@ -26,6 +28,7 @@ export const apiService = {
   ...createDailyGuidanceApi(http),
   ...createPushApi(http),
   ...createAdminApi(http),
+  ...createChatApi(http),
 };
 
 export type ApiService = typeof apiService;
