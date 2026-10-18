@@ -1,0 +1,120 @@
+{
+  "titulo": "Como ler cada parte do losango",
+  "intro": "O losango junta três coisas: sua data de nascimento (linha do meio), as quatro realizações (círculos laranja, em cima) e os desafios (círculos tracejados, embaixo). Veja o que cada autor diz sobre cada parte e em que idade ela começa e termina.",
+  "aviso": "Os autores não concordam em tudo: o fim de cada realização pode variar cerca de 1 ano entre as obras, e o número e a conta dos desafios mudam de autor para autor. Onde isso acontece, está dito abaixo. Resumos feitos pela equipe; as aspas são trechos curtos das obras.",
+  "partes": [
+    {
+      "id": "base",
+      "titulo": "Mês, dia e ano de nascimento",
+      "onde": "Linha do meio, círculos cinza.",
+      "calculo": "Cada parte da data é somada até sobrar um dígito. No ano entram todos os dígitos: 1996 vira 1+9+9+6 = 25 = 7.",
+      "periodo": "Não têm idade: valem a vida toda, porque vêm da data do nascimento.",
+      "fontes": [
+        { "quem": "Roberto Machado (ABRAN)", "obra": "Numerologia Pitagórica: como interpretar o mapa numerológico natal", "pagina": "p. 53", "pdf": 53,
+          "citacao": "têm de ser escritos e somados todos os dígitos do ano" }
+      ]
+    },
+    {
+      "id": "r1",
+      "titulo": "1ª realização",
+      "onde": "Círculo laranja da esquerda, na segunda linha de cima.",
+      "calculo": "Dia + mês de nascimento.",
+      "periodo": "Começa no nascimento e termina na idade 36 menos o seu Caminho do Destino (ex.: Caminho 4 termina aos 32).",
+      "fontes": [
+        { "quem": "Roberto Machado (ABRAN)", "obra": "Numerologia Pitagórica: como interpretar o mapa numerológico natal", "pagina": "p. 54", "pdf": 54,
+          "citacao": "subtrair de 36 o número do CAMINHO DO DESTINO" },
+        { "quem": "Johann Heyss", "obra": "Iniciação à Numerologia (usa o nome Pináculo)", "pagina": "PDF p. 122", "pdf": 122,
+          "citacao": "idade na qual acaba o Primeiro Pináculo" }
+      ]
+    },
+    {
+      "id": "r2",
+      "titulo": "2ª realização",
+      "onde": "Círculo laranja da direita, na segunda linha de cima.",
+      "calculo": "Dia + ano de nascimento.",
+      "periodo": "Começa quando a 1ª termina e dura 9 anos. A ABRAN conta um ano a mais no início (1 ano + 9); o Heyss conta 9 anos direto.",
+      "fontes": [
+        { "quem": "Roberto Machado (ABRAN)", "obra": "Numerologia Pitagórica: como interpretar o mapa numerológico natal", "pagina": "p. 54", "pdf": 54,
+          "citacao": "some 1 ano ao término da 1a e some mais 9" },
+        { "quem": "Johann Heyss", "obra": "Iniciação à Numerologia", "pagina": "PDF p. 122", "pdf": 122,
+          "citacao": "Sua passagem dura nove anos" }
+      ]
+    },
+    {
+      "id": "r3",
+      "titulo": "3ª realização",
+      "onde": "Círculo laranja do meio.",
+      "calculo": "Soma da 1ª com a 2ª realização.",
+      "periodo": "Começa quando a 2ª termina e também dura 9 anos.",
+      "fontes": [
+        { "quem": "Johann Heyss", "obra": "Iniciação à Numerologia", "pagina": "PDF p. 122", "pdf": 122,
+          "citacao": "dura também nove anos" },
+        { "quem": "Roberto Machado (ABRAN)", "obra": "Numerologia Pitagórica: como interpretar o mapa numerológico natal", "pagina": "p. 54", "pdf": 54,
+          "citacao": "3a Realização = a soma da R1 mais a R2" }
+      ]
+    },
+    {
+      "id": "r4",
+      "titulo": "4ª realização",
+      "onde": "Círculo laranja do topo.",
+      "calculo": "Mês + ano de nascimento.",
+      "periodo": "Começa quando a 3ª termina e vai até o fim da vida.",
+      "fontes": [
+        { "quem": "Roberto Machado (ABRAN)", "obra": "Numerologia Pitagórica: como interpretar o mapa numerológico natal", "pagina": "p. 54", "pdf": 54,
+          "citacao": "do término da 3a até o final da vida" },
+        { "quem": "Johann Heyss", "obra": "Iniciação à Numerologia", "pagina": "PDF p. 123", "pdf": 123,
+          "citacao": "se estende até o fim da vida" }
+      ]
+    },
+    {
+      "id": "d1",
+      "titulo": "1º desafio",
+      "onde": "Círculo tracejado da esquerda.",
+      "calculo": "Diferença entre o mês e o dia de nascimento (sempre o maior menos o menor).",
+      "periodo": "Do nascimento até os 28 anos, segundo a ABRAN.",
+      "fontes": [
+        { "quem": "Regina Maria Azevedo (citando Sandra Kovacs Stein)", "obra": "Numerologia Fácil", "pagina": "p. 25", "pdf": 26,
+          "citacao": "Os desafios são três, dois menores e um maior" },
+        { "quem": "Roberto Machado (ABRAN)", "obra": "Numerologia Pitagórica: como interpretar o mapa numerológico natal", "pagina": "p. 58", "pdf": 58,
+          "citacao": "Do nascimento aos 28 anos" }
+      ]
+    },
+    {
+      "id": "d2",
+      "titulo": "2º desafio",
+      "onde": "Círculo tracejado da direita.",
+      "calculo": "Diferença entre o dia e o ano de nascimento (Regina Azevedo). A ABRAN usa outra conta para o 2º desafio: mês e ano.",
+      "periodo": "A única obra que dá idades é a ABRAN, para a conta dela: dos 29 aos 56 anos. Para a conta usada aqui, as obras consultadas não dizem a idade.",
+      "fontes": [
+        { "quem": "Regina Maria Azevedo (citando Sandra Kovacs Stein)", "obra": "Numerologia Fácil", "pagina": "p. 25", "pdf": 26,
+          "citacao": "O segundo desafio é o resultado da subtração do dia do nascimento" },
+        { "quem": "Roberto Machado (ABRAN)", "obra": "Numerologia Pitagórica: como interpretar o mapa numerológico natal", "pagina": "p. 58", "pdf": 58,
+          "citacao": "Dos 29 aos 56 anos" }
+      ]
+    },
+    {
+      "id": "d3",
+      "titulo": "Desafio principal",
+      "onde": "Círculo tracejado do meio.",
+      "calculo": "Diferença entre o 1º e o 2º desafio.",
+      "periodo": "Segundo a ABRAN, acompanha a pessoa do nascimento até o último instante da vida.",
+      "fontes": [
+        { "quem": "Roberto Machado (ABRAN)", "obra": "Numerologia Pitagórica: como interpretar o mapa numerológico natal", "pagina": "p. 58", "pdf": 58,
+          "citacao": "Do nascimento até o último instante" },
+        { "quem": "Regina Maria Azevedo (citando Sandra Kovacs Stein)", "obra": "Numerologia Fácil", "pagina": "p. 26", "pdf": 27,
+          "citacao": "o mais importante de todos" }
+      ]
+    },
+    {
+      "id": "d4",
+      "titulo": "4º desafio (o de baixo)",
+      "onde": "Círculo tracejado da base.",
+      "calculo": "Diferença entre o mês e o ano de nascimento.",
+      "periodo": "Os livros consultados falam de 3 desafios, não de 4. Essa mesma conta (mês e ano) aparece na ABRAN como o 2º desafio, dos 29 aos 56 anos.",
+      "fontes": [
+        { "quem": "Roberto Machado (ABRAN)", "obra": "Numerologia Pitagórica: como interpretar o mapa numerológico natal", "pagina": "p. 58", "pdf": 58,
+          "citacao": "Dos 29 aos 56 anos" }
+      ]
+    }
+  ]
+}

@@ -39,11 +39,14 @@ describe('Grade', () => {
     expect(screen.getByText(/O que esta parte mostra:/)).toBeInTheDocument();
   });
 
-  it('mostra a progressão com o ano atual em destaque e as letras do nome', () => {
+  it('mostra um ano por linha, com o ano atual em destaque e as letras do nome', () => {
     render(<Grade grade={grade} />);
-    const header = screen.getByRole('columnheader', { name: '2026' });
-    expect(header).toHaveClass('nr-now');
     const table = screen.getAllByRole('table')[1];
+    expect(within(table).getAllByRole('row')).toHaveLength(6); // cabeçalho + 5 anos: nada fica escondido por rolagem
+    const atual = within(table).getByRole('rowheader', { name: /2026/ });
+    expect(atual).toHaveClass('nr-now');
+    expect(atual).toHaveTextContent('este ano');
+    expect(within(table).getByRole('rowheader', { name: '2028' })).toBeInTheDocument();
     expect(within(table).getByText('L/3', { selector: 'td.nr-now' })).toBeInTheDocument();
     const bars = screen.getByRole('list', { name: /quantas letras do nome/i });
     expect(within(bars).getAllByRole('listitem')).toHaveLength(9);
@@ -65,5 +68,37 @@ describe('Grade', () => {
     expect(svg).toHaveAttribute('aria-label', expect.stringContaining('Realização 4: 2, a partir dos 51 anos · 2032'));
     expect(svg).toHaveAttribute('aria-label', expect.not.stringContaining('59'));
     expect(svg).toHaveAttribute('aria-label', expect.stringContaining('Desafios: 1, 1, 0, 0'));
+  });
+
+  it('explica cada círculo do losango com o cálculo, a idade e a fonte', () => {
+    render(<Grade grade={grade} />);
+    expect(screen.getByRole('list', { name: /legenda do losango/i })).toBeInTheDocument();
+    const guia = screen.getByText('Como ler cada parte do losango').closest('details')!;
+    const partes = within(guia).getAllByRole('heading', { level: 5 }).map(h => h.textContent);
+    expect(partes).toEqual(['Mês, dia e ano de nascimento', '1ª realização', '2ª realização', '3ª realização', '4ª realização',
+      '1º desafio', '2º desafio', 'Desafio principal', '4º desafio (o de baixo)']);
+    expect(within(guia).getByText(/subtrair de 36 o número do CAMINHO DO DESTINO/)).toBeInTheDocument();
+    expect(within(guia).getAllByText(/Fonte: Roberto Machado \(ABRAN\)/).length).toBeGreaterThan(3);
+    expect(within(guia).getByText(/os autores não concordam em tudo/i)).toBeInTheDocument();
+  });
+
+  it('toda citação do losango é curta e tem obra e página', () => {
+    const { partes } = require('../../src/content/numerologia/losango.json');
+    for (const parte of partes) {
+      expect(parte.fontes.length).toBeGreaterThan(0);
+      for (const f of parte.fontes) {
+        expect(f.citacao.split(/\s+/).length).toBeLessThanOrEqual(15);
+        expect(f.obra && f.pagina && f.quem).toBeTruthy();
+      }
+    }
+  });
+
+  it('lista a idade em que cada realização começa e termina, fora do desenho', () => {
+    render(<Grade grade={grade} />);
+    const lista = screen.getByRole('list', { name: /idades das realizações/i });
+    const itens = within(lista).getAllByRole('listitem').map(li => li.textContent);
+    expect(itens[0]).toContain('1ª realização');
+    expect(itens[0]).toContain('dos 0 aos 32 anos (1981 a 2013)');
+    expect(itens[3]).toContain('a partir dos 51 anos (2032), até o fim da vida');
   });
 });
