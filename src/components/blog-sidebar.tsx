@@ -35,6 +35,11 @@ export function BlogSidebar({ horoscopoAberto = false }: { horoscopoAberto?: boo
             </details>
           </li>
           <li>
+            <Link href="/guia-astrologia" className="blog-side-link">
+              <span className="blog-side-glyph" aria-hidden="true">☽&#xFE0E;</span>Guia de Astrologia
+            </Link>
+          </li>
+          <li>
             <Link href="/blog/numerologia-gratis" className="blog-side-link">
               <span className="blog-side-glyph" aria-hidden="true">✶</span>Mapa Numerológico
             </Link>

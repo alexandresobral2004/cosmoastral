@@ -1,0 +1,1457 @@
+{
+ "titulo": "Planetas nas 12 casas",
+ "itens": {
+  "sol-casa-1": {
+   "planeta": "Sol",
+   "casa": 1,
+   "resumo": "Forte senso de presença e de imagem pessoal; é um líder natural, mas deve cuidar para não ser dominador.",
+   "citacao": "You are self-conscious, although you may prefer to project a confident image.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html",
+    "lido_em": "2026-10-17",
+    "autoria": "Annie Heese (Cafe Astrology)"
+   }
+  },
+  "sol-casa-2": {
+   "planeta": "Sol",
+   "casa": 2,
+   "resumo": "Orgulho do que possui e valor dado à segurança, à lealdade e à confiabilidade, com atenção para não virar posse excessiva.",
+   "citacao": "You have staying power, and you hate to let others down once you’ve made a promise.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html",
+    "lido_em": "2026-10-17",
+    "autoria": "Annie Heese (Cafe Astrology)"
+   }
+  },
+  "sol-casa-3": {
+   "planeta": "Sol",
+   "casa": 3,
+   "resumo": "Mente rápida e inquieta, que precisa de variedade e mudança, se adapta fácil e se comunica com autoridade.",
+   "citacao": "You can adapt quite quickly to whatever environment in which you find yourself.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html",
+    "lido_em": "2026-10-17",
+    "autoria": "Annie Heese (Cafe Astrology)"
+   }
+  },
+  "sol-casa-4": {
+   "planeta": "Sol",
+   "casa": 4,
+   "resumo": "Dedica energia à casa, à família e à vida privada, protege suas origens e costuma prosperar nos anos mais tarde.",
+   "citacao": "You are naturally protective of your family, including your heritage and personal life.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html",
+    "lido_em": "2026-10-17",
+    "autoria": "Annie Heese (Cafe Astrology)"
+   }
+  },
+  "sol-casa-5": {
+   "planeta": "Sol",
+   "casa": 5,
+   "resumo": "Quer ser notado pela criatividade e pela singularidade, com um lado brincalhão e dramático e afinidade natural com crianças.",
+   "citacao": "You are happiest when you are expressing yourself uniquely, and attention comes your way as a result.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html",
+    "lido_em": "2026-10-17",
+    "autoria": "Annie Heese (Cafe Astrology)"
+   }
+  },
+  "sol-casa-6": {
+   "planeta": "Sol",
+   "casa": 6,
+   "resumo": "A identidade passa pelo trabalho diário e pelo serviço; precisa sentir-se valorizado e tende ao perfeccionismo e à preocupação.",
+   "citacao": "Motivation to do a good job should come from within.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html",
+    "lido_em": "2026-10-17",
+    "autoria": "Annie Heese (Cafe Astrology)"
+   }
+  },
+  "sol-casa-7": {
+   "planeta": "Sol",
+   "casa": 7,
+   "resumo": "Valoriza harmonia e negociação nas relações, é sensível à rejeição e precisa equilibrar a opinião dos outros com as próprias necessidades.",
+   "citacao": "You are fantastic at putting others at ease and bringing out the best in them.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html",
+    "lido_em": "2026-10-17",
+    "autoria": "Annie Heese (Cafe Astrology)"
+   }
+  },
+  "sol-casa-8": {
+   "planeta": "Sol",
+   "casa": 8,
+   "resumo": "Desejos intensos e interesse pelo que fica escondido, com percepção aguçada e necessidade de tempo pessoal.",
+   "citacao": "You are fascinated with what lies under the surface",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html",
+    "lido_em": "2026-10-17",
+    "autoria": "Annie Heese (Cafe Astrology)"
+   }
+  },
+  "sol-casa-9": {
+   "planeta": "Sol",
+   "casa": 9,
+   "resumo": "Move-se pela vontade de entender o mundo, com ideais elevados e espírito aventureiro; o risco é a arrogância ou o otimismo exagerado.",
+   "citacao": "You have high ideals, and you always seem to have an eye on what’s on the horizon.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html",
+    "lido_em": "2026-10-17",
+    "autoria": "Annie Heese (Cafe Astrology)"
+   }
+  },
+  "sol-casa-10": {
+   "planeta": "Sol",
+   "casa": 10,
+   "resumo": "Ambicioso e orientado a metas, busca sucesso e autoridade e não gosta de receber ordens; cuide para não se prender à imagem.",
+   "citacao": "Seek out a career that allows you to manage, rather than be managed, if possible.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html",
+    "lido_em": "2026-10-17",
+    "autoria": "Annie Heese (Cafe Astrology)"
+   }
+  },
+  "sol-casa-11": {
+   "planeta": "Sol",
+   "casa": 11,
+   "resumo": "Humanitário e de mente aberta, valoriza igualdade e grupos variados; amizades são centrais, com o risco de parecer impessoal.",
+   "citacao": "You are a humanitarian who aims to treat everyone as equals.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html",
+    "lido_em": "2026-10-17",
+    "autoria": "Annie Heese (Cafe Astrology)"
+   }
+  },
+  "sol-casa-12": {
+   "planeta": "Sol",
+   "casa": 12,
+   "resumo": "Introspectivo, precisa de solitude e pode se esconder atrás de papéis públicos; brilha ao servir os outros com compaixão.",
+   "citacao": "You shine when you serve others in some way.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html",
+    "lido_em": "2026-10-17",
+    "autoria": "Annie Heese (Cafe Astrology)"
+   }
+  },
+  "lua-casa-1": {
+   "planeta": "Lua",
+   "casa": 1,
+   "resumo": "Seus sentimentos ficam à vista, e as primeiras reações e decisões tendem a ser emocionais e mutáveis.",
+   "citacao": "your feelings are right out there for everyone to see",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/2/#moon-in-the-1st-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "lua-casa-2": {
+   "planeta": "Lua",
+   "casa": 2,
+   "resumo": "Os gastos e a economia oscilam entre generosidade e contenção, e você precisa sentir que as contas estão sob controle.",
+   "citacao": "you can be generous and frivolous in your spending habits one day, and frugal the next",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/2/#moon-in-the-2nd-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "lua-casa-3": {
+   "planeta": "Lua",
+   "casa": 3,
+   "resumo": "É receptivo, comunicativo e curioso, e as opiniões mudam à medida que absorve as dos outros.",
+   "citacao": "you are very responsive, communicative, and curious",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/2/#moon-in-the-3rd-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "lua-casa-4": {
+   "planeta": "Lua",
+   "casa": 4,
+   "resumo": "Deseja sentir pertencimento de verdade, mas pode ser inquieto ao procurá-lo; casa e família importam muito.",
+   "citacao": "you long for a sense of true belonging, but you may be quite restless in your search",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/2/#moon-in-the-4th-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "lua-casa-5": {
+   "planeta": "Lua",
+   "casa": 5,
+   "resumo": "É caloroso e dramático, os romances são intensos e hobbies criativos são essenciais para a realização.",
+   "citacao": "you love to share emotional experiences with loved ones and have a flair for the dramatic",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/2/#moon-in-the-5th-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "lua-casa-6": {
+   "planeta": "Lua",
+   "casa": 6,
+   "resumo": "Precisa de trabalho útil e organizado, com variedade suficiente para não se entediar; é sensível a detalhes, saúde e preocupações.",
+   "citacao": "you have an emotional need to be useful, to work productively, to be organized",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/2/#moon-in-the-6th-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "lua-casa-7": {
+   "planeta": "Lua",
+   "casa": 7,
+   "resumo": "Busca realização emocional nas parcerias e se adapta muito, mas deve cuidar para não depender demais.",
+   "citacao": "you have an emotional need to connect with a partner",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/2/#moon-in-the-7th-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "lua-casa-8": {
+   "planeta": "Lua",
+   "casa": 8,
+   "resumo": "Atrai-se por emoções profundas, segredos e vínculos intensos; ciúme e posse podem ser desafios.",
+   "citacao": "you are eternally fascinated with how people work as well as with taboos, secrets",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/2/#moon-in-the-8th-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "lua-casa-9": {
+   "planeta": "Lua",
+   "casa": 9,
+   "resumo": "Anseia por estímulo além da rotina, pode ficar inquieto sem um objetivo claro e tem um forte lado espiritual.",
+   "citacao": "you can be extraordinarily restless and discontented",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/2/#moon-in-the-9th-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "lua-casa-10": {
+   "planeta": "Lua",
+   "casa": 10,
+   "resumo": "Tem necessidade emocional de reconhecimento e realização; pode mudar de metas com frequência ou sentir pressão das expectativas.",
+   "citacao": "This position of the Moon indicates an emotional need for recognition, popularity, acknowledgment, and achievement.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/2/#moon-in-the-10th-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "lua-casa-11": {
+   "planeta": "Lua",
+   "casa": 11,
+   "resumo": "Precisa sentir que pertence a amigos e grupos, tem muitos objetivos esperançosos e valoriza independência junto com comunidade.",
+   "citacao": "you also find your “home” amongst friends or groups",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/2/#moon-in-the-11th-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "lua-casa-12": {
+   "planeta": "Lua",
+   "casa": 12,
+   "resumo": "É muito empático e perceptivo, precisa de solitude para recarregar e pode reagir com atraso ou evitar responsabilidades.",
+   "citacao": "You are a fantastic listener, and you have great stores of compassion",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/2/#moon-in-the-12th-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "mercurio-casa-1": {
+   "planeta": "Mercúrio",
+   "casa": 1,
+   "resumo": "Passa a imagem de pessoa inteligente e viva, com primeira reação curiosa e lógica e tendência a falar bastante.",
+   "citacao": "Others see you as intelligent, youthful, interesting, and lively.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/3/#mercury-in-the-1st-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "mercurio-casa-2": {
+   "planeta": "Mercúrio",
+   "casa": 2,
+   "resumo": "Tem mente prática e de bom senso, que costuma achar a resposta óbvia, embora nem sempre siga os próprios conselhos sobre dinheiro.",
+   "citacao": "You have practical intelligence and a commonsense mind",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/3/#mercury-in-the-2nd-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "mercurio-casa-3": {
+   "planeta": "Mercúrio",
+   "casa": 3,
+   "resumo": "É curioso e aprende rápido, com interesses variados, boa comunicação e tendência à inquietação.",
+   "citacao": "This is an especially curious and inquisitive house position for Mercury.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/3/#mercury-in-the-3rd-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "mercurio-casa-4": {
+   "planeta": "Mercúrio",
+   "casa": 4,
+   "resumo": "Pensa de forma imaginativa e subjetiva, com foco em casa e família, e pode se preocupar com essas áreas.",
+   "citacao": "You are an extremely imaginative person who dreams up all sorts of unusual ideas and plans.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/3/#mercury-in-the-4th-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "mercurio-casa-5": {
+   "planeta": "Mercúrio",
+   "casa": 5,
+   "resumo": "Expressa-se com criatividade pela escrita, fala ou arte, e é espirituoso, brincalhão e divertido.",
+   "citacao": "You tend to use your voice, whether written or spoken, as a means of creative self-expression.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/3/#mercury-in-the-5th-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "mercurio-casa-6": {
+   "planeta": "Mercúrio",
+   "casa": 6,
+   "resumo": "Percebe detalhes que os outros perdem e gosta de ser útil, mas pode carregar tensão nervosa e prefere o jeito prático e organizado.",
+   "citacao": "You are a person who thinks of all the details that others often forget!",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/3/#mercury-in-the-6th-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "mercurio-casa-7": {
+   "planeta": "Mercúrio",
+   "casa": 7,
+   "resumo": "Pensa melhor debatendo com os outros e vendo os dois lados, e comunica-se melhor a dois, nas parcerias.",
+   "citacao": "You have a great love of debate, if only to get closer to your own thoughts and opinions.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/3/#mercury-in-the-7th-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "mercurio-casa-8": {
+   "planeta": "Mercúrio",
+   "casa": 8,
+   "resumo": "Atrai-se por motivações, assuntos ocultos e análise, com forte poder de persuasão e capacidade de guardar segredos.",
+   "citacao": "You are excellent at analyzing people and getting at their motivations",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/3/#mercury-in-the-8th-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "mercurio-casa-9": {
+   "planeta": "Mercúrio",
+   "casa": 9,
+   "resumo": "É ávido por aprender e compartilhar ideias, mas pode dar conselhos rápido demais sem checar os fatos.",
+   "citacao": "You are eternally curious, and you hunger for knowledge.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/3/#mercury-in-the-9th-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "mercurio-casa-10": {
+   "planeta": "Mercúrio",
+   "casa": 10,
+   "resumo": "Lida bem com a linguagem e pode ter ar de autoridade; pode acumular empregos ou mudar de rumo na carreira.",
+   "citacao": "You are good with language, and you’re likely to use this talent in your profession.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/3/#mercury-in-the-10th-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "mercurio-casa-11": {
+   "planeta": "Mercúrio",
+   "casa": 11,
+   "resumo": "Tem curiosidade por pessoas, grupos e tendências, é aberto e justo e gosta de trabalho em equipe, embora os pensamentos possam divagar.",
+   "citacao": "You are endlessly curious about people, group interactions, community affairs, trends, and teams",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/3/#mercury-in-the-11th-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "mercurio-casa-12": {
+   "planeta": "Mercúrio",
+   "casa": 12,
+   "resumo": "É discreto e perceptivo, ótimo confidente, mas pode pensar demais nas situações ou ter dificuldade de se comunicar com clareza.",
+   "citacao": "You make an excellent confidante–you are very discreet, and secrets go into the vault.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/3/#mercury-in-the-12th-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "venus-casa-1": {
+   "planeta": "Vênus",
+   "casa": 1,
+   "resumo": "Pessoa simpática, charmosa e fácil de ter como amiga, mas pode ter dificuldade em decidir e em manter a paz.",
+   "citacao": "You are a likable, magnetic, attractive, and charming person whose heart is often on your sleeve!",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/4/#venus-in-the-1st-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "venus-casa-2": {
+   "planeta": "Vênus",
+   "casa": 2,
+   "resumo": "Forte necessidade de afeto concreto e apreço por coisas de qualidade; prefere um parceiro que dê segurança.",
+   "citacao": "Tangible expressions of love and affection are essential to you.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/4/#venus-in-the-2nd-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "venus-casa-3": {
+   "planeta": "Vênus",
+   "casa": 3,
+   "resumo": "Charme na fala e diplomacia, com talento para mediar disputas e um lado brincalhão, às vezes travesso.",
+   "citacao": "You are verbally expressive, diplomatic, and aim to be tactful.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/4/#venus-in-the-3rd-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "venus-casa-4": {
+   "planeta": "Vênus",
+   "casa": 4,
+   "resumo": "Gosto por harmonia e beleza em casa, com estilo sentimental e acolhedor e atenção ao conforto doméstico.",
+   "citacao": "You seek balance, beauty, harmony, and peace in your home and domestic life.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/4/#venus-in-the-4th-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "venus-casa-5": {
+   "planeta": "Vênus",
+   "casa": 5,
+   "resumo": "Natureza brincalhona, dramática e sensual, que gosta de atenção, diversão e arte.",
+   "citacao": "Playful, sensual, and amorous, you are in love with love!",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/4/#venus-in-the-5th-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "venus-casa-6": {
+   "planeta": "Vênus",
+   "casa": 6,
+   "resumo": "O amor aparece em ajuda prática e serviço, com talento para trabalho detalhado e tendência a se subestimar no amor.",
+   "citacao": "Your expressions of love and affection are practical and helpful.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/4/#venus-in-the-6th-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "venus-casa-7": {
+   "planeta": "Vênus",
+   "casa": 7,
+   "resumo": "Foco forte em parceria e equilíbrio, com tendência a buscar acordo e a atrair parceiros atraentes.",
+   "citacao": "partnerships and companionship tend to be a bigger deal for you than others.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/4/#venus-in-the-7th-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "venus-casa-8": {
+   "planeta": "Vênus",
+   "casa": 8,
+   "resumo": "Amor intenso e profundo, com fascínio por psicologia e assuntos ocultos; possível ciúme ligado ao medo de traição.",
+   "citacao": "Intensity is what you seek in your love relationships",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/4/#venus-in-the-8th-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "venus-casa-9": {
+   "planeta": "Vênus",
+   "casa": 9,
+   "resumo": "Amor pela liberdade, aventura e crescimento espiritual, com necessidade de espaço nas relações e risco de inquietação.",
+   "citacao": "you have a great love for a feeling of freedom or limitlessness.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/4/#venus-in-the-9th-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "venus-casa-10": {
+   "planeta": "Vênus",
+   "casa": 10,
+   "resumo": "Profissional habilidoso e bem visto, que busca reconhecimento, com perspectiva em geral favorável para as finanças.",
+   "citacao": "This is a generally favorable position for financial prosperity.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/4/#venus-in-the-10th-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "venus-casa-11": {
+   "planeta": "Vênus",
+   "casa": 11,
+   "resumo": "Pessoa amistosa e popular, com amizades incomuns, que valoriza a singularidade e a amizade verdadeira no romance.",
+   "citacao": "you treat others kindly and fairly, and this has an excellent impact on your social life.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/4/#venus-in-the-11th-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "venus-casa-12": {
+   "planeta": "Vênus",
+   "casa": 12,
+   "resumo": "Vida interior rica e compaixão, com tendência a se doar às próprias custas e a se magoar no amor sem limites firmes.",
+   "citacao": "Love and sacrifice often seem to go hand in hand for you.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/4/#venus-in-the-12th-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "marte-casa-1": {
+   "planeta": "Marte",
+   "casa": 1,
+   "resumo": "Reações imediatas e urgentes a situações novas, com estilo ativo, independente e direto.",
+   "citacao": "You need to be involved, take the lead, and act independently.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/5/#mars-in-the-1st-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "marte-casa-2": {
+   "planeta": "Marte",
+   "casa": 2,
+   "resumo": "Trabalha duro e quer produzir coisas práticas, com ambição sobre dinheiro e bens e possível impulsividade nos gastos.",
+   "citacao": "You love to produce things of practical value.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/5/#mars-in-the-2nd-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "marte-casa-3": {
+   "planeta": "Marte",
+   "casa": 3,
+   "resumo": "Comunicação direta e animada e paixão por ideias, com tendência a impor opiniões com força demais.",
+   "citacao": "You are generally very direct and clear when communicating.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/5/#mars-in-the-3rd-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "marte-casa-4": {
+   "planeta": "Marte",
+   "casa": 4,
+   "resumo": "Proteção feroz da família e dinâmica intensa em casa, com raiva que pode ser sentida a fundo ou enterrada.",
+   "citacao": "Anger may be deeply felt and possibly deeply buried, too!",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/5/#mars-in-the-4th-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "marte-casa-5": {
+   "planeta": "Marte",
+   "casa": 5,
+   "resumo": "Espontaneidade, brincadeira e competitividade, com energia para romance, criatividade e lazer.",
+   "citacao": "You tend to be very playful and demonstrative, and you can thoroughly enjoy putting on a show.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/5/#mars-in-the-5th-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "marte-casa-6": {
+   "planeta": "Marte",
+   "casa": 6,
+   "resumo": "Muita energia para trabalho, tarefas e rotina de saúde, com impaciência com equipes lentas e com procrastinação.",
+   "citacao": "You are also easily upset with procrastination.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/5/#mars-in-the-6th-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "marte-casa-7": {
+   "planeta": "Marte",
+   "casa": 7,
+   "resumo": "Precisa de um parceiro desafiador e apaixonado, e tem talento para mediar, debater ou lidar com leis.",
+   "citacao": "you need a partner who challenges you",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/5/#mars-in-the-7th-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "marte-casa-8": {
+   "planeta": "Marte",
+   "casa": 8,
+   "resumo": "Paixão profunda e trabalhadora, intuição forte e tendência a guardar os problemas para si.",
+   "citacao": "There is a tendency to bury things or to keep many of your troubles to yourself.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/5/#mars-in-the-8th-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "marte-casa-9": {
+   "planeta": "Marte",
+   "casa": 9,
+   "resumo": "Aventura, gosto por debate e aprendizado e humor franco, com risco de levar a discordância para o lado pessoal.",
+   "citacao": "Watch for a tendency to become angry or hurt if others disagree with you",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/5/#mars-in-the-9th-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "marte-casa-10": {
+   "planeta": "Marte",
+   "casa": 10,
+   "resumo": "Estilo de carreira movido por metas, que prefere independência e liderança à aprovação dos outros.",
+   "citacao": "You thrive in careers in which you can pioneer, take the lead",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/5/#mars-in-the-10th-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "marte-casa-11": {
+   "planeta": "Marte",
+   "casa": 11,
+   "resumo": "Amigo engajado e pronto para agir, que gosta de organizar e defender causas, embora nos vínculos próximos possa parecer distante.",
+   "citacao": "you can seem a little detached or impersonal in close personal relationships",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/5/#mars-in-the-11th-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "marte-casa-12": {
+   "planeta": "Marte",
+   "casa": 12,
+   "resumo": "Engenhosidade e desprendimento junto com autonegação e raiva escondida, e uma natureza romântica e imaginativa.",
+   "citacao": "There is a touch of the incurable romantic in your nature.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/5/#mars-in-the-12th-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "jupiter-casa-1": {
+   "planeta": "Júpiter",
+   "casa": 1,
+   "resumo": "Jeito otimista, gentil e de princípios, com grande presença pessoal e confiança em novos projetos.",
+   "citacao": "You present a jovial, kind, altruistic manner to the world around you",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/6/#jupiter-in-the-first-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "jupiter-casa-2": {
+   "planeta": "Júpiter",
+   "casa": 2,
+   "resumo": "Engenhosidade e boa sorte com dinheiro e bens, com amor pelo conforto e risco de exagero.",
+   "citacao": "Others might think you are lucky with money, gifts, or personal possessions.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/6/#jupiter-in-the-second-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "jupiter-casa-3": {
+   "planeta": "Júpiter",
+   "casa": 3,
+   "resumo": "Comunicador curioso e voltado ao futuro, que gosta de compartilhar ideias, ensina ou aconselha e deixa os outros à vontade.",
+   "citacao": "You are endlessly curious and enjoy making happy connections with others.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/6/#jupiter-in-the-third-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "jupiter-casa-4": {
+   "planeta": "Júpiter",
+   "casa": 4,
+   "resumo": "Instintos fortes e laços familiares calorosos, com esperança de uma casa espaçosa e de uma velhice agradável.",
+   "citacao": "You readily make warm connections with others, particularly valuing your family and close loved ones.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/6/#jupiter-in-the-fourth-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "jupiter-casa-5": {
+   "planeta": "Júpiter",
+   "casa": 5,
+   "resumo": "Generosidade e brincadeira, sobretudo com crianças e no romance, com êxito ligado a criatividade, entretenimento e lazer.",
+   "citacao": "You are generous, playful, and warm, particularly with children and in your romantic life.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/6/#jupiter-in-the-fifth-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "jupiter-casa-6": {
+   "planeta": "Júpiter",
+   "casa": 6,
+   "resumo": "Abordagem respeitosa e honesta do trabalho e prazer em ser útil; cuidado para não assumir coisa demais.",
+   "citacao": "You generally take great pleasure in the work you do and in being useful to others.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/6/#jupiter-in-the-sixth-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "jupiter-casa-7": {
+   "planeta": "Júpiter",
+   "casa": 7,
+   "resumo": "Favorece parcerias gratificantes, jogo limpo e talento para mediar e negociar; parcerias e questões legais costumam ser favoráveis.",
+   "citacao": "Cultivating close, rewarding partnerships is important to you",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/6/#jupiter-in-the-seventh-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "jupiter-casa-8": {
+   "planeta": "Júpiter",
+   "casa": 8,
+   "resumo": "Talento para pesquisa, investigação e estratégia, com generosidade com o parceiro e facilidade de obter apoio.",
+   "citacao": "You are talented at strategy, research, and investigation",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/6/#jupiter-in-the-eighth-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "jupiter-casa-9": {
+   "planeta": "Júpiter",
+   "casa": 9,
+   "resumo": "Pessoa filosófica e em busca de conhecimento, que gosta de ensinar e de liberdade de expressão, com êxito em viagens, estudos e culturas estrangeiras.",
+   "citacao": "You are always hungry for knowledge and wisdom with Jupiter in your ninth house.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/6/#jupiter-in-the-ninth-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "jupiter-casa-10": {
+   "planeta": "Júpiter",
+   "casa": 10,
+   "resumo": "Sucesso na carreira por uma postura vencedora, ética e responsável, em que posição e status costumam importar.",
+   "citacao": "You value achievement and manifestation, as well as those who take responsibility for their lives.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/6/#jupiter-in-the-tenth-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "jupiter-casa-11": {
+   "planeta": "Júpiter",
+   "casa": 11,
+   "resumo": "Ênfase na vida social, nos grupos, nas amizades e na comunidade, com calor, generosidade e abertura ao progresso.",
+   "citacao": "With Jupiter in the eleventh house of your chart, your social life means a lot to you",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/6/#jupiter-in-the-eleventh-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "jupiter-casa-12": {
+   "planeta": "Júpiter",
+   "casa": 12,
+   "resumo": "Natureza solidária e misericordiosa, que se renova na solitude e na meditação e costuma ajudar os outros em silêncio, às vezes de forma anônima.",
+   "citacao": "Solitude, working alone, and meditation can bring you great pleasure and a sense of rejuvenation.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/6/#jupiter-in-the-twelfth-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "saturno-casa-1": {
+   "planeta": "Saturno",
+   "casa": 1,
+   "resumo": "Leva as responsabilidades a sério e é muito atento à reputação e ao corpo; pode parecer sério ou reservado no início, e a confiança cresce com o tempo.",
+   "citacao": "With Saturn in the first house of your natal chart, you take your responsibilities seriously.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/7/#saturn-in-the-1st-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "saturno-casa-2": {
+   "planeta": "Saturno",
+   "casa": 2,
+   "resumo": "Forte necessidade de segurança, com medo de perda ligado a dinheiro e bens, o que pode se misturar ao valor próprio; equilibrar gastar e guardar é uma questão recorrente.",
+   "citacao": "It indicates a strong need for security, with your personal belongings and personal space holding a special place",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/7/#saturn-in-the-2nd-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "saturno-casa-3": {
+   "planeta": "Saturno",
+   "casa": 3,
+   "resumo": "Sugere senso de responsabilidade e maturidade cedo, com comunicação que pode ser difícil no início; a expressão fica mais clara com esforço e idade.",
+   "citacao": "Having Saturn in the third house of your natal chart signifies a strong sense of responsibility and maturity.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/7/#saturn-in-the-3rd-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "saturno-casa-4": {
+   "planeta": "Saturno",
+   "casa": 4,
+   "resumo": "Raízes, casa e família são assuntos sérios e a estabilidade é prioridade; sentir-se preso na rotina é um tema possível, e construir um legado é um forte impulso.",
+   "citacao": "Stability and security are vital to you, and you'll work hard to achieve these things.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/7/#saturn-in-the-4th-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "saturno-casa-5": {
+   "planeta": "Saturno",
+   "casa": 5,
+   "resumo": "Pode sentir que precisa merecer o lazer e ter dificuldade de relaxar ou brincar com espontaneidade; a criatividade ganha estrutura, e a lição é ter valor próprio ao desfrutar.",
+   "citacao": "Positively, you may have become skilled at bringing structure to a pastime or your creative pursuits.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/7/#saturn-in-the-5th-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "saturno-casa-6": {
+   "planeta": "Saturno",
+   "casa": 6,
+   "resumo": "Forte senso de dever no trabalho, nas tarefas e na saúde, com habilidade num ofício e jeito prestativo; possíveis excesso de detalhe, de trabalho e descuido consigo.",
+   "citacao": "You have a well-developed sense of responsibility for your work, chores, and health.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/7/#saturn-in-the-6th-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "saturno-casa-7": {
+   "planeta": "Saturno",
+   "casa": 7,
+   "resumo": "Leva as parcerias muito a sério e valoriza compromisso mais que quantidade; podem começar devagar, e a fonte aconselha cultivar a própria segurança interior.",
+   "citacao": "You take commitments and negotiations to heart, never lightly.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/7/#saturn-in-the-7th-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "saturno-casa-8": {
+   "planeta": "Saturno",
+   "casa": 8,
+   "resumo": "Recursos compartilhados e intimidade podem trazer medo de dependência, vulnerabilidade ou perda de controle; o crescimento passa por cuidar com responsabilidade do que é dos outros e aceitar mudanças aos poucos.",
+   "citacao": "You hate to feel indebted to or dependent on others.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/7/#saturn-in-the-8th-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "saturno-casa-9": {
+   "planeta": "Saturno",
+   "casa": 9,
+   "resumo": "Encara crenças, ideais e ética com ceticismo, e a fé pode ser difícil; o crescimento vem com mente aberta, flexibilidade e uma filosofia pessoal equilibrada.",
+   "citacao": "It's common for you to react with skepticism and doubt.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/7/#saturn-in-the-9th-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "saturno-casa-10": {
+   "planeta": "Saturno",
+   "casa": 10,
+   "resumo": "Leva a carreira, a reputação e o caminho de vida muito a sério, muitas vezes sentindo-se observado de perto; a autoconfiança pode crescer, e moderar expectativas e ter humildade são lições.",
+   "citacao": "Living with the idea that you're under constant scrutiny can be a significant cause of stress.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/7/#saturn-in-the-10th-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "saturno-casa-11": {
+   "planeta": "Saturno",
+   "casa": 11,
+   "resumo": "Amizades e grupos podem parecer menos naturais, com preferência por vínculos seletivos e duradouros; lealdade e confiabilidade são pontos fortes.",
+   "citacao": "Your preference for high-quality connections is a testament to your discerning nature.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/7/#saturn-in-the-11th-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "saturno-casa-12": {
+   "planeta": "Saturno",
+   "casa": 12,
+   "resumo": "Esforços importantes podem passar despercebidos, e o evitar de problemas difíceis ou a culpa privada podem se acumular; a chave é enfrentar as responsabilidades, e cuidar dos outros ou aconselhar são pontos fortes.",
+   "citacao": "Remember, ignoring them only amplifies their power!",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/7/#saturn-in-the-12th-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "urano-casa-1": {
+   "planeta": "Urano",
+   "casa": 1,
+   "resumo": "Individualidade forte e única e grande necessidade de liberdade pessoal.",
+   "citacao": "Uranus in the first house of your natal chart signifies a unique individuality that you project with strength.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/8/#uranus-in-the-1st-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "urano-casa-2": {
+   "planeta": "Urano",
+   "casa": 2,
+   "resumo": "Relação pouco convencional com dinheiro e bens, com gastos impulsivos e instinto afiado para negócios.",
+   "citacao": "You can be impulsive when it comes to spending, giving things away, and making acquisitions.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/8/#uranus-in-the-2nd-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "urano-casa-3": {
+   "planeta": "Urano",
+   "casa": 3,
+   "resumo": "Jeito pouco convencional, às vezes irregular, de aprender e se comunicar, com dificuldade de levar ideias até o fim.",
+   "citacao": "Your learning, studying, and self-expression methods are unconventional, even erratic at times.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/8/#uranus-in-the-3rd-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "urano-casa-4": {
+   "planeta": "Urano",
+   "casa": 4,
+   "resumo": "Muda a forma de lidar com casa e família, com necessidade de espaço e espontaneidade e tendência a questionar tradições.",
+   "citacao": "You need space and room for spontaneity.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/8/#uranus-in-the-4th-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "urano-casa-5": {
+   "planeta": "Urano",
+   "casa": 5,
+   "resumo": "Gostos únicos em romance, lazer e criatividade, com atração por emoção e algum risco.",
+   "citacao": "Your romantic experiences can be sudden, impulsive, thrilling, and full of unexpected twists.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/8/#uranus-in-the-5th-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "urano-casa-6": {
+   "planeta": "Urano",
+   "casa": 6,
+   "resumo": "Jeito inovador e independente de trabalhar e cuidar da saúde, com preferência pelos próprios métodos e dificuldade com rotina.",
+   "citacao": "You can be impatient with routines and menial or mundane tasks.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/8/#uranus-in-the-6th-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "urano-casa-7": {
+   "planeta": "Urano",
+   "casa": 7,
+   "resumo": "Empurra as parcerias para a liberdade e a originalidade, e pode resistir a compromissos que pareçam sufocantes.",
+   "citacao": "You can easily feel too caged in with others or with commitments.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/8/#uranus-in-the-7th-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "urano-casa-8": {
+   "planeta": "Urano",
+   "casa": 8,
+   "resumo": "Abordagem pouco convencional da intimidade, dos recursos compartilhados e da transformação pessoal, com intuição forte.",
+   "citacao": "Your intuition is powerful and hunches uncannily on point.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/8/#uranus-in-the-8th-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "urano-casa-9": {
+   "planeta": "Urano",
+   "casa": 9,
+   "resumo": "Desafia crenças convencionais e favorece a liberdade de pensamento, a exploração espontânea e o aprendizado por conta própria.",
+   "citacao": "You heartily believe in freedom of thought, speech, and movement",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/8/#uranus-in-the-9th-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "urano-casa-10": {
+   "planeta": "Urano",
+   "casa": 10,
+   "resumo": "Abordagem visionária e independente da carreira e da reputação, com mudanças repentinas e resistência à autoridade.",
+   "citacao": "you carve your own path and prefer to be your own boss.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/8/#uranus-in-the-10th-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "urano-casa-11": {
+   "planeta": "Urano",
+   "casa": 11,
+   "resumo": "Amizades e grupos pouco convencionais, com abertura a novas ideias e um traço de distanciamento que mantém os vínculos frescos.",
+   "citacao": "You make friends with people from all walks of life",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/8/#uranus-in-the-11th-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "urano-casa-12": {
+   "planeta": "Urano",
+   "casa": 12,
+   "resumo": "Jeito original e intuitivo de lidar com descanso, sonhos e saúde emocional, e o lado rebelde costuma ficar escondido.",
+   "citacao": "This Uranus placement bestows upon you a heightened sense of intuition.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/8/#uranus-in-the-12th-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "netuno-casa-1": {
+   "planeta": "Netuno",
+   "casa": 1,
+   "resumo": "Pode ser gentil, sonhador e muito sensível ao ambiente, e os outros podem projetar as próprias impressões em você.",
+   "citacao": "You are extremely sensitive to your environment.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/9/#neptune-in-the-1st-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "netuno-casa-2": {
+   "planeta": "Netuno",
+   "casa": 2,
+   "resumo": "Pode ter visão pouco materialista e agir por intuição com dinheiro, mas deixar detalhes práticos de lado traz problemas financeiros.",
+   "citacao": "When it comes to making money, you tend to act on hunches and intuition.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/9/#neptune-in-the-2nd-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "netuno-casa-3": {
+   "planeta": "Netuno",
+   "casa": 3,
+   "resumo": "Fatos abstratos podem ser difíceis de absorver e você aprende melhor visualizando, mas pode perder detalhes e ter dificuldade com horários.",
+   "citacao": "you are talented at visualization and whole-style learning.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/9/#neptune-in-the-3rd-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "netuno-casa-4": {
+   "planeta": "Netuno",
+   "casa": 4,
+   "resumo": "O lar da infância pode ter sido confuso ou instável, e você pode buscar um senso maior de lar, idealizando ou exagerando dificuldades da família.",
+   "citacao": "Make it a goal to see family more clearly.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/9/#neptune-in-the-4th-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "netuno-casa-5": {
+   "planeta": "Netuno",
+   "casa": 5,
+   "resumo": "Pode ser criativo e dramático e querer apreço, mas ver parceiros românticos por lentes de fantasia e atrair pessoas que precisam de resgate.",
+   "citacao": "your romantic perceptions may not be accurate as a result.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/9/#neptune-in-the-5th-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "netuno-casa-6": {
+   "planeta": "Netuno",
+   "casa": 6,
+   "resumo": "Pode descuidar de responsabilidades de rotina, dar demais aos colegas e ter sensibilidades de saúde; por isso, impor limites importa.",
+   "citacao": "You might give in to co-workers too easily, or not take credit for your own hard work.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/9/#neptune-in-the-6th-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "netuno-casa-7": {
+   "planeta": "Netuno",
+   "casa": 7,
+   "resumo": "Pode idealizar parceiros, dar mais do que recebe e precisa pôr limites e enxergar a relação com realismo.",
+   "citacao": "You tend to idealize a partner, assigning them traits that you want them to have",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/9/#neptune-in-the-7th-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "netuno-casa-8": {
+   "planeta": "Netuno",
+   "casa": 8,
+   "resumo": "Pode ter forte anseio espiritual ou íntimo, e as finanças compartilhadas podem ficar confusas, deixando você aberto a ser explorado.",
+   "citacao": "You may be taken advantage of on a monetary level in partnership",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/9/#neptune-in-the-8th-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "netuno-casa-9": {
+   "planeta": "Netuno",
+   "casa": 9,
+   "resumo": "Fé ampla e abertura a ideias místicas que podem inspirar outros, mas planos irreais ou crença cega podem virar problema.",
+   "citacao": "You are refreshingly open-minded and open to mystical ideas or interpretations.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/9/#neptune-in-the-9th-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "netuno-casa-10": {
+   "planeta": "Netuno",
+   "casa": 10,
+   "resumo": "Intuição forte sobre o público e afinidade com carreiras criativas ou de ajuda, mas pode ficar à deriva sem metas claras ou lutar por reconhecimento.",
+   "citacao": "This position is suitable for a career in the arts, with the media, in the helping professions",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/9/#neptune-in-the-10th-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "netuno-casa-11": {
+   "planeta": "Netuno",
+   "casa": 11,
+   "resumo": "Idealista e compassivo com amizades e causas, mas pode se adaptar demais aos outros e ser tomado como garantido.",
+   "citacao": "You are understanding and open-minded, possessing much sympathy and compassion for the underdog",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/9/#neptune-in-the-11th-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "netuno-casa-12": {
+   "planeta": "Netuno",
+   "casa": 12,
+   "resumo": "Intuição excepcional e fé interior que surgem sob pressão, mas negar o lado espiritual pode levar à fuga ou ao descontentamento.",
+   "citacao": "You possess exceptional intuition, and you draw upon tremendous inner strength and faith",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/9/#neptune-in-the-12th-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "plutao-casa-1": {
+   "planeta": "Plutão",
+   "casa": 1,
+   "resumo": "Presença forte que molda como os outros o veem primeiro, e você tende a olhar além das aparências.",
+   "citacao": "You radiate intensity, and others’ first impressions of you tend to be strong, one way or the other.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/10/#pluto-in-the-1st-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "plutao-casa-2": {
+   "planeta": "Plutão",
+   "casa": 2,
+   "resumo": "Instintos fortes de posse, controle sobre o dinheiro e habilidade em planejamento financeiro e em perceber valor.",
+   "citacao": "You are excellent at strategy and planning when it comes to finances, and you can spot a good deal",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/10/#pluto-in-the-2nd-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "plutao-casa-3": {
+   "planeta": "Plutão",
+   "casa": 3,
+   "resumo": "Mente analítica e investigativa e comunicação forte, com preferência por aprender observando em vez de perguntar.",
+   "citacao": "You tend to learn through observation rather than by asking questions.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/10/#pluto-in-the-3rd-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "plutao-casa-4": {
+   "planeta": "Plutão",
+   "casa": 4,
+   "resumo": "Liga as raízes familiares a autoproteção, segredo ou a um impacto duradouro de uma experiência intensa na infância.",
+   "citacao": "Early experiences may have led you to feel self-protective or to be secretive about yourself.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/10/#pluto-in-the-4th-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "plutao-casa-5": {
+   "planeta": "Plutão",
+   "casa": 5,
+   "resumo": "Impulso criativo intenso e romance apaixonado, com medo de perda ou traição que pode alimentar ciúme ou controle.",
+   "citacao": "A deep-seated fear of loss or betrayal can be behind any jealous, obsessive, or controlling behavior",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/10/#pluto-in-the-5th-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "plutao-casa-6": {
+   "planeta": "Plutão",
+   "casa": 6,
+   "resumo": "Trabalhador incansável atraído por resolver problemas, com risco de o trabalho virar obsessão e interesse por cura e saúde.",
+   "citacao": "Work can become an obsession for you, and you are able to work almost tirelessly.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/10/#pluto-in-the-6th-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "plutao-casa-7": {
+   "planeta": "Plutão",
+   "casa": 7,
+   "resumo": "Aponta disputas de poder e dinâmicas intensas nas parcerias próximas, inclusive atração por pessoas possessivas ou controladoras.",
+   "citacao": "Power struggles in close personal relationships can be a theme in your life.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/10/#pluto-in-the-7th-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "plutao-casa-8": {
+   "planeta": "Plutão",
+   "casa": 8,
+   "resumo": "Reflete fascínio por temas ocultos ou tabus, intimidade intensa e possível aptidão para cura e trabalho em crises.",
+   "citacao": "You would likely be quite talented in the healing professions, especially helping others deal with crises and trauma.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/10/#pluto-in-the-8th-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "plutao-casa-9": {
+   "planeta": "Plutão",
+   "casa": 9,
+   "resumo": "Crenças firmes e bem pesquisadas, que podem virar debates, com experiências transformadoras possíveis em viagens ou outras culturas.",
+   "citacao": "Some of your most intense and life-changing experiences may come through travel or in connection with other cultures.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/10/#pluto-in-the-9th-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "plutao-casa-10": {
+   "planeta": "Plutão",
+   "casa": 10,
+   "resumo": "Forte presença pública, foco na carreira e tendência ao perfeccionismo, com possíveis temas dos pais a resolver.",
+   "citacao": "Many of you are perfectionists and especially detail-oriented, particularly on a professional level.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/10/#pluto-in-the-10th-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "plutao-casa-11": {
+   "planeta": "Plutão",
+   "casa": 11,
+   "resumo": "Amizades intensas, movidas por lealdade, e dinâmicas de grupo ligadas a poder e controle, com forte desejo de fazer diferença.",
+   "citacao": "Loyalty is most important to you in even a casual relationship.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/10/#pluto-in-the-11th-house",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "plutao-casa-12": {
+   "planeta": "Plutão",
+   "casa": 12,
+   "resumo": "Indica exploração psicológica profunda, empatia e tendência ao segredo, com possíveis desafios ocultos e sonhos intensos.",
+   "citacao": "This position is sometimes associated with powerful or unexpected enemies.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Natal Chart Interpretations: Houses",
+    "url": "https://cafeastrology.com/natal-chart-interpretations-houses.html/10/#pluto-in-the-12th-house",
+    "lido_em": "2026-10-17"
+   }
+  }
+ }
+}

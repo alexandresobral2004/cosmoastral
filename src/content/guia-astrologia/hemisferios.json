@@ -1,0 +1,51 @@
+{
+ "titulo": "Hemisférios e quadrantes",
+ "itens": {
+  "leste": {
+   "nome": "Hemisfério Leste (casas 1, 2, 3, 10, 11 e 12)",
+   "resumo": "A maioria dos planetas aqui sugere uma pessoa que age por conta própria e acredita muito no livre-arbítrio.",
+   "citacao": "self-motivated, initiating, action-oriented, and self-assertive"
+  },
+  "oeste": {
+   "nome": "Hemisfério Oeste (casas 4 a 9)",
+   "resumo": "Descreve pessoas voltadas aos outros e receptivas. A fonte diz que elas têm essencialmente o mesmo potencial de livre-arbítrio das de ênfase Leste.",
+   "citacao": "The needs of others are considered before taking action."
+  },
+  "norte": {
+   "nome": "Hemisfério Norte (casas 1 a 6)",
+   "resumo": "É a metade inferior do mapa, abaixo do horizonte: a parte pessoal e subjetiva. Quem a enfatiza tende a ser mais reservado.",
+   "citacao": "This is the personal and subjective portion of the chart."
+  },
+  "sul": {
+   "nome": "Hemisfério Sul (casas 7 a 12)",
+   "resumo": "É a metade superior do mapa, acima do horizonte: a parte social, objetiva e coletiva. Quem a enfatiza tende a ser sociável e voltado aos acontecimentos de fora.",
+   "citacao": "This is the social, objective, and collective portion of the chart."
+  },
+  "quadrante-1": {
+   "nome": "Quadrante I (casas 1, 2 e 3)",
+   "resumo": "Identidade pessoal.",
+   "citacao": "Quadrant I (Houses 1, 2, 3): Personal Identity"
+  },
+  "quadrante-2": {
+   "nome": "Quadrante II (casas 4, 5 e 6)",
+   "resumo": "Expressão pessoal.",
+   "citacao": "Quadrant II (Houses 4, 5, 6): Personal Expression"
+  },
+  "quadrante-3": {
+   "nome": "Quadrante III (casas 7, 8 e 9)",
+   "resumo": "Identidade social.",
+   "citacao": "Quadrant III (Houses 7, 8, 9): Social Identity"
+  },
+  "quadrante-4": {
+   "nome": "Quadrante IV (casas 10, 11 e 12)",
+   "resumo": "Expressão social.",
+   "citacao": "Quadrant IV (Houses 10, 11, 12): Social Expression"
+  }
+ },
+ "fonte": {
+  "nome": "Cafe Astrology",
+  "pagina": "Hemisphere Emphasis",
+  "url": "https://cafeastrology.com/articles/hemisphereemphasis.html",
+  "lido_em": "2026-10-17"
+ }
+}

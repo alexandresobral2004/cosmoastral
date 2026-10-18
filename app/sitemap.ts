@@ -9,6 +9,7 @@ import { MetadataRoute } from 'next'
  */
 import { MOON_SIGNS } from '@/content/lua'
 import { getBlogList } from '@/lib/blog'
+import { listSlugs } from '@/lib/guia-astrologia'
 import { PERIODOS, SIGNOS, type Periodo } from '@/lib/horoscope'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -58,6 +59,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: a.published_at ? new Date(a.published_at) : currentDate,
       changeFrequency: 'monthly' as const,
       priority: 0.6,
+    })),
+    { url: `${baseUrl}/guia-astrologia`, lastModified: currentDate, changeFrequency: 'monthly', priority: 0.7 },
+    ...listSlugs().map((slug) => ({
+      url: `${baseUrl}/guia-astrologia/${slug}`,
+      lastModified: currentDate,
+      changeFrequency: 'monthly' as const,
+      priority: 0.5,
     })),
     {
       url: `${baseUrl}/interpretation`,

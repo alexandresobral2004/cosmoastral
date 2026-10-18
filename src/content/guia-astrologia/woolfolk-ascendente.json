@@ -1,0 +1,93 @@
+{
+ "fonte": {
+  "autor": "Joanna Martine Woolfolk",
+  "obra": "The Only Astrology Book You'll Ever Need",
+  "nota": "Páginas impressas do livro (a página do PDF é a impressa + 15)."
+ },
+ "itens": {
+  "aries": {
+   "signo": "Áries",
+   "pagina": 224,
+   "pagina_pdf": 239,
+   "resumo": "Áries no Ascendente é um ascendente muito forte: pessoa aventureira e pioneira, que gosta de liderar, vai direto ao ponto e age mais do que pensa. Tem entusiasmo contagiante e é ótima para começar as coisas, mas tende a largar quando o desafio vira rotina. A autora também a descreve como impulsiva e propensa a acidentes.",
+   "citacao": "Aries is the sign of beginnings."
+  },
+  "touro": {
+   "signo": "Touro",
+   "pagina": 225,
+   "pagina_pdf": 240,
+   "resumo": "Touro no Ascendente tem uma calma de base e firmeza: pessoa tranquila, de boas maneiras e senso estético, que não impõe opiniões mas, depois de decidir, quase não muda de ideia (pode ser teimosa). Valoriza conforto, segurança e rotina, tem fama de preguiçosa que não é totalmente justa e se preocupa com dinheiro e posses.",
+   "citacao": "Doing things the same way you've always done them gives you a sense of stability"
+  },
+  "gemeos": {
+   "signo": "Gêmeos",
+   "pagina": 226,
+   "pagina_pdf": 241,
+   "resumo": "Gêmeos no Ascendente passa a impressão de movimento constante: mãos e olhos agitados, inquietação e necessidade de variedade. Usa bem as palavras, é espirituosa, rápida de raciocínio e gosta de plateia. Lida com sentimentos de forma mais mental que emocional e se preocupa e se irrita com facilidade.",
+   "citacao": "Gemini is the sign of duality"
+  },
+  "cancer": {
+   "signo": "Câncer",
+   "pagina": 227,
+   "pagina_pdf": 242,
+   "resumo": "Câncer no Ascendente é muito sensível aos sinais emocionais dos outros e tem grande percepção das motivações das pessoas. É reservada no início e demora a deixar alguém se aproximar, podendo ser temperamental e melindrosa. Tem imaginação forte e, ao superar obstáculos, fica mais segura e tende a prosperar com o tempo.",
+   "citacao": "you are very sensitive to emotional signals from other people."
+  },
+  "leao": {
+   "signo": "Leão",
+   "pagina": 228,
+   "pagina_pdf": 243,
+   "resumo": "Leão no Ascendente indica nobreza de caráter, ideais elevados e muito magnetismo pessoal. É de coração grande, generosa e gosta de se mostrar, com senso de espetáculo. Fica feliz no papel de líder e organiza e inspira grupos, mas quando não recebe o que acha merecer pode ficar arrogante e temperamental.",
+   "citacao": "Rising-Leos have a great sense of showmanship."
+  },
+  "virgem": {
+   "signo": "Virgem",
+   "pagina": 229,
+   "pagina_pdf": 244,
+   "resumo": "Virgem no Ascendente indica um olhar analítico: a pessoa percebe o mundo sobretudo pela mente e se satisfaz organizando fatos e trazendo ordem. Pode se perder em detalhes e perder a visão do conjunto. É tímida e difícil de conhecer de perto, mostra pouco os sentimentos mas sente muito, e costuma conquistar as coisas pelo próprio trabalho.",
+   "citacao": "it is generally through the mind that you perceive the world."
+  },
+  "libra": {
+   "signo": "Libra",
+   "pagina": 230,
+   "pagina_pdf": 245,
+   "resumo": "Libra é descrita como um ascendente agradável e harmonioso: charme, graça e equilíbrio, muito gosto por companhia, festas e bons momentos e um forte senso de justiça. Pode cair no desânimo com facilidade, tem dificuldade para decidir e pouca perseverança, e a sorte costuma chegar por meio de parcerias.",
+   "citacao": "Libra is a most pleasing and harmonious Ascendant."
+  },
+  "escorpiao": {
+   "signo": "Escorpião",
+   "pagina": 231,
+   "pagina_pdf": 246,
+   "resumo": "Escorpião no Ascendente põe toda a força da personalidade no que faz: intensidade, determinação e poder de persuasão. É reservada e estratégica, gosta de controlar nos bastidores e observa muito mais do que fala. Tem temperamento forte quando contrariada e depois se arrepende, embora tenha dificuldade de dizer isso.",
+   "citacao": "Rising-Scorpios have an intensity, a dynamism that seethes and roils under the surface."
+  },
+  "sagitario": {
+   "signo": "Sagitário",
+   "pagina": 232,
+   "pagina_pdf": 247,
+   "resumo": "Sagitário no Ascendente valoriza independência e liberdade; é otimista, inquieta e aberta a novos desafios e novas pessoas. É franca, generosa e idealista, gosta de viajar, aprender e discutir ideias. O ponto fraco é agir sem medir as consequências, às vezes de forma imprudente.",
+   "citacao": "Sagittarius Ascendants are basically humanitarians, idealists who care deeply about injustice."
+  },
+  "capricornio": {
+   "signo": "Capricórnio",
+   "pagina": 233,
+   "pagina_pdf": 248,
+   "resumo": "Capricórnio no Ascendente tem mente séria e cautelosa: só se compromete quando sabe como é o jogo. É reservada com estranhos e calorosa depois que se abre. Tem força de vontade e busca uma vida melhor, preocupa-se muito e mostra pouco os sentimentos, embora ame com lealdade; o que conquista vem sobretudo do próprio esforço.",
+   "citacao": "Capricorn Ascendants have strong personalities, possess great willpower and determination"
+  },
+  "aquario": {
+   "signo": "Aquário",
+   "pagina": 234,
+   "pagina_pdf": 249,
+   "resumo": "Aquário no Ascendente faz amigos com facilidade, é rápida, aberta e honesta, boa de conversa e talhada para posições de liderança. É idealista e progressista e quer um mundo harmonioso, mas pode ser inflexível e impaciente com quem não compartilha suas ideias. A autora a chama de um sistema de paradoxos: gosta de gente e se contenta sozinha.",
+   "citacao": "Though you have a reputation for fairness and tolerance, there is a strong streak of inflexibility to your nature."
+  },
+  "peixes": {
+   "signo": "Peixes",
+   "pagina": 235,
+   "pagina_pdf": 250,
+   "resumo": "Peixes no Ascendente carrega um forte dom artístico que precisa se expressar, com vida de fantasia ativa e visão romântica. Tem boa vontade com os outros, é sociável e sentimental, com humor mutável e tendência a preocupações e medos imaginados. Costuma ser desorganizada na vida privada, mas criativa e disciplinada no trabalho em grupo.",
+   "citacao": "you carry within yourself a strong artistic gift that must sooner or later find expression."
+  }
+ }
+}

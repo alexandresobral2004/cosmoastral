@@ -1,0 +1,7 @@
+/* Guia de astrologia: resumo próprio + citação curta + fonte (usa as classes .ceu* das páginas da Lua) */
+.guia .guia-fonte { border-left: 3px solid hsl(var(--primary) / 0.6); padding: 2px 0 2px 14px; margin: 14px 0; }
+.guia .guia-fonte p { margin: 6px 0; }
+.guia .guia-fonte blockquote { margin: 8px 0; padding: 0; font-style: italic; opacity: .9; }
+.guia .guia-cite { font-size: 13px; opacity: .75; }
+.guia .guia-lista { line-height: 2.1; }
+.guia .guia-lista a { display: inline-block; min-width: 28px; }

@@ -1,0 +1,137 @@
+{
+ "titulo": "Ascendente nos 12 signos",
+ "itens": {
+  "aries": {
+   "signo": "Áries",
+   "resumo": "Pessoas com Áries no Ascendente são diretas e rápidas, e preferem tomar a iniciativa a planejar demais. Passam uma primeira impressão confiante e jovial, mas podem parecer bruscas e muito independentes.",
+   "citacao": "People with Aries Ascendants are direct and quick.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Aries Ascendant / Rising Sign",
+    "url": "https://cafeastrology.com/aries_ascendantrisingsign.html",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "touro": {
+   "signo": "Touro",
+   "resumo": "Quem tem Touro no Ascendente costuma ser calmo, firme e confiável, com uma presença segura que acalma os outros. Segue o próprio ritmo, valoriza segurança e conforto, e pode ser teimoso e demorar a mudar.",
+   "citacao": "These natives have tremendous stamina and staying power.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "More on Taurus Ascendant, Rising Sign",
+    "url": "https://cafeastrology.com/taurus_ascendantrisingsign.html",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "gemeos": {
+   "signo": "Gêmeos",
+   "resumo": "Com Gêmeos no Ascendente, a pessoa é curiosa, de raciocínio rápido e conversadora, e costuma parecer sociável, espirituosa e um pouco inquieta. A primeira impressão pode ser fria ou brusca, mas a fonte diz que isso costuma ser uma fachada que se suaviza quando as pessoas se conhecem.",
+   "citacao": "Those born with Gemini rising see the world as a place to learn.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "More on Gemini Ascendant, Rising Sign",
+    "url": "https://cafeastrology.com/gemini_ascendantrisingsign.html",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "cancer": {
+   "signo": "Câncer",
+   "resumo": "Câncer no Ascendente passa uma impressão gentil e acessível, de pessoa doce e atenciosa. Também pode ser sensível e tímida e, quando se sente ameaçada ou em ambiente desconhecido, tende a se proteger recuando.",
+   "citacao": "They seem quite sweet — even innocent.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "More on Cancer Ascendant, Rising Sign",
+    "url": "https://cafeastrology.com/cancer_ascendantrisingsign.html",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "leao": {
+   "signo": "Leão",
+   "resumo": "Com Leão no Ascendente, a pessoa causa forte primeira impressão pela presença, pelo estilo ou pelo jeito marcante. É descrita como autoconsciente, otimista e calorosa, com gosto por se apresentar bem e por causar impacto.",
+   "citacao": "Leo rising people cannot help but be noticed.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "More on Leo Ascendant, Leo Rising Sign",
+    "url": "https://cafeastrology.com/leo_ascendantrisingsign.html",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "virgem": {
+   "signo": "Virgem",
+   "resumo": "Virgem no Ascendente costuma parecer reservada e discreta, com ar atento e inteligente. Muitas vezes é tímida no início e observa pessoas e situações antes de se abrir, o que alguns interpretam como frieza ou crítica.",
+   "citacao": "People with Virgo rising are often a little understated in their personal mannerisms and appearance",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "More on Virgo Ascendant, Virgo Rising Sign",
+    "url": "https://cafeastrology.com/virgo_ascendantrisingsign.html",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "libra": {
+   "signo": "Libra",
+   "resumo": "Quem tem Libra no Ascendente é descrito como agradável, educado e justo, com charme e muita atenção à aparência. Passa a imagem de diplomata cooperativo que evita conflito, embora a fonte diga que pode haver mais por baixo dessa superfície.",
+   "citacao": "Everybody seems to like Libra Ascendant natives.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "More on Libra Ascendant, Libra Rising Sign",
+    "url": "https://cafeastrology.com/libra_ascendantrisingsign.html",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "escorpiao": {
+   "signo": "Escorpião",
+   "resumo": "Escorpião no Ascendente tem presença firme e determinada, que provoca reações fortes: admiração ou desconforto. Lê pessoas e situações de perto, olhando além da superfície, e tende a ser reservado e estratégico.",
+   "citacao": "Scorpio rising people value their privacy so much, it can border on paranoia.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "More on Scorpio Ascendant, Scorpio Rising Sign",
+    "url": "https://cafeastrology.com/scorpio_ascendantrisingsign.html",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "sagitario": {
+   "signo": "Sagitário",
+   "resumo": "Sagitário no Ascendente é otimista, aventureiro e inquieto, sempre buscando algo além do alcance. É amigável, franco e bem-humorado, mas pode ser ingênuo ou inconstante em levar as coisas até o fim.",
+   "citacao": "Sagittarius rising people have opinions about everything, and they just love telling others exactly what they are.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "More on Sagittarius Ascendant, Sagittarius Rising Sign",
+    "url": "https://cafeastrology.com/sagittarius_ascendantrisingsign.html",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "capricornio": {
+   "signo": "Capricórnio",
+   "resumo": "Capricórnio no Ascendente projeta competência, seriedade e compostura, com preocupação com a imagem que passa. Por dentro, costuma se preocupar com segurança e com estar fazendo o bastante.",
+   "citacao": "To others you seem mature, serious, quiet, reflective, and emotionally detached.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "More on Capricorn Ascendant, Capricorn Rising Sign",
+    "url": "https://cafeastrology.com/capricorn_ascendantrisingsign.html",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "aquario": {
+   "signo": "Aquário",
+   "resumo": "Aquário no Ascendente parece original e independente, muitas vezes com estilo fora do comum e um jeito distante e curioso. É descrito como amigável e humanitário, mas às vezes arredio ou teimoso.",
+   "citacao": "Curiously, Aquarius rising people can be a little standoffish while also coming across as humanitarian and kind.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Aquarius Ascendant/Rising Sign",
+    "url": "https://cafeastrology.com/aquarius_ascendantrisingsign.html",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "peixes": {
+   "signo": "Peixes",
+   "resumo": "Peixes no Ascendente é gentil, adaptável e fácil de influenciar, com uma presença tranquila e agradável que os outros notam logo. Fica mais à vontade com sentimentos e possibilidades abertas do que com estrutura ou fatos concretos.",
+   "citacao": "“Go with the flow” seems to be a Pisces rising motto.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "More on Pisces Ascendant, Pisces Rising Sign",
+    "url": "https://cafeastrology.com/pisces_ascendantrisingsign.html",
+    "lido_em": "2026-10-17"
+   }
+  }
+ }
+}

@@ -1,0 +1,137 @@
+{
+ "titulo": "As 12 casas do mapa",
+ "itens": {
+  "casa-1": {
+   "casa": 1,
+   "resumo": "Autoimagem, primeiras impressões e jeito geral de encarar a vida, incluindo a aparência física.",
+   "citacao": "The image we project to others, the first impression we make, how we start things",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Houses of the Horoscope",
+    "url": "https://cafeastrology.com/articles/housesofthehoroscope.html",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "casa-2": {
+   "casa": 2,
+   "resumo": "Renda, valor próprio, valores centrais e os bens e talentos que a pessoa tem.",
+   "citacao": "Money and personal finances, sense of self-worth and basic values, personal possessions.",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Houses of the Horoscope",
+    "url": "https://cafeastrology.com/articles/housesofthehoroscope.html",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "casa-3": {
+   "casa": 3,
+   "resumo": "Pensamento e fala do dia a dia, escrita, viagens curtas e o entorno próximo, como irmãos e vizinhos.",
+   "citacao": "The lower mind, communication, interactions in our immediate environment",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Houses of the Horoscope",
+    "url": "https://cafeastrology.com/articles/housesofthehoroscope.html",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "casa-4": {
+   "casa": 4,
+   "resumo": "Raízes, vida em família, ambiente da infância e sensação de segurança.",
+   "citacao": "Our psychological foundations and roots, family, home life, instinctive behavior",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Houses of the Horoscope",
+    "url": "https://cafeastrology.com/articles/housesofthehoroscope.html",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "casa-5": {
+   "casa": 5,
+   "resumo": "Expressão criativa, diversão, hobbies, brincadeira e atitudes românticas.",
+   "citacao": "Creative self-expression, pleasure and entertainment, all forms of “play”",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Houses of the Horoscope",
+    "url": "https://cafeastrology.com/articles/housesofthehoroscope.html",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "casa-6": {
+   "casa": 6,
+   "resumo": "Rotina, trabalho do dia a dia, saúde e serviço aos outros.",
+   "citacao": "Work and job (as opposed to career), techniques and methods, daily life, order",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Houses of the Horoscope",
+    "url": "https://cafeastrology.com/articles/housesofthehoroscope.html",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "casa-7": {
+   "casa": 7,
+   "resumo": "Parcerias a dois, casamento e alianças próximas, incluindo sócios e opositores.",
+   "citacao": "Companionship, the alter ego, partnerships, one-to-one relationships, marriage",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Houses of the Horoscope",
+    "url": "https://cafeastrology.com/articles/housesofthehoroscope.html",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "casa-8": {
+   "casa": 8,
+   "resumo": "Grandes mudanças e crises, intimidade, recursos compartilhados e heranças.",
+   "citacao": "Transformation and crisis, our attitude towards crisis and change, sexuality, sex",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Houses of the Horoscope",
+    "url": "https://cafeastrology.com/articles/housesofthehoroscope.html",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "casa-9": {
+   "casa": 9,
+   "resumo": "Crenças pessoais, filosofia, viagens longas e estudos superiores.",
+   "citacao": "Our personal belief system, our sense of adventure, exploration, religious beliefs",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Houses of the Horoscope",
+    "url": "https://cafeastrology.com/articles/housesofthehoroscope.html",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "casa-10": {
+   "casa": 10,
+   "resumo": "Carreira, reputação pública, posição social e responsabilidade diante da autoridade.",
+   "citacao": "Career and profession, contribution to society, position in society, social standing",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Houses of the Horoscope",
+    "url": "https://cafeastrology.com/articles/housesofthehoroscope.html",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "casa-11": {
+   "casa": 11,
+   "resumo": "Amizades, participação em grupos e esperanças e metas pessoais.",
+   "citacao": "Acquaintances and friends, groups, organizations, hopes, wishes, aspirations",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Houses of the Horoscope",
+    "url": "https://cafeastrology.com/articles/housesofthehoroscope.html",
+    "lido_em": "2026-10-17"
+   }
+  },
+  "casa-12": {
+   "casa": 12,
+   "resumo": "O que fica escondido, a privacidade, o crescimento espiritual e o que se guarda por baixo da superfície.",
+   "citacao": "That which is hidden or below the surface, karma, self-undoing, soul growth",
+   "fonte": {
+    "nome": "Cafe Astrology",
+    "pagina": "Houses of the Horoscope",
+    "url": "https://cafeastrology.com/articles/housesofthehoroscope.html",
+    "lido_em": "2026-10-17"
+   }
+  }
+ }
+}

@@ -1,0 +1,32 @@
+{
+ "titulo": "Os 4 elementos",
+ "itens": {
+  "fogo": {
+   "nome": "Fogo",
+   "resumo": "Os tipos de Fogo são impulsivos e idealistas, movidos por orgulho, paixão e coragem, e muitas vezes tomam a frente.",
+   "citacao": "Fire signs are spontaneous, reactive, and assertive."
+  },
+  "terra": {
+   "nome": "Terra",
+   "resumo": "Os tipos de Terra são práticos e cautelosos, com foco concreto no que podem ver e tocar. A ordem os ajuda a se sentir no controle e seguros.",
+   "citacao": "Earth signs are grounded in reality."
+  },
+  "ar": {
+   "nome": "Ar",
+   "resumo": "Os tipos de Ar são intelectuais, comunicativos e justos, e se inclinam mais para as ideias do que para os sentimentos. Quem tem muito Ar pode precisar de incentivo para expressar as emoções com mais liberdade.",
+   "citacao": "A person with predominant Air may need encouragement to express their emotions more freely."
+  },
+  "agua": {
+   "nome": "Água",
+   "resumo": "Os tipos de Água confiam mais no sentir e nos sentidos do que na lógica; são acolhedores, perceptivos e intuitivos, e tendem a buscar sentido mais profundo.",
+   "citacao": "Water signs rely more on their senses than logic."
+  }
+ },
+ "fonte": {
+  "nome": "Cafe Astrology",
+  "pagina": "The Elements in Astrology",
+  "url": "https://cafeastrology.com/natal/elements-astrology.html",
+  "lido_em": "2026-10-17"
+ },
+ "nota": "A página não explica o que significa ter um elemento fraco ou ausente; por isso este guia não afirma nada sobre isso."
+}

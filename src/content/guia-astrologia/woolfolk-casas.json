@@ -1,0 +1,93 @@
+{
+ "fonte": {
+  "autor": "Joanna Martine Woolfolk",
+  "obra": "The Only Astrology Book You'll Ever Need",
+  "nota": "Páginas impressas do livro (a página do PDF é a impressa + 15)."
+ },
+ "itens": {
+  "casa-1": {
+   "casa": 1,
+   "pagina": 294,
+   "pagina_pdf": 309,
+   "resumo": "Casa do Eu: é a mais pessoal e poderosa do mapa e mostra seus modos, estilo, temperamento e como você se apresenta aos outros e como o mundo o vê. Indica também o que você quer da vida e como busca isso, e funciona como uma lente pela qual o resto do mapa é lido.",
+   "citacao": "The First House reveals both the way you present yourself to others and the way the outside world sees you."
+  },
+  "casa-2": {
+   "casa": 2,
+   "pagina": 294,
+   "pagina_pdf": 309,
+   "resumo": "Casa do Dinheiro e dos Bens: o que você tem e vai adquirir, sua renda e suas perspectivas financeiras. Mostra o que você sente sobre dinheiro e posses e que atividades podem render bem.",
+   "citacao": "This is the House of Money and Possessions."
+  },
+  "casa-3": {
+   "casa": 3,
+   "pagina": 294,
+   "pagina_pdf": 309,
+   "resumo": "Casa da Comunicação: o ambiente imediato, com expressão pessoal, laços familiares próximos e deslocamentos do dia a dia. Governa como você pensa, fala e escreve, a educação inicial, a capacidade de estudar e a relação com irmãos, tios, primos e vizinhos.",
+   "citacao": "This House governs the way you think, speak, and write."
+  },
+  "casa-4": {
+   "casa": 4,
+   "pagina": 295,
+   "pagina_pdf": 310,
+   "resumo": "Casa do Lar: a vida doméstica no passado, no presente e no futuro, com o lar da infância, a relação com os pais, a herança dos antepassados, o lar que você constrói, os imóveis e a segurança que busca para a velhice. É uma das casas 'místicas': o que você mantém protegido do mundo.",
+   "citacao": "the place you call home in both a physical and an emotional sense"
+  },
+  "casa-5": {
+   "casa": 5,
+   "pagina": 295,
+   "pagina_pdf": 310,
+   "resumo": "Casa da Criatividade e do Sexo: tudo o que você faz por prazer e para se expressar criativamente, a vida sexual, os filhos, o entretenimento, as artes, os casos de amor, os jogos e as apostas.",
+   "citacao": "This is the House of your heart."
+  },
+  "casa-6": {
+   "casa": 6,
+   "pagina": 295,
+   "pagina_pdf": 310,
+   "resumo": "Casa do Serviço e da Saúde: sua necessidade de ajudar e ser útil, a relação com colegas, subordinados e chefes, e o estado de saúde, sobretudo o ligado a preocupações e abalos emocionais.",
+   "citacao": "Often called the House of service to others"
+  },
+  "casa-7": {
+   "casa": 7,
+   "pagina": 296,
+   "pagina_pdf": 311,
+   "resumo": "Casa da Parceria e do Casamento: o cônjuge e as parcerias em geral (trabalho, negócios, questões legais), contratos e a capacidade de trabalhar em harmonia com os outros. Trata também dos 'inimigos declarados'. É a oposta da Casa 1: aqui você une sua personalidade à de outros por objetivos comuns.",
+   "citacao": "This is the House of Partnership and Marriage."
+  },
+  "casa-8": {
+   "casa": 8,
+   "pagina": 296,
+   "pagina_pdf": 311,
+   "resumo": "Casa da Morte e da Regeneração: uma das três casas místicas (com a 4 e a 12) e das mais difíceis de entender. Trata das forças da vida ligadas a sexo, nascimento e morte, heranças, dinheiro do parceiro, impostos e dívidas, além de poderes psíquicos e estudos ocultos.",
+   "citacao": "This is the House of Death and Regeneration."
+  },
+  "casa-9": {
+   "casa": 9,
+   "pagina": 296,
+   "pagina_pdf": 311,
+   "resumo": "Casa da Exploração Mental e das Viagens Longas: uma ampliação da Casa 3. Reúne a educação superior, a filosofia, o estudo profundo, as viagens longas, os negócios no exterior, o contato com estrangeiros, os idiomas e as publicações.",
+   "citacao": "This is the House of the higher mind."
+  },
+  "casa-10": {
+   "casa": 10,
+   "pagina": 297,
+   "pagina_pdf": 312,
+   "resumo": "Casa da Carreira e da Posição Pública: rege tudo o que está fora do lar, como profissão, posição na comunidade e reputação. É chamada de casa da ambição e da realização, mostra a estima em que você é tido pelos outros e tem grande influência no sucesso material.",
+   "citacao": "This House also reveals in what esteem you are held by others."
+  },
+  "casa-11": {
+   "casa": 11,
+   "pagina": 297,
+   "pagina_pdf": 312,
+   "resumo": "Casa dos Amigos, das Esperanças e dos Desejos: sonhos e metas de longo prazo, prazeres intelectuais, grupos e organizações e o tipo de amigos que ajudam seus objetivos. No nível mais alto representa as pessoas trabalhando em harmonia, cada uma expressando sua individualidade.",
+   "citacao": "It is the House of idealism and vision."
+  },
+  "casa-12": {
+   "casa": 12,
+   "pagina": 297,
+   "pagina_pdf": 312,
+   "resumo": "Casa dos Segredos, das Tristezas e da Autossabotagem: a mais mística e a última do círculo. Não é necessariamente negativa, mas define limites, inclusive os criados por você mesmo. Rege decepções, acidentes, forças invisíveis, inimigos secretos, escapismo e a ideia de karma, além de poderes psíquicos.",
+   "citacao": "This is the House of Secrets, Sorrows and Self-Undoing."
+  }
+ }
+}

@@ -1,0 +1,26 @@
+{
+ "titulo": "As 3 modalidades",
+ "itens": {
+  "cardinal": {
+   "nome": "Cardinal",
+   "resumo": "Quem é Cardinal toma a frente e gosta de ficar à frente dos outros, com forte vontade de controlar o que acontece ao redor.",
+   "citacao": "The Cardinal Signs are known as the initiators of the Zodiac."
+  },
+  "fixo": {
+   "nome": "Fixo",
+   "resumo": "Quem é Fixo cuida dos próprios assuntos e resiste à pressão de fora para mudar de vida. É forte na estabilidade, mas apegar-se ao passado é sua maior fraqueza.",
+   "citacao": "they are strong in their stability."
+  },
+  "mutavel": {
+   "nome": "Mutável",
+   "resumo": "Quem é Mutável é o mais aberto às influências do ambiente e tem facilidade de largar as coisas. Muitas vezes procura segurança para firmar a própria instabilidade.",
+   "citacao": "This group is the most exposed to environmental influences."
+  }
+ },
+ "fonte": {
+  "nome": "Cafe Astrology",
+  "pagina": "The Qualities/Modalities in Astrology",
+  "url": "https://cafeastrology.com/natal/thequalitiesinastrology.html",
+  "lido_em": "2026-10-17"
+ }
+}
