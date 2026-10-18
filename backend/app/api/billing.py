@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
-from app.api.dependencies import require_user
+from app.api.dependencies import is_admin, require_user
 from app.core.config import settings
 from app.core.database import get_db
 from app.models.database import Subscription, User
@@ -54,9 +54,19 @@ def recompute_user_plan(db: Session, user: User) -> str:
     return user.plan
 
 
+@router.get("/diagnostico")
+def diagnostico(user: User = Depends(require_user)):
+    """Estado da configuração do Mercado Pago (só administradores); nunca devolve o token."""
+    if not is_admin(user):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Apenas administradores.")
+    mp.log_status(f"GET /billing/diagnostico (usuário {user.id})")
+    return mp.diagnose()
+
+
 @router.get("/plans")
 def list_plans():
     """Planos e preços para a página de assinatura (público)."""
+    mp.log_status("GET /billing/plans")
     return {"planos": [_plan_json(p) for p in PLANS.values()], "pagamentos_ativos": mp.enabled()}
 
 
@@ -84,6 +94,7 @@ def checkout(body: CheckoutRequest, user: User = Depends(require_user), db: Sess
     if not is_paid(body.plan):
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Escolha um plano pago.")
     if not mp.enabled():
+        mp.log_status(f"POST /billing/checkout (plano {body.plan}, usuário {user.id})")
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Pagamento indisponível no momento.")
     if _active(db, user):
         raise HTTPException(status_code=status.HTTP_409_CONFLICT,

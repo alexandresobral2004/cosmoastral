@@ -5,6 +5,7 @@ O token fica em MP_ACCESS_TOKEN (.env); nada daqui é impresso em log.
 """
 import hashlib
 import hmac
+import logging
 from decimal import Decimal
 from typing import Any, Dict, Optional
 
@@ -13,6 +14,7 @@ import httpx
 from app.core.config import settings
 
 TIMEOUT_S = 15
+logger = logging.getLogger(__name__)
 
 
 class MercadoPagoError(Exception):
@@ -21,6 +23,41 @@ class MercadoPagoError(Exception):
 
 def enabled() -> bool:
     return bool((settings.MP_ACCESS_TOKEN or "").strip())
+
+
+def diagnose() -> Dict[str, Any]:
+    """Estado da configuração do Mercado Pago, sem expor o token (só tamanho, prefixo do tipo e sinais de erro de digitação)."""
+    raw = settings.MP_ACCESS_TOKEN or ""
+    token = raw.strip()
+    problems = []
+    if not token:
+        problems.append("MP_ACCESS_TOKEN vazio ou não definido neste serviço (confira o serviço e o redeploy no Railway)")
+    if token and token != token.strip("\"'"):
+        problems.append("MP_ACCESS_TOKEN com aspas no valor")
+    if raw != raw.strip():
+        problems.append("MP_ACCESS_TOKEN com espaço ou quebra de linha nas pontas")
+    if token and not token.startswith(("APP_USR-", "TEST-")):
+        problems.append("MP_ACCESS_TOKEN com formato inesperado (esperado APP_USR-... ou TEST-...)")
+    if not (settings.MP_WEBHOOK_SECRET or "").strip():
+        problems.append("MP_WEBHOOK_SECRET vazio: o webhook recusa tudo e a assinatura não é confirmada")
+    return {
+        "enabled": enabled(),
+        "token_length": len(token),
+        "token_kind": token.split("-", 1)[0] if "-" in token else None,
+        "webhook_secret_set": bool((settings.MP_WEBHOOK_SECRET or "").strip()),
+        "api_base": settings.MP_API_BASE,
+        "problems": problems,
+    }
+
+
+def log_status(where: str) -> None:
+    """Registra no log por que a cobrança está ligada ou desligada; nunca imprime o token."""
+    info = diagnose()
+    if info["enabled"] and not info["problems"]:
+        logger.info("[billing] %s: Mercado Pago ativo (token %s, %d caracteres)", where, info["token_kind"], info["token_length"])
+    else:
+        logger.warning("[billing] %s: Mercado Pago %s; problemas: %s", where,
+                       "ativo com ressalvas" if info["enabled"] else "DESLIGADO", "; ".join(info["problems"]) or "nenhum")
 
 
 def back_url() -> str:

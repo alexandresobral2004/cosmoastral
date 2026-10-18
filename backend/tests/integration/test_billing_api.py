@@ -334,3 +334,61 @@ def test_webhook_aceita_os_nomes_do_aviso_da_assinatura(db, monkeypatch, tipo):
     db.refresh(user)
     assert user.plan == "essencial"
 
+
+
+# --- Diagnóstico: onde está o "pagamento indisponível" ---
+
+def test_planos_mostram_pagamento_desligado_e_logam_o_motivo(db, monkeypatch, caplog):
+    monkeypatch.setattr(settings, "MP_ACCESS_TOKEN", "")
+    with caplog.at_level("WARNING"):
+        body = TestClient(app).get("/api/billing/plans").json()
+
+    assert body["pagamentos_ativos"] is False
+    assert "DESLIGADO" in caplog.text and "MP_ACCESS_TOKEN vazio" in caplog.text
+
+
+def test_token_so_com_espacos_conta_como_desligado(db, monkeypatch):
+    monkeypatch.setattr(settings, "MP_ACCESS_TOKEN", "  \n")
+    assert TestClient(app).get("/api/billing/plans").json()["pagamentos_ativos"] is False
+
+
+def test_checkout_sem_token_responde_503_e_loga_plano_e_usuario(db, monkeypatch, caplog):
+    monkeypatch.setattr(settings, "MP_ACCESS_TOKEN", "")
+    user = make_user(db)
+    with caplog.at_level("WARNING"):
+        r = TestClient(app).post("/api/billing/checkout", json={"plan": "completo"}, headers=head(user))
+
+    assert r.status_code == 503
+    assert f"usuário {user.id}" in caplog.text and "plano completo" in caplog.text
+
+
+@pytest.mark.parametrize("token, esperado", [
+    ('"APP_USR-123-abc"', "aspas"),
+    ("APP_USR-123-abc \n", "espaço ou quebra de linha"),
+    ("abc123", "formato inesperado"),
+])
+def test_diagnostico_aponta_erro_de_digitacao_no_token_sem_expor_o_valor(db, monkeypatch, token, esperado):
+    monkeypatch.setattr(settings, "MP_ACCESS_TOKEN", token)
+    info = mp.diagnose()
+
+    assert any(esperado in problema for problema in info["problems"])
+    assert token.strip() not in str(info)
+
+
+def test_diagnostico_sem_segredo_do_webhook_avisa(db, monkeypatch):
+    monkeypatch.setattr(settings, "MP_ACCESS_TOKEN", "APP_USR-123-abc")
+    monkeypatch.setattr(settings, "MP_WEBHOOK_SECRET", "")
+    info = mp.diagnose()
+
+    assert info["enabled"] is True and info["webhook_secret_set"] is False
+    assert any("MP_WEBHOOK_SECRET" in problema for problema in info["problems"])
+
+
+def test_endpoint_de_diagnostico_e_so_de_administrador(db, monkeypatch):
+    monkeypatch.setattr(settings, "MP_ACCESS_TOKEN", "APP_USR-123-abc")
+    comum, admin = make_user(db, "comum"), make_user(db, "chefe", is_admin=True)
+
+    assert TestClient(app).get("/api/billing/diagnostico", headers=head(comum)).status_code == 403
+    r = TestClient(app).get("/api/billing/diagnostico", headers=head(admin))
+    assert r.status_code == 200 and r.json()["enabled"] is True and r.json()["token_kind"] == "APP_USR"
+    assert "APP_USR-123-abc" not in r.text
