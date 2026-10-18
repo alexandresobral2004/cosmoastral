@@ -289,3 +289,17 @@ def test_webhook_authorized_registra_o_inicio_dos_7_dias(db, monkeypatch):
     aviso(c)
     assert db.query(Subscription).one().authorized_at is not None
     assert c.get("/api/billing/me", headers=head(user)).json()["limites"] == {"geracoes_ia_mes": 9, "mensagens_chat_mes": 0}
+
+
+@pytest.mark.parametrize("tipo", ["subscription_preapproval", "subscription", "preapproval"])
+def test_webhook_aceita_os_nomes_do_aviso_da_assinatura(db, monkeypatch, tipo):
+    fake, user = FakeMP(monkeypatch), make_user(db)
+    c = TestClient(app)
+    c.post("/api/billing/checkout", json={"plan": "essencial"}, headers=head(user))
+    fake.state["pre-123"] = {"id": "pre-123", "status": "authorized", "auto_recurring": {"transaction_amount": 14.9}}
+
+    assert aviso(c, topic=tipo).status_code == 200
+
+    db.refresh(user)
+    assert user.plan == "essencial"
+

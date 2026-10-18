@@ -16,6 +16,9 @@ from app.services.plans import PLANS, as_utc, best_plan, in_regret_window, is_pa
 
 router = APIRouter(prefix="/billing")
 
+# A documentação do Mercado Pago cita o aviso da assinatura com nomes diferentes; aceita todos
+PREAPPROVAL_TOPICS = {"subscription_preapproval", "subscription", "preapproval"}
+
 
 class CheckoutRequest(BaseModel):
     plan: str
@@ -181,8 +184,9 @@ async def mercadopago_webhook(
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Assinatura inválida.")
 
     topic = request.query_params.get("type") or body.get("type") or body.get("topic")
-    if topic != "subscription_preapproval" or not data_id:
-        return {"recebido": True}  # pagamentos da assinatura: o estado da assinatura chega pelo tópico acima
+    if topic not in PREAPPROVAL_TOPICS or not data_id:
+        print(f"[BILLING] Webhook ignorado: tipo={topic!r} id={data_id!r}")
+        return {"recebido": True}  # pagamentos da assinatura: o estado da assinatura chega pelo tópico da assinatura
     try:
         current = mp.get_subscription(str(data_id))
     except mp.MercadoPagoError as e:
