@@ -9,7 +9,11 @@ from app.api.auth import create_access_token  # noqa: E402
 from app.core.config import settings  # noqa: E402
 from app.core.database import Base, SessionLocal, engine, get_db  # noqa: E402
 from app.main import app  # noqa: E402
-from app.models.database import BirthChart, User  # noqa: E402
+from datetime import datetime, timezone  # noqa: E402
+
+from app.api.auth import record_login  # noqa: E402
+from app.models.database import AiUsage, BirthChart, ChatUsage, User  # noqa: E402
+from app.services.chat_service import month_period  # noqa: E402
 
 BOSS = "chefe.admin@example.com"
 
@@ -19,6 +23,8 @@ def db(monkeypatch):
     Base.metadata.create_all(bind=engine)
     session = SessionLocal()
     session.query(BirthChart).delete()
+    session.query(AiUsage).delete()
+    session.query(ChatUsage).delete()
     session.query(User).filter(User.email.like("%@usuarios.example.com")).delete(synchronize_session=False)
     session.query(User).filter(User.email == BOSS).delete()
     session.commit()
@@ -118,3 +124,31 @@ def test_trocar_o_proprio_email_nao_da_acesso_de_admin(db):
     boss, comum = make(db, BOSS), make(db, "comum@usuarios.example.com")
     r = TestClient(app).put("/api/auth/me", json={"email": BOSS.upper()}, headers=head(comum))
     assert r.status_code == 400
+
+
+def test_lista_mostra_consumo_e_ultimo_login(db):
+    boss = make(db, BOSS)
+    ana = make(db, "ana@usuarios.example.com", name="Ana Lima", plan="essencial")
+    db.add_all([AiUsage(user_id=ana.id, period=month_period(), used=4), AiUsage(user_id=ana.id, period="2020-01", used=10),
+                ChatUsage(user_id=ana.id, period=month_period(), used=2)])
+    db.commit()
+    record_login(db, ana)
+
+    rows = {u["email"]: u for u in TestClient(app).get("/api/admin/users", headers=head(boss)).json()["users"]}
+
+    assert rows["ana@usuarios.example.com"]["ia_mes"] == 4 and rows["ana@usuarios.example.com"]["ia_total"] == 14
+    assert rows["ana@usuarios.example.com"]["chat_mes"] == 2
+    assert rows["ana@usuarios.example.com"]["ia_limite"] == 30 and rows["ana@usuarios.example.com"]["plan"] == "essencial"
+    assert datetime.fromisoformat(rows["ana@usuarios.example.com"]["last_login_at"]).year == datetime.now(timezone.utc).year
+    assert rows[BOSS]["last_login_at"] is None and rows[BOSS]["ia_mes"] == 0
+
+
+def test_login_registra_data_e_hora(db):
+    from app.api.auth import hash_password
+
+    ana = make(db, "ana@usuarios.example.com", password_hash=hash_password("Senha@1234"))
+    assert ana.last_login_at is None
+    response = TestClient(app).post("/api/auth/login", json={"email": ana.email, "password": "Senha@1234"})
+    assert response.status_code == 200
+    db.refresh(ana)
+    assert ana.last_login_at is not None

@@ -9,6 +9,8 @@ from app.core.config import settings
 from app.core.database import get_db
 from app.core.rate_limit import RateLimitExceeded, SlidingWindowLimiter
 from app.models.database import User
+from app.services import ai_access
+from app.services.plans import PLANS, at_least, plan_of
 
 _llm_limiter = SlidingWindowLimiter(max_calls=settings.LLM_RATE_LIMIT_PER_MINUTE)
 
@@ -38,6 +40,27 @@ def llm_rate_limit(user: User = Depends(require_user)) -> None:
             detail="Muitas requisições. Aguarde um instante e tente novamente.",
             headers={"Retry-After": str(exc.retry_after)},
         )
+
+
+def llm_access(min_plan: str = "free", check_quota: bool = True):
+    """Rota que gera interpretação com IA: exige o plano mínimo e, se `check_quota`, cota do mês (402 se faltar).
+
+    Inclui o rate limit. Administradores valem Mestre; quem o administrador marcou como premium vale, no
+    mínimo, Completo (ver plan_of). Rotas que devolvem texto salvo sem gastar IA usam `check_quota=False` e
+    chamam `ai_access.ensure_generation()` só na hora de gerar.
+    """
+    async def dependency(user: User = Depends(require_user), db: Session = Depends(get_db)) -> None:
+        llm_rate_limit(user)
+        if not at_least(plan_of(user).id, min_plan):
+            raise HTTPException(
+                status_code=status.HTTP_402_PAYMENT_REQUIRED,
+                detail=f"Este recurso faz parte do plano {PLANS[min_plan].nome} ou superior. Assine em Planos.",
+            )
+        ai_access.open_ticket(db, user)
+        if check_quota:
+            ai_access.ensure_generation()
+
+    return dependency
 
 
 def env_admin_emails() -> set:

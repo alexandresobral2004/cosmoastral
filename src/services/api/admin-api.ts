@@ -11,6 +11,17 @@ export interface AdminUser {
   admin_fixed: boolean;
   is_premium: boolean;
   created_at: string | null;
+  /** data e hora do último login; null = sem login registrado (contas antigas ficam assim até o próximo login) */
+  last_login_at: string | null;
+  plan: string;
+  plan_name: string;
+  /** interpretações novas de IA e mensagens de chat, no mês corrente e no total */
+  ia_mes: number;
+  ia_total: number;
+  chat_mes: number;
+  chat_total: number;
+  ia_limite: number;
+  chat_limite: number;
 }
 
 export interface AdminUserList { users: AdminUser[]; total: number; page: number; page_size: number }

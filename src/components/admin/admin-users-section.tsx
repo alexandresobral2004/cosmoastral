@@ -11,6 +11,8 @@ const FILTERS: Array<{ id: AdminUserFilter; label: string }> = [
 ];
 
 const dateBr = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('pt-BR') : '—');
+const dateTimeBr = (iso: string | null) =>
+  iso ? new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : 'sem registro';
 
 export const AdminUsersSection = () => {
   const [users, setUsers] = useState<AdminUser[]>([]);
@@ -98,7 +100,11 @@ export const AdminUsersSection = () => {
             <div className="adm-user-main">
               <strong className="adm-user-name">{u.name || 'Sem nome'}</strong>
               <span className="adm-user-email">{u.email}</span>
-              <span className="adm-meta">Cadastro em {dateBr(u.created_at)}</span>
+              <span className="adm-meta">Cadastro em {dateBr(u.created_at)} · Último login: {dateTimeBr(u.last_login_at)}</span>
+              <span className="adm-meta">
+                Plano {u.plan_name} · IA no mês: {u.ia_mes}/{u.ia_limite} (total {u.ia_total})
+                {u.chat_limite > 0 || u.chat_total > 0 ? ` · Chat no mês: ${u.chat_mes}/${u.chat_limite} (total ${u.chat_total})` : ''}
+              </span>
               <span className="adm-chips">
                 {u.is_admin && <span className="adm-chip adm-chip-admin">{u.admin_fixed ? 'Admin fixo' : 'Admin'}</span>}
                 {u.is_premium && <span className="adm-chip adm-chip-premium">Premium</span>}

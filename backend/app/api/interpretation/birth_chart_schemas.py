@@ -47,6 +47,8 @@ class FullBirthChartRequest(BaseModel):
     chironHouse: Optional[int] = None
     midheavenSign: Optional[str] = None
     icSign: Optional[str] = None
+    # True quando o usuário pede para escrever de novo (ignora o texto salvo e o cache)
+    regenerate: bool = False
 
 
 
@@ -56,6 +58,8 @@ class FullBirthChartResponse(BaseModel):
     title: str
     content: str
     generated_by: str
+    saved: bool = False  # True quando o texto vem do banco ou acabou de ser salvo
+    updated_at: Optional[str] = None  # quando o texto salvo foi escrito
 
 
 def merge_calculated_data(calculated_chart, request):

@@ -228,8 +228,9 @@ class OpenAIProvider(AIProviderService):
     # Modelos de raciocínio (o1/o3/o4/gpt-5...) só aceitam a temperatura padrão e não têm penalidades
     _REASONING_PREFIXES = ("o1", "o3", "o4", "gpt-5")
 
-    def __init__(self):
+    def __init__(self, model: Optional[str] = None):
         self.client = None
+        self._model = (model or "").strip() or None
         self._initialize()
 
     def _initialize(self):
@@ -254,7 +255,7 @@ class OpenAIProvider(AIProviderService):
 
     @property
     def model_name(self) -> str:
-        return settings.OPENAI_MODEL
+        return self._model or settings.OPENAI_MODEL
 
     @classmethod
     def _accepts_sampling_params(cls, model: str) -> bool:
@@ -274,6 +275,8 @@ class OpenAIProvider(AIProviderService):
             raise ValueError("OpenAI não está disponível")
         model = model or self.model_name
         fallback = (settings.OPENAI_FALLBACK_MODEL or "").strip()
+        if fallback == model and settings.OPENAI_MODEL != model:
+            fallback = settings.OPENAI_MODEL  # o modelo dedicado falhou: volta ao modelo padrão
         if not fallback or fallback == model:
             return self._complete(model, system_prompt, user_prompt, temperature, max_tokens, **kwargs)
 
@@ -299,6 +302,9 @@ class OpenAIProvider(AIProviderService):
             # (em modelos de raciocínio o limite também cobre os tokens de raciocínio)
             "max_completion_tokens": max_tokens,
         }
+        if not self._accepts_sampling_params(model):
+            # o raciocínio gasta parte do limite: sem folga o texto sai cortado ou vazio
+            params["max_completion_tokens"] = max_tokens * 3
         if self._accepts_sampling_params(model):
             params.update(
                 temperature=temperature,
@@ -487,11 +493,46 @@ def _resolve_provider(provider_name: Optional[str] = None) -> Optional[AIProvide
 def get_ai_provider(provider_name: Optional[str] = None) -> Optional[AIProviderService]:
     """Provedor de IA configurado, com cache de respostas quando LLM_CACHE_ENABLED."""
     provider = _resolve_provider(provider_name)
-    if provider is None or not settings.LLM_CACHE_ENABLED:
+    if provider is None:
         return provider
+    provider = _metered(provider)
+    if not settings.LLM_CACHE_ENABLED:
+        return provider
+    return _with_cache(provider)
+
+
+def _metered(provider: AIProviderService) -> AIProviderService:
+    """Conta a geração da requisição (cota do plano) quando a IA é chamada de verdade."""
+    from app.services.ai_access import MeteredProvider
+    return MeteredProvider(provider)
+
+
+def _with_cache(provider: AIProviderService) -> AIProviderService:
     from datetime import timedelta
     from app.services.ai_cache import CachedAIProvider, SqlAlchemyCacheStore
     return CachedAIProvider(provider, SqlAlchemyCacheStore(), timedelta(days=settings.LLM_CACHE_TTL_DAYS))
+
+
+def get_maps_ai_provider(use_cache: bool = True) -> Optional[AIProviderService]:
+    """Provedor das interpretações dos mapas (natal, numerológico, revolução solar).
+
+    Usa MAPS_AI_MODEL na OpenAI; sem o modelo configurado ou sem chave da OpenAI, cai no provedor padrão.
+    `use_cache=False` ao atualizar uma interpretação: o mesmo prompt não pode devolver o texto antigo.
+    """
+    provider: Optional[AIProviderService] = None
+    model = (settings.MAPS_AI_MODEL or "").strip()
+    if model:
+        candidate = OpenAIProvider(model=model)
+        if candidate.is_available():
+            print(f"[AI Provider] Mapas com {model}")
+            provider = candidate
+        else:
+            print(f"[AI Provider] OpenAI indisponível para {model}; usando o provedor padrão nos mapas")
+    provider = provider or _resolve_provider()
+    if provider is None:
+        return None
+    provider = _metered(provider)
+    return _with_cache(provider) if use_cache and settings.LLM_CACHE_ENABLED else provider
 
 
 def get_available_providers() -> Dict[str, bool]:

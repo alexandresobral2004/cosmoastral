@@ -1,6 +1,7 @@
 import React from 'react';
 import { PlanetaryDignitiesVisual, extractDignitiesFromText } from '../components/planetary-dignities-visual';
 import { AspectsVisual, extractAspectsFromText } from '../components/aspects-visual';
+import { AiText } from '../components/ui/ai-text';
 
 /**
  * Remove títulos duplicados de planetas do início do texto
@@ -150,6 +151,7 @@ export const formatGroqText = (text: string, language?: string, planetName?: str
   // Dividir em parágrafos
   const paragraphs = processedText.split(/\n\n+/).filter(p => p.trim());
   const formattedElements: React.ReactNode[] = [];
+  const textBlocks: string[] = [];
 
   // Se há dignidades, adicionar o componente visual antes do conteúdo
   if (hasDignities) {
@@ -236,45 +238,24 @@ export const formatGroqText = (text: string, language?: string, planetName?: str
       // Ignorar parágrafos que são apenas traços ou caracteres de separação
       if (/^[-─━─━\s]+$/.test(cleaned)) return;
 
-    // Remover TODOS os asteriscos do texto (negrito, itálico, etc.)
-    // Primeiro, remover markdown de negrito **texto**
-    cleaned = cleaned.replace(/\*\*([^*]+?)\*\*/g, '$1');
-    // Depois, remover markdown de itálico *texto* (mas não se for bullet point)
-    cleaned = cleaned.replace(/(?<!\*)\*([^*\n]+?)\*(?!\*)/g, '$1');
-    // Remover asteriscos soltos no início e fim
-    cleaned = cleaned.replace(/^\*+\s*|\s*\*+$/g, '');
-    // Remover asteriscos múltiplos consecutivos
-    cleaned = cleaned.replace(/\*{2,}/g, '');
-    // Limpar espaços extras que possam ter ficado
-    cleaned = cleaned.trim();
+    // Cerquilha colada ao título ("###Título") ganha o espaço; linhas só de cerquilhas somem
+    cleaned = cleaned.replace(/^(#{1,6})(?=[^#\s])/gm, '$1 ').replace(/^#+\s*$/gm, '');
+    // Itálico solto (*texto*) vira texto simples; negrito, listas e títulos o AiText desenha
+    cleaned = cleaned.replace(/(?<!\*)\*([^*\n]+?)\*(?!\*)/g, '$1').trim();
+    if (!cleaned) return;
 
-    // Detectar se é um título (linha curta sem ponto final, não começa com minúscula)
-    // Ignorar se for apenas traços, hífens ou caracteres de separação
-    const isTitle = cleaned.length < 80 && 
-                    !cleaned.includes('.') && 
-                    !cleaned.match(/^[a-záàâãéêíóôõúç]/) &&
-                    cleaned.length > 0 &&
-                    !/^[-─━─━\s]+$/.test(cleaned) &&
-                    cleaned.trim().length > 1; // Deve ter pelo menos 2 caracteres para ser um título válido
-    
-    if (isTitle) {
-      // É um título - formatar elegantemente
-      formattedElements.push(
-        <h4 key={index} className="groq-formatted-title">
-          {cleaned}
-        </h4>
-      );
-    } else {
-      // Parágrafo normal - justificar
-      if (cleaned) {
-        formattedElements.push(
-          <p key={index} className="groq-formatted-paragraph">
-            {cleaned}
-          </p>
-        );
-      }
-    }
+    // Linha curta sem ponto final, que não é lista nem título Markdown, também é um título
+    const plain = cleaned.replace(/\*\*/g, '');
+    const isTitle = !plain.includes('\n') &&
+                    plain.length > 1 && plain.length < 80 &&
+                    !plain.includes('.') &&
+                    !/^[a-záàâãéêíóôõúç]/.test(plain) &&
+                    !/^\s*(?:#|[-*•]|\d+[.)])/.test(plain);
+
+    textBlocks.push(isTitle ? `### ${plain}` : cleaned);
   });
+
+  formattedElements.push(<AiText key="text" text={textBlocks.join('\n\n')} />);
 
   return <div className="groq-formatted-container">{formattedElements}</div>;
 };

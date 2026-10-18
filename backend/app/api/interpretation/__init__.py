@@ -6,7 +6,7 @@ Política de acesso (centralizada aqui, não em cada rota):
 """
 from fastapi import APIRouter, Depends
 
-from app.api.dependencies import llm_rate_limit, require_user
+from app.api.dependencies import llm_access, require_user
 from app.api.interpretation.best_timing import router as best_timing_router
 from app.api.interpretation.birth_chart import router as birth_chart_router
 from app.api.interpretation.birth_chart_prompts import _get_master_prompt  # noqa: F401 (compatibilidade)
@@ -29,9 +29,12 @@ router.include_router(daily_router)
 for _r in (best_timing_router, transits_router):
     router.include_router(_r, dependencies=[Depends(require_user)])
 
-# Rotas autenticadas que chamam LLM em todos os endpoints
-for _r in (planets_router, rag_queries_router, complete_chart_router, birth_chart_router, synastry_router):
-    router.include_router(_r, dependencies=[Depends(require_user), Depends(llm_rate_limit)])
+# Rotas autenticadas que chamam LLM em todos os endpoints (plano e cota: ver `llm_access`)
+for _r in (planets_router, rag_queries_router, complete_chart_router):
+    router.include_router(_r, dependencies=[Depends(require_user), Depends(llm_access())])
+# Devolve o texto salvo sem gastar IA: a cota só é conferida na hora de gerar
+router.include_router(birth_chart_router, dependencies=[Depends(require_user), Depends(llm_access(check_quota=False))])
+router.include_router(synastry_router, dependencies=[Depends(require_user), Depends(llm_access("completo"))])
 
 # Módulos mistos: o rate limit de LLM é aplicado por rota (ver `dependencies=` nos decoradores)
 for _r in (solar_return_router, numerology_router, saved_router):

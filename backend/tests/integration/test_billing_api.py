@@ -319,7 +319,7 @@ def test_webhook_authorized_registra_o_inicio_dos_7_dias(db, monkeypatch):
     fake.state["pre-123"] = {"id": "pre-123", "status": "authorized", "auto_recurring": {"transaction_amount": 14.9}}
     aviso(c)
     assert db.query(Subscription).one().authorized_at is not None
-    assert c.get("/api/billing/me", headers=head(user)).json()["limites"] == {"geracoes_ia_mes": 9, "mensagens_chat_mes": 0}
+    assert c.get("/api/billing/me", headers=head(user)).json()["limites"] == {"geracoes_ia_mes": 9, "mensagens_chat_mes": 0, "geracoes_ia_usadas": 0}
 
 
 @pytest.mark.parametrize("tipo", ["subscription_preapproval", "subscription", "preapproval"])

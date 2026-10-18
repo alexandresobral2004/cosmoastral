@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, status, Header, Backgroun
 from app.core.auth_cookie import clear_auth_cookie, set_auth_cookie
 from sqlalchemy import func
 from sqlalchemy.orm import Session
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 import bcrypt
 import json
 from typing import Optional
@@ -33,6 +33,16 @@ def hash_password(password: str) -> str:
 def verify_password(plain_password: str, hashed_password: str) -> bool:
     """Verify a password against its hash."""
     return bcrypt.checkpw(plain_password.encode('utf-8'), hashed_password.encode('utf-8'))
+
+
+def record_login(db: Session, user: User) -> None:
+    """Guarda data e hora do login para o administrador acompanhar. Falha aqui nunca impede o login."""
+    try:
+        user.last_login_at = datetime.now(timezone.utc)
+        db.commit()
+    except Exception as e:
+        db.rollback()
+        print(f"[AUTH] Não foi possível registrar o login de {user.email}: {e}")
 
 
 def create_access_token(data: dict):
@@ -289,6 +299,7 @@ def verify_email(
         db.refresh(db_birth_chart)
         
         # Criar token JWT agora que o usuário está verificado e criado
+        record_login(db, db_user)
         access_token = create_access_token(data={"sub": db_user.email})
         set_auth_cookie(response, access_token)
         
@@ -385,6 +396,7 @@ def login(credentials: UserLogin, response: Response, db: Session = Depends(get_
         raise _invalid_credentials()
     
     # Criar token JWT
+    record_login(db, user)
     access_token = create_access_token(data={"sub": user.email})
     set_auth_cookie(response, access_token)
     
@@ -728,6 +740,7 @@ def google_auth(request: GoogleAuthRequest, response: Response, db: Session = De
             ).first()
             
             # Criar token JWT (usar email normalizado)
+            record_login(db, existing_user)
             access_token = create_access_token(data={"sub": normalized_email})
             set_auth_cookie(response, access_token)
             
@@ -754,6 +767,7 @@ def google_auth(request: GoogleAuthRequest, response: Response, db: Session = De
             db.refresh(db_user)
             
             # Criar token JWT (usar email normalizado)
+            record_login(db, db_user)
             access_token = create_access_token(data={"sub": normalized_email})
             set_auth_cookie(response, access_token)
             

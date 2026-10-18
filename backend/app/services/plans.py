@@ -53,6 +53,11 @@ def is_paid(plan_id: str) -> bool:
     return plan_id in PLANS and plan_id != "free"
 
 
+def at_least(plan_id: str, minimum: str) -> bool:
+    """O plano `plan_id` é igual ou superior a `minimum`?"""
+    return _ORDEM.index(best_plan([plan_id])) >= _ORDEM.index(best_plan([minimum]))
+
+
 def best_plan(plan_ids: List[str]) -> str:
     """O plano mais alto da lista (free se vazia ou desconhecida)."""
     validos = [p for p in plan_ids if p in PLANS]

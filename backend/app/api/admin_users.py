@@ -8,7 +8,10 @@ from sqlalchemy.orm import Session
 
 from app.api.dependencies import is_admin, is_env_admin, env_admin_emails, require_admin
 from app.core.database import get_db
-from app.models.database import (BirthChart, DailyEmailPref, DailyGuidance, NumerologyPart, PushSubscription, User)
+from app.models.database import (AiUsage, BirthChart, ChatUsage, DailyEmailPref, DailyGuidance, NumerologyPart,
+                                 PushSubscription, User)
+from app.services.chat_service import month_period
+from app.services.plans import plan_of
 
 router = APIRouter()
 
@@ -23,13 +26,30 @@ class UserPatch(BaseModel):
     is_premium: Optional[bool] = None
 
 
-def _row(u: User) -> dict:
+def _usage(db: Session, ids: List[int]) -> dict:
+    """Consumo de IA e de chat por usuário: no mês corrente e no total."""
+    period = month_period()
+    usage = {i: {"ia_mes": 0, "ia_total": 0, "chat_mes": 0, "chat_total": 0} for i in ids}
+    for model, month_key, total_key in ((AiUsage, "ia_mes", "ia_total"), (ChatUsage, "chat_mes", "chat_total")):
+        for row in db.query(model).filter(model.user_id.in_(ids)).all():
+            usage[row.user_id][total_key] += row.used
+            if row.period == period:
+                usage[row.user_id][month_key] = row.used
+    return usage
+
+
+def _row(u: User, usage: dict) -> dict:
+    plan = plan_of(u)
     return {
         "id": u.id, "email": u.email, "name": u.name,
         "is_active": bool(u.is_active), "email_verified": bool(u.email_verified),
         "is_admin": is_admin(u), "admin_fixed": is_env_admin(u),  # fixo = vem de ADMIN_EMAILS, não se rebaixa pela tela
         "is_premium": bool(u.is_premium),
         "created_at": u.created_at.isoformat() if u.created_at else None,
+        "last_login_at": u.last_login_at.isoformat() if u.last_login_at else None,
+        "plan": plan.id, "plan_name": plan.nome,
+        # consumo: interpretações novas de IA e mensagens de chat; limites são os do plano efetivo
+        **usage, "ia_limite": plan.geracoes_ia_mes, "chat_limite": plan.mensagens_chat_mes,
     }
 
 
@@ -57,7 +77,8 @@ def list_users(search: Optional[str] = None, filter: Optional[str] = Query(None,
         q = q.filter(or_(User.is_admin.is_(True), func.lower(User.email).in_(fixed) if fixed else False))
     total = q.count()
     users: List[User] = q.order_by(User.id.desc()).offset((page - 1) * page_size).limit(page_size).all()
-    return {"users": [_row(u) for u in users], "total": total, "page": page, "page_size": page_size}
+    usage = _usage(db, [u.id for u in users])
+    return {"users": [_row(u, usage[u.id]) for u in users], "total": total, "page": page, "page_size": page_size}
 
 
 @router.patch("/admin/users/{user_id}")
@@ -85,7 +106,7 @@ def update_user(user_id: int, patch: UserPatch, db: Session = Depends(get_db), a
             setattr(user, field, bool(data[field]))
     db.commit()
     db.refresh(user)
-    return _row(user)
+    return _row(user, _usage(db, [user.id])[user.id])
 
 
 @router.delete("/admin/users/{user_id}")
@@ -96,7 +117,7 @@ def delete_user(user_id: int, db: Session = Depends(get_db), admin: User = Depen
     if is_env_admin(user):
         raise HTTPException(status_code=400, detail="Este administrador é fixo (ADMIN_EMAILS) e não pode ser excluído pela tela.")
     # apaga os dados ligados explicitamente (o SQLite local não aplica ON DELETE CASCADE)
-    for model in (BirthChart, NumerologyPart, DailyGuidance, DailyEmailPref, PushSubscription):
+    for model in (BirthChart, NumerologyPart, DailyGuidance, DailyEmailPref, PushSubscription, AiUsage, ChatUsage):
         db.query(model).filter(model.user_id == user.id).delete(synchronize_session=False)
     db.delete(user)
     db.commit()

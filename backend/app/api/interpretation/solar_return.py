@@ -2,10 +2,17 @@ from datetime import datetime
 from fastapi import APIRouter, Depends, HTTPException, Header, status
 from pydantic import BaseModel
 from typing import List, Optional
-from app.api.dependencies import llm_rate_limit
+from sqlalchemy.orm import Session
+from app.api.dependencies import llm_access, require_user
+from app.core.database import get_db
+from app.models.database import User
+from app.services import ai_access, saved_interpretations
 
 
 router = APIRouter()
+
+# Sobe junto com o prompt: invalida os textos salvos com a versão anterior
+SAVED_VERSION = "v1"
 
 
 # ============================================================================
@@ -49,6 +56,8 @@ class SolarReturnInterpretationRequest(BaseModel):
     birth_time: Optional[str] = None  # HH:MM
     latitude: Optional[float] = None
     longitude: Optional[float] = None
+    # True quando o usuário pede para escrever de novo (ignora o texto salvo e o cache)
+    regenerate: bool = False
 
 
 
@@ -66,6 +75,8 @@ class InterpretationResponse(BaseModel):
     sources: List[SourceItem]
     query_used: str
     generated_by: Optional[str] = None
+    saved: bool = False  # True quando o texto vem do banco ou acabou de ser salvo
+    updated_at: Optional[str] = None  # quando o texto salvo foi escrito
 
 
 
@@ -114,10 +125,12 @@ async def calculate_solar_return_chart(
 
 
 
-@router.post("/solar-return/interpretation", dependencies=[Depends(llm_rate_limit)], response_model=InterpretationResponse)
+@router.post("/solar-return/interpretation", dependencies=[Depends(llm_access("completo", check_quota=False))], response_model=InterpretationResponse)
 async def get_solar_return_interpretation(
     request: SolarReturnInterpretationRequest,
-    authorization: Optional[str] = Header(None)
+    authorization: Optional[str] = Header(None),
+    user: User = Depends(require_user),
+    db: Session = Depends(get_db),
 ):
     """
     Obtém interpretação da Revolução Solar usando IA.
@@ -130,7 +143,7 @@ async def get_solar_return_interpretation(
             SYSTEM_PROMPT, build_rag_queries, build_user_prompt, retrieve_context,
         )
         from app.services.rag_service_fastembed import get_rag_service
-        from app.services.ai_provider_service import get_ai_provider
+        from app.services.ai_provider_service import get_maps_ai_provider
         from app.services.swiss_ephemeris_calculator import calculate_solar_return
         from app.services.calculation_validator import (
             validate_astrological_parameters,
@@ -140,7 +153,22 @@ async def get_solar_return_interpretation(
         
         rag_service = get_rag_service()
         lang = request.language or 'pt'
-        provider = get_ai_provider()
+
+        # Uma revolução solar por usuário e ano, guardada no banco até os dados mudarem ou o usuário atualizar
+        saved_kind = f"solar_return_{request.target_year or datetime.now().year}"
+        saved_hash = saved_interpretations.input_hash(
+            [SAVED_VERSION, request.birth_date, request.birth_time, request.latitude, request.longitude]
+        )
+        if not request.regenerate:
+            row = saved_interpretations.current(db, user.id, saved_kind, lang, saved_hash)
+            if row:
+                return InterpretationResponse(
+                    interpretation=row.texto, sources=[], query_used="Revolução Solar (salva)",
+                    generated_by=row.generated_by, saved=True, updated_at=saved_interpretations.saved_at(row),
+                )
+
+        ai_access.ensure_generation()
+        provider = get_maps_ai_provider(use_cache=not request.regenerate)
         
         if not provider:
             raise HTTPException(
@@ -296,11 +324,19 @@ async def get_solar_return_interpretation(
             for r in unique_results[:5]
         ]
         
+        saved = None
+        if interpretation_text and interpretation_text.strip():
+            saved = saved_interpretations.save(
+                db, user.id, saved_kind, lang, saved_hash, interpretation_text, provider.get_provider_name()
+            )
+
         return InterpretationResponse(
             interpretation=interpretation_text,
             sources=sources_list,
             query_used=f"Revolução Solar {solar_return_ascendant} Casa {solar_return_sun_house}",
-            generated_by=provider.get_provider_name()
+            generated_by=provider.get_provider_name(),
+            saved=saved is not None,
+            updated_at=saved_interpretations.saved_at(saved) if saved else None,
         )
         
     except HTTPException:

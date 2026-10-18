@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException, Header, status
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 from typing import Any, Dict, List, Optional
-from app.api.dependencies import llm_rate_limit
+from app.api.dependencies import llm_access
 from app.api.interpretation.solar_return import SourceItem
 from app.core.database import get_db
 from app.models.database import BirthChart
@@ -155,7 +155,7 @@ async def get_numerology_story(authorization: Optional[str] = Header(None), db: 
     return _story_state(user.id, report, db)
 
 
-@router.post("/numerology/report/story", dependencies=[Depends(llm_rate_limit)])
+@router.post("/numerology/report/story", dependencies=[Depends(llm_access())])
 async def generate_numerology_story(authorization: Optional[str] = Header(None), db: Session = Depends(get_db)):
     """
     Escreve, por demanda, só as partes ausentes ou desatualizadas da história do mapa (cada uma com o seu prompt,
@@ -166,7 +166,7 @@ async def generate_numerology_story(authorization: Optional[str] = Header(None),
     from app.models.database import NumerologyPart
     from app.services import jev_service
     from app.services import numerology_ai as ai
-    from app.services.ai_provider_service import get_ai_provider, reserve_model_for
+    from app.services.ai_provider_service import get_maps_ai_provider, reserve_model_for
 
     user, report = _user_and_report(authorization, db)
     try:
@@ -174,7 +174,7 @@ async def generate_numerology_story(authorization: Optional[str] = Header(None),
         saved = {k: {"input_hash": r.input_hash, "texto": r.texto, "fontes_chaves": json.loads(r.dados)["fontes_chaves"]}
                  for k, r in rows.items()}
         if any(p["estado"] != "pronta" for p in _story_state(user.id, report, db)["partes"]):
-            provider = get_ai_provider()
+            provider = get_maps_ai_provider()
             if not provider:
                 raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Serviço de IA não disponível")
             changed, error = ai.refresh(report, saved, provider.generate_text, jev_service.check_many, reserve_model_for(provider))
@@ -238,13 +238,13 @@ async def get_karmic_debts(authorization: Optional[str] = Header(None), db: Sess
     }
 
 
-@router.post("/numerology/karmic-debts/{number}/interpretation", dependencies=[Depends(llm_rate_limit)])
+@router.post("/numerology/karmic-debts/{number}/interpretation", dependencies=[Depends(llm_access("completo"))])
 async def interpret_karmic_debt(number: int, authorization: Optional[str] = Header(None), db: Session = Depends(get_db)):
     """Escreve, por demanda, a interpretação de UMA dívida cármica da pessoa e guarda no banco (não repete se já está pronta)."""
     import json
     from app.models.database import NumerologyPart
     from app.services import jev_service
-    from app.services.ai_provider_service import get_ai_provider, reserve_model_for
+    from app.services.ai_provider_service import get_maps_ai_provider, reserve_model_for
 
     user, name, birth, unified_map, karma = _karma_context(authorization, db)
     if number not in karma.debts_of(unified_map):
@@ -253,7 +253,7 @@ async def interpret_karmic_debt(number: int, authorization: Optional[str] = Head
     try:
         row = db.query(NumerologyPart).filter_by(user_id=user.id, part=part_id).first()
         if not row or row.input_hash != karma.input_hash(unified_map, name, birth, number):
-            provider = get_ai_provider()
+            provider = get_maps_ai_provider()
             if not provider:
                 raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Serviço de IA não disponível")
             try:
@@ -340,7 +340,7 @@ async def get_numerology_map(
 
 
 
-@router.post("/numerology/interpretation", dependencies=[Depends(llm_rate_limit)], response_model=NumerologyInterpretationResponse)
+@router.post("/numerology/interpretation", dependencies=[Depends(llm_access())], response_model=NumerologyInterpretationResponse)
 async def get_numerology_interpretation(
     request: NumerologyInterpretationRequest,
     authorization: Optional[str] = Header(None),
@@ -355,7 +355,7 @@ async def get_numerology_interpretation(
         from app.services.numerology_interpretation.prompts import SYSTEM_PROMPT, build_user_prompt
         from app.services.numerology_interpretation.queries import build_rag_queries
         from app.services.rag_service_fastembed import get_rag_service
-        from app.services.ai_provider_service import get_ai_provider
+        from app.services.ai_provider_service import get_maps_ai_provider
         from app.api.auth import get_current_user
         
         user = get_current_user(authorization, db)
@@ -382,7 +382,7 @@ async def get_numerology_interpretation(
         
         # Obter serviços
         rag_service = get_rag_service()
-        provider = get_ai_provider()
+        provider = get_maps_ai_provider()
         
         if not provider:
             raise HTTPException(
@@ -434,7 +434,7 @@ async def get_numerology_interpretation(
 
 
 
-@router.post("/numerology/birth-grid-quantities", dependencies=[Depends(llm_rate_limit)], response_model=BirthGridQuantitiesResponse)
+@router.post("/numerology/birth-grid-quantities", dependencies=[Depends(llm_access())], response_model=BirthGridQuantitiesResponse)
 async def get_birth_grid_quantities_interpretation(
     request: BirthGridQuantitiesRequest,
     authorization: Optional[str] = Header(None)
@@ -444,12 +444,12 @@ async def get_birth_grid_quantities_interpretation(
     """
     try:
         from app.services.rag_service_fastembed import get_rag_service
-        from app.services.ai_provider_service import get_ai_provider
+        from app.services.ai_provider_service import get_maps_ai_provider
         import re
         
         rag_service = get_rag_service()
         lang = request.language or 'pt'
-        provider = get_ai_provider()
+        provider = get_maps_ai_provider()
         
         if not provider:
             raise HTTPException(

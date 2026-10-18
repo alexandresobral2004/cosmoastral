@@ -226,6 +226,20 @@ COMPLETE BIRTH CHART OF {request.name.upper()}:
 
 
 
+def section_title(section: str, lang: str = 'pt') -> str:
+    """Título de uma seção do mapa astral completo."""
+    pt = lang == 'pt'
+    titles = {
+        'power': 'A Estrutura de Poder' if pt else 'The Power Structure',
+        'triad': 'A Tríade Fundamental' if pt else 'The Fundamental Triad',
+        'personal': 'Dinâmica Pessoal e Ferramentas' if pt else 'Personal Dynamics and Tools',
+        'houses': 'Análise Setorial Avançada' if pt else 'Advanced Sectoral Analysis',
+        'karma': 'Expansão, Estrutura e Karma' if pt else 'Expansion, Structure and Karma',
+        'synthesis': 'Síntese e Orientação Estratégica' if pt else 'Synthesis and Strategic Guidance',
+    }
+    return titles.get(section, section.capitalize())
+
+
 def _generate_section_prompt(request: FullBirthChartRequest, section: str, validation_summary: Optional[str] = None, precomputed_data: Optional[str] = None) -> tuple:
     """Gera o prompt específico para cada seção do mapa baseado na nova estrutura fornecida."""
     lang = request.language or 'pt'
@@ -233,17 +247,7 @@ def _generate_section_prompt(request: FullBirthChartRequest, section: str, valid
     # Contexto completo do mapa para referência (inclui validação E dados pré-calculados)
     full_context = _get_full_chart_context(request, lang, validation_summary, precomputed_data)
     
-    # Títulos das seções
-    section_titles = {
-        'power': 'A Estrutura de Poder' if lang == 'pt' else 'The Power Structure',
-        'triad': 'A Tríade Fundamental' if lang == 'pt' else 'The Fundamental Triad',
-        'personal': 'Dinâmica Pessoal e Ferramentas' if lang == 'pt' else 'Personal Dynamics and Tools',
-        'houses': 'Análise Setorial Avançada' if lang == 'pt' else 'Advanced Sectoral Analysis',
-        'karma': 'Expansão, Estrutura e Karma' if lang == 'pt' else 'Expansion, Structure and Karma',
-        'synthesis': 'Síntese e Orientação Estratégica' if lang == 'pt' else 'Synthesis and Strategic Guidance'
-    }
-    
-    title = section_titles.get(section, section.capitalize())
+    title = section_title(section, lang)
     
     # Prompts específicos por seção (versão simplificada mas estruturada)
     if lang == 'pt':

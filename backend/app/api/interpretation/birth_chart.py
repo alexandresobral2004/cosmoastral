@@ -1,16 +1,26 @@
-from fastapi import APIRouter, HTTPException, Header, status
+from fastapi import APIRouter, Depends, HTTPException, Header, status
 from typing import Optional
-from app.api.interpretation.birth_chart_prompts import _clean_interpretation_content, _generate_section_prompt, _get_master_prompt, _validate_chart_request
+from sqlalchemy.orm import Session
+from app.api.dependencies import require_user
+from app.core.database import get_db
+from app.models.database import User
+from app.services import ai_access, saved_interpretations
+from app.api.interpretation.birth_chart_prompts import section_title, _clean_interpretation_content, _generate_section_prompt, _get_master_prompt, _validate_chart_request
 from app.api.interpretation.birth_chart_schemas import FullBirthChartRequest, FullBirthChartResponse, merge_calculated_data
 
 
 router = APIRouter()
 
+# Sobe junto com os prompts: invalida os textos salvos com a versão anterior
+SAVED_VERSION = "v1"
+
 
 @router.post("/full-birth-chart/section", response_model=FullBirthChartResponse)
 async def generate_birth_chart_section(
     request: FullBirthChartRequest,
-    authorization: Optional[str] = Header(None)
+    authorization: Optional[str] = Header(None),
+    user: User = Depends(require_user),
+    db: Session = Depends(get_db),
 ):
     """
     Gera uma seção específica do Mapa Astral Completo.
@@ -31,7 +41,7 @@ async def generate_birth_chart_section(
             build_full_user_prompt, resolve_coordinates, retrieve_section_context,
         )
         from app.services.rag_service_fastembed import get_rag_service
-        from app.services.ai_provider_service import get_ai_provider
+        from app.services.ai_provider_service import get_maps_ai_provider
         from app.services.swiss_ephemeris_calculator import calculate_birth_chart as calculate_swiss
         from datetime import datetime
         
@@ -42,7 +52,23 @@ async def generate_birth_chart_section(
             )
         
         lang = request.language or 'pt'
-        provider = get_ai_provider()
+
+        # Cada seção do mapa fica guardada no banco até os dados mudarem ou o usuário atualizar
+        saved_kind = f"natal_{request.section}"[:40]
+        saved_hash = saved_interpretations.input_hash([
+            SAVED_VERSION, request.birthDate, request.birthTime, request.birthPlace,
+            request.latitude, request.longitude,
+        ])
+        if not request.regenerate:
+            row = saved_interpretations.current(db, user.id, saved_kind, lang, saved_hash)
+            if row:
+                return FullBirthChartResponse(
+                    section=request.section, title=section_title(request.section, lang), content=row.texto,
+                    generated_by=row.generated_by or "", saved=True, updated_at=saved_interpretations.saved_at(row),
+                )
+
+        ai_access.ensure_generation()
+        provider = get_maps_ai_provider(use_cache=not request.regenerate)
         
         if not provider:
             raise HTTPException(
@@ -183,11 +209,19 @@ async def generate_birth_chart_section(
         
         print(f"[FULL-BIRTH-CHART] Interpretação gerada e limpa com sucesso")
         
+        saved = None
+        if cleaned_interpretation and cleaned_interpretation.strip():
+            saved = saved_interpretations.save(
+                db, user.id, saved_kind, lang, saved_hash, cleaned_interpretation, provider.get_provider_name()
+            )
+
         return FullBirthChartResponse(
             section=request.section,
             title=title,
             content=cleaned_interpretation,
-            generated_by=provider.get_provider_name()
+            generated_by=provider.get_provider_name(),
+            saved=saved is not None,
+            updated_at=saved_interpretations.saved_at(saved) if saved else None,
         )
         
     except HTTPException:

@@ -106,6 +106,9 @@ class Settings(BaseSettings):
     OPENAI_MODEL: str = "gpt-4o-mini"
     # Reserva: usado quando OPENAI_MODEL dá erro ou devolve texto vazio (vazio = sem reserva)
     OPENAI_FALLBACK_MODEL: str = "gpt-5.6-luna"
+    # Modelo que escreve as interpretações do mapa astral, do mapa numerológico e da revolução solar
+    # (vazio = usa o provedor padrão). Exige OPENAI_API_KEY; sem ela cai no provedor padrão.
+    MAPS_AI_MODEL: str = "gpt-5.6-luna"
     ANTHROPIC_API_KEY: str = ""
     # Jev (TypeSafe): verificador opcional da fidelidade das interpretações por IA
     TYPESAFE_API_KEY: str = ""

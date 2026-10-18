@@ -38,6 +38,8 @@ class User(Base):
     plan = Column(String(20), nullable=False, default="free", server_default="free")
     # Fim do acesso pago de quem cancelou (vai até o próximo pagamento já quitado); vazio = sem prazo
     plan_until = Column(DateTime(timezone=True), nullable=True)
+    # Último login (e-mail/senha ou Google); vazio = ainda não entrou desde que o registro existe
+    last_login_at = Column(DateTime(timezone=True), nullable=True)
     verification_code = Column(String, nullable=True)  # Código de verificação
     verification_code_expires = Column(DateTime, nullable=True)  # Expiração do código
     created_at = Column(DateTime(timezone=True), server_default=func.now())
@@ -146,6 +148,17 @@ class ChatUsage(Base):
     """Perguntas respondidas por mês (YYYY-MM). Apagar a conversa não zera a cota."""
     __tablename__ = "chat_usage"
     __table_args__ = (UniqueConstraint("user_id", "period", name="uq_chat_usage"),)
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    period = Column(String(7), nullable=False)
+    used = Column(Integer, nullable=False, default=0)
+
+
+class AiUsage(Base):
+    """Gerações de IA (interpretações novas) por mês (YYYY-MM); o que vem do banco ou do cache não conta."""
+    __tablename__ = "ai_usage"
+    __table_args__ = (UniqueConstraint("user_id", "period", name="uq_ai_usage"),)
 
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)

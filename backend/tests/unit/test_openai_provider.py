@@ -81,7 +81,7 @@ def test_erro_no_modelo_principal_usa_o_reserva(monkeypatch):
 
     assert p.generate_text("s", "u", max_tokens=700) == "texto do reserva"
     assert [c["model"] for c in comp.calls] == ["gpt-4o-mini", "gpt-5.6-luna"]
-    assert comp.calls[1]["max_completion_tokens"] == 700
+    assert comp.calls[1]["max_completion_tokens"] == 2100  # o raciocínio gasta parte do limite: 3x
     assert "temperature" not in comp.calls[1]  # gpt-5.x não recebe parâmetros de amostragem
 
 

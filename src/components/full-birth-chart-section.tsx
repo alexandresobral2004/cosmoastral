@@ -16,6 +16,8 @@ interface BirthChartSection {
   title: string;
   content: string;
   generated_by: string;
+  saved?: boolean;
+  updated_at?: string | null;
 }
 
 interface FullBirthChartProps {
@@ -29,6 +31,7 @@ const ChartSection = ({
   isLoading, 
   isExpanded, 
   onToggle,
+  onRefresh,
   icon: Icon,
   accentColor 
 }: { 
@@ -36,6 +39,7 @@ const ChartSection = ({
   isLoading: boolean;
   isExpanded: boolean;
   onToggle: () => void;
+  onRefresh: () => void;
   icon: React.ComponentType<{ size?: number | string; className?: string }>;
   accentColor: string;
 }) => {
@@ -98,10 +102,19 @@ const ChartSection = ({
             </div>
           )}
           
-          {section?.generated_by === 'groq' && (
+          {section && !isLoading && (
             <div className="birth-chart-section-footer">
               <UIIcons.Sparkles size={14} />
-              <span>{language === 'pt' ? 'Interpretação gerada por IA com base em fontes astrológicas' : 'AI-generated interpretation based on astrological sources'}</span>
+              <span>
+                {section.generated_by !== 'error' && (language === 'pt' ? 'Interpretação gerada por IA com base em fontes astrológicas' : 'AI-generated interpretation based on astrological sources')}
+                {section.saved && section.updated_at && (
+                  ` · ${language === 'pt' ? 'salva em' : 'saved on'} ${new Date(section.updated_at).toLocaleDateString(language === 'pt' ? 'pt-BR' : 'en-US')}`
+                )}
+              </span>
+              <button type="button" className="birth-chart-section-refresh" onClick={onRefresh}>
+                <UIIcons.RefreshCw size={14} />
+                {section.generated_by === 'error' ? (language === 'pt' ? 'Tentar de novo' : 'Try again') : (language === 'pt' ? 'Atualizar' : 'Update')}
+              </button>
             </div>
           )}
         </div>
@@ -145,8 +158,8 @@ export const FullBirthChartSection = ({ userData, onBack }: FullBirthChartProps)
   const ascendant = userData.ascendant || 'Gêmeos';
   
   // Função para gerar uma seção individual
-  const generateSection = async (sectionKey: string) => {
-    if (loadingStates[sectionKey] || sections[sectionKey]) return;
+  const generateSection = async (sectionKey: string, regenerate = false) => {
+    if (loadingStates[sectionKey] || (sections[sectionKey] && !regenerate)) return;
     
     setLoadingStates(prev => ({ ...prev, [sectionKey]: true }));
     
@@ -199,6 +212,7 @@ export const FullBirthChartSection = ({ userData, onBack }: FullBirthChartProps)
         // ===== ÂNGULOS DO MAPA =====
         midheavenSign: userData.midheavenSign,
         icSign: userData.icSign,
+        regenerate,
       });
       
       setSections(prev => ({ ...prev, [sectionKey]: response }));
@@ -209,9 +223,12 @@ export const FullBirthChartSection = ({ userData, onBack }: FullBirthChartProps)
         [sectionKey]: {
           section: sectionKey,
           title: sectionKey,
-          content: language === 'pt' 
-            ? 'Não foi possível gerar esta análise no momento. Por favor, tente novamente.'
-            : 'Could not generate this analysis at the moment. Please try again.',
+          // Aviso de plano/cota (402) vem do servidor com o que fazer; os demais erros ficam genéricos
+          content: error instanceof Error && /Planos/.test(error.message)
+            ? error.message
+            : language === 'pt' 
+              ? 'Não foi possível gerar esta análise no momento. Por favor, tente novamente.'
+              : 'Could not generate this analysis at the moment. Please try again.',
           generated_by: 'error'
         }
       }));
@@ -490,6 +507,7 @@ export const FullBirthChartSection = ({ userData, onBack }: FullBirthChartProps)
               isLoading={loadingStates[config.key]}
               isExpanded={expandedSections[config.key]}
               onToggle={() => toggleSection(config.key)}
+              onRefresh={() => generateSection(config.key, true)}
               icon={config.icon}
               accentColor={config.accentColor}
             />

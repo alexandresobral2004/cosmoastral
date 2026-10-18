@@ -8,6 +8,7 @@ import { OnboardingData } from './onboarding';
 import { AstroCard } from './astro-card';
 import { AstroButton } from './astro-button';
 import { formatGroqText } from '../utils/formatGroqText';
+import { headingIcon } from './ui/heading-icon';
 
 interface SolarReturnSectionProps {
   userData: OnboardingData;
@@ -19,6 +20,7 @@ export const SolarReturnSection = ({ userData, onBack }: SolarReturnSectionProps
   const [targetYear, setTargetYear] = useState<number>(new Date().getFullYear());
   const [solarReturnData, setSolarReturnData] = useState<any>(null);
   const [interpretation, setInterpretation] = useState<string>('');
+  const [savedAt, setSavedAt] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isCalculating, setIsCalculating] = useState(false);
   const [error, setError] = useState<string>('');
@@ -64,7 +66,7 @@ export const SolarReturnSection = ({ userData, onBack }: SolarReturnSectionProps
   };
 
   // Buscar interpretação
-  const fetchInterpretation = async (data?: any) => {
+  const fetchInterpretation = async (data?: any, regenerate = false) => {
     const solarData = data || solarReturnData;
     if (!solarData) {
       return;
@@ -92,6 +94,7 @@ export const SolarReturnSection = ({ userData, onBack }: SolarReturnSectionProps
         solar_return_midheaven: solarData.midheaven_sign,
         target_year: targetYear,
         language: language,
+        regenerate,
       };
 
       // Se dados de nascimento estiverem disponíveis, enviar para recálculo no backend
@@ -106,6 +109,7 @@ export const SolarReturnSection = ({ userData, onBack }: SolarReturnSectionProps
 
       if (result && result.interpretation) {
         setInterpretation(result.interpretation);
+        setSavedAt(result.saved ? result.updated_at || null : null);
       }
     } catch (err: any) {
       // Log apenas em desenvolvimento
@@ -411,10 +415,27 @@ export const SolarReturnSection = ({ userData, onBack }: SolarReturnSectionProps
             ) : interpretation ? (
               <AstroCard>
                 <h2 className="solar-return-interpretation-title">
+                  {headingIcon('Revolução Solar', 24)}
                   {language === 'pt' ? 'Interpretação da Revolução Solar' : 'Solar Return Interpretation'}
                 </h2>
                 <div className="solar-return-interpretation-content">
                   {formatGroqText(interpretation, language)}
+                </div>
+                <div className="solar-return-interpretation-footer">
+                  {savedAt && (
+                    <p className="solar-return-saved-at">
+                      {language === 'pt' ? 'Salva em ' : 'Saved on '}
+                      {new Date(savedAt).toLocaleDateString(language === 'pt' ? 'pt-BR' : 'en-US')}
+                    </p>
+                  )}
+                  <AstroButton
+                    onClick={() => fetchInterpretation(undefined, true)}
+                    variant="secondary"
+                    size="md"
+                  >
+                    <UIIcons.RefreshCw size={16} />
+                    {language === 'pt' ? 'Atualizar interpretação' : 'Update interpretation'}
+                  </AstroButton>
                 </div>
               </AstroCard>
             ) : (

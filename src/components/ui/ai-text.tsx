@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { InlineBold } from './inline-bold';
+import { headingIcon } from './heading-icon';
 
 /**
  * Renderiza o texto Markdown simples devolvido pela IA sem exibir os marcadores:
@@ -60,7 +61,7 @@ export const AiText = ({ text, className = '' }: { text: string; className?: str
       if (block.kind === 'heading') {
         return (
           <h4 key={i} className={`ai-text-heading ai-text-heading-${Math.min(block.level, 3)}`}>
-            <span className="ai-text-heading-marker" aria-hidden="true" />
+            {headingIcon(block.text)}
             <InlineBold text={block.text} />
           </h4>
         );

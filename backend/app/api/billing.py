@@ -12,6 +12,7 @@ from app.core.config import settings
 from app.core.database import get_db
 from app.models.database import Subscription, User
 from app.services import mercadopago_service as mp
+from app.services import ai_access
 from app.services.plans import PLANS, as_utc, best_plan, in_regret_window, is_paid, plan_of, quota_for
 
 router = APIRouter(prefix="/billing")
@@ -65,7 +66,8 @@ def my_plan(user: User = Depends(require_user), db: Session = Depends(get_db)):
     return {
         "plano": _plan_json(plan_of(user)),
         "acesso_ate": user.plan_until.isoformat() if user.plan_until else None,
-        "limites": quota_for(plan_of(user), sub.authorized_at if sub else None),
+        "limites": {**quota_for(plan_of(user), sub.authorized_at if sub else None),
+                    "geracoes_ia_usadas": ai_access.generations_used(db, user.id)},
         "assinatura": None if not sub else {
             "plano": sub.plan, "status": sub.status,
             "proximo_pagamento": sub.next_payment_date.isoformat() if sub.next_payment_date else None,

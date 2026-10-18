@@ -12,9 +12,10 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
-from app.api.dependencies import llm_rate_limit, require_user
+from app.api.dependencies import llm_access, require_user
 from app.api.interpretation.rag_queries import InterpretationRequest, get_interpretation
 from app.core.database import get_db
+from app.services import ai_access
 from app.models.database import User, UserInterpretation
 
 router = APIRouter()
@@ -66,7 +67,7 @@ def lookup_saved_interpretation(
     return {"found": False}
 
 
-@router.post("/interpretation/saved/generate", dependencies=[Depends(llm_rate_limit)])
+@router.post("/interpretation/saved/generate", dependencies=[Depends(llm_access(check_quota=False))])
 def generate_saved_interpretation(
     request: GenerateSavedRequest, user: User = Depends(require_user), db: Session = Depends(get_db)
 ):
@@ -77,6 +78,7 @@ def generate_saved_interpretation(
     if row and row.input_hash == input_hash:
         return _result(row)
 
+    ai_access.ensure_generation()
     result = get_interpretation(InterpretationRequest(custom_query=request.custom_query, use_groq=True))
     if result.generated_by in _NOT_SAVED or not result.interpretation:
         # Falha ou "sem informações": mostra a mensagem, mas não grava.

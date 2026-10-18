@@ -61,6 +61,8 @@ export const createSolarReturnApi = (http: HttpClient) => ({
     birth_time?: string;
     latitude?: number;
     longitude?: number;
+    /** true = escrever de novo, ignorando o texto salvo no banco */
+    regenerate?: boolean;
   }): Promise<{
     interpretation: string;
     sources: Array<{
@@ -70,6 +72,9 @@ export const createSolarReturnApi = (http: HttpClient) => ({
     }>;
     query_used: string;
     generated_by?: string;
+    /** texto guardado no banco; `updated_at` é quando foi escrito */
+    saved?: boolean;
+    updated_at?: string | null;
   }> {
     // Timeout maior para interpretações (90 segundos)
     return await http.request('/api/solar-return/interpretation', {

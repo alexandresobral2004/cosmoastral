@@ -249,11 +249,16 @@ export const createInterpretationApi = (http: HttpClient) => ({
     chironHouse?: number;
     midheavenSign?: string;
     icSign?: string;
+    /** true = escrever de novo, ignorando o texto salvo no banco */
+    regenerate?: boolean;
   }): Promise<{
     section: string;
     title: string;
     content: string;
     generated_by: string;
+    /** texto guardado no banco; `updated_at` é quando foi escrito */
+    saved?: boolean;
+    updated_at?: string | null;
   }> {
     // Timeout maior para geração completa (90 segundos)
     return await http.request('/api/full-birth-chart/section', {

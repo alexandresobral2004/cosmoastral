@@ -553,6 +553,21 @@
   color: hsl(var(--muted-foreground));
 }
 
+.birth-chart-section-refresh {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.375rem 0.75rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: 9999px;
+  background: transparent;
+  color: hsl(var(--foreground));
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+.birth-chart-section-refresh:hover { background: hsl(var(--muted) / 0.5); }
+
 /* ============================================================================
  * NOTA FINAL
  * ============================================================================ */
