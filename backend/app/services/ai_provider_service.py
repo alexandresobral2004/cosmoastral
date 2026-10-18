@@ -269,11 +269,26 @@ class OpenAIProvider(AIProviderService):
         model: Optional[str] = None,
         **kwargs
     ) -> str:
-        """Gera texto usando OpenAI (modelo padrão: OPENAI_MODEL)."""
+        """Gera texto com OPENAI_MODEL; se der erro ou vier vazio, tenta OPENAI_FALLBACK_MODEL."""
         if not self.is_available():
             raise ValueError("OpenAI não está disponível")
         model = model or self.model_name
+        fallback = (settings.OPENAI_FALLBACK_MODEL or "").strip()
+        if not fallback or fallback == model:
+            return self._complete(model, system_prompt, user_prompt, temperature, max_tokens, **kwargs)
 
+        try:
+            text = self._complete(model, system_prompt, user_prompt, temperature, max_tokens, **kwargs)
+            if text.strip():
+                return text
+            motivo = "resposta vazia"
+        except Exception as e:
+            motivo = str(e)[:200]
+        print(f"[AI Provider] {model} não resolveu ({motivo}); tentando o reserva {fallback}")
+        return self._complete(fallback, system_prompt, user_prompt, temperature, max_tokens, **kwargs)
+
+    def _complete(self, model: str, system_prompt: str, user_prompt: str, temperature: float,
+                  max_tokens: int, **kwargs) -> str:
         params: Dict[str, Any] = {
             "model": model,
             "messages": [
@@ -426,6 +441,14 @@ class GeminiProvider(AIProviderService):
             return response.text
         except Exception as e:
             raise Exception(f"Erro ao gerar texto com Gemini: {str(e)}")
+
+
+def reserve_model_for(provider: AIProviderService) -> Optional[str]:
+    """Modelo de reserva da OpenAI para a última tentativa de textos que o Jev reprova (None se não se aplica)."""
+    reserva = (settings.OPENAI_FALLBACK_MODEL or "").strip()
+    if provider.get_provider_name() != "openai" or not reserva or reserva == provider.model_name:
+        return None
+    return reserva
 
 
 def _resolve_provider(provider_name: Optional[str] = None) -> Optional[AIProviderService]:

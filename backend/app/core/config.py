@@ -98,6 +98,8 @@ class Settings(BaseSettings):
     OPENAI_API_KEY: str = ""
     # Modelo da OpenAI usado nas interpretações (qualquer modelo de chat; troque sem mexer no código)
     OPENAI_MODEL: str = "gpt-4o-mini"
+    # Reserva: usado quando OPENAI_MODEL dá erro ou devolve texto vazio (vazio = sem reserva)
+    OPENAI_FALLBACK_MODEL: str = "gpt-5.6-luna"
     ANTHROPIC_API_KEY: str = ""
     # Jev (TypeSafe): verificador opcional da fidelidade das interpretações por IA
     TYPESAFE_API_KEY: str = ""

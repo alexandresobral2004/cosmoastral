@@ -8,19 +8,25 @@ from app.services.ai_provider_service import OpenAIProvider, _resolve_provider
 
 
 class FakeCompletions:
-    def __init__(self, fail_first_with=None):
+    def __init__(self, fail_first_with=None, texto="texto da IA", falha_o_modelo=None):
         self.calls = []
         self.fail_first_with = fail_first_with
+        self.texto = texto
+        self.falha_o_modelo = falha_o_modelo  # esse modelo sempre dá erro
 
     def create(self, **params):
         self.calls.append(params)
         if self.fail_first_with and len(self.calls) == 1:
             raise Exception(self.fail_first_with)
-        return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content="texto da IA"))])
+        if params["model"] == self.falha_o_modelo:
+            raise Exception("Error code: 500 - server error")
+        texto = self.texto if params["model"] != "gpt-5.6-luna" else "texto do reserva"
+        return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=texto))])
 
 
-def provider_com(completions, model="gpt-4o-mini", monkeypatch=None):
+def provider_com(completions, model="gpt-4o-mini", monkeypatch=None, reserva=""):
     monkeypatch.setattr(settings, "OPENAI_MODEL", model)
+    monkeypatch.setattr(settings, "OPENAI_FALLBACK_MODEL", reserva)
     p = OpenAIProvider()
     p.client = SimpleNamespace(chat=SimpleNamespace(completions=completions))
     return p
@@ -66,6 +72,57 @@ def test_outros_erros_nao_sao_engolidos(monkeypatch):
     with pytest.raises(Exception, match="Incorrect API key"):
         p.generate_text("s", "u")
     assert len(comp.calls) == 1
+
+
+@pytest.mark.unit
+def test_erro_no_modelo_principal_usa_o_reserva(monkeypatch):
+    comp = FakeCompletions(falha_o_modelo="gpt-4o-mini")
+    p = provider_com(comp, "gpt-4o-mini", monkeypatch, reserva="gpt-5.6-luna")
+
+    assert p.generate_text("s", "u", max_tokens=700) == "texto do reserva"
+    assert [c["model"] for c in comp.calls] == ["gpt-4o-mini", "gpt-5.6-luna"]
+    assert comp.calls[1]["max_completion_tokens"] == 700
+    assert "temperature" not in comp.calls[1]  # gpt-5.x não recebe parâmetros de amostragem
+
+
+@pytest.mark.unit
+def test_resposta_vazia_do_principal_usa_o_reserva(monkeypatch):
+    comp = FakeCompletions(texto="   ")
+    p = provider_com(comp, "gpt-4o-mini", monkeypatch, reserva="gpt-5.6-luna")
+
+    assert p.generate_text("s", "u") == "texto do reserva"
+    assert len(comp.calls) == 2
+
+
+@pytest.mark.unit
+def test_principal_que_resolve_nao_chama_o_reserva(monkeypatch):
+    comp = FakeCompletions()
+    p = provider_com(comp, "gpt-4o-mini", monkeypatch, reserva="gpt-5.6-luna")
+
+    assert p.generate_text("s", "u") == "texto da IA"
+    assert len(comp.calls) == 1
+
+
+@pytest.mark.unit
+def test_falha_nos_dois_modelos_levanta_o_erro(monkeypatch):
+    comp = FakeCompletions(falha_o_modelo="gpt-4o-mini")
+    p = provider_com(comp, "gpt-4o-mini", monkeypatch, reserva="outro-reserva")
+    comp.falha_o_modelo = None
+    comp.create = lambda **params: (comp.calls.append(params), (_ for _ in ()).throw(Exception("Error code: 500")))[1]
+
+    with pytest.raises(Exception, match="Erro ao gerar texto com OpenAI"):
+        p.generate_text("s", "u")
+    assert [c["model"] for c in comp.calls] == ["gpt-4o-mini", "outro-reserva"]
+
+
+@pytest.mark.unit
+def test_reserva_igual_ao_principal_ou_vazio_nao_repete(monkeypatch):
+    for reserva in ("", "gpt-4o-mini"):
+        comp = FakeCompletions(falha_o_modelo="gpt-4o-mini")
+        p = provider_com(comp, "gpt-4o-mini", monkeypatch, reserva=reserva)
+        with pytest.raises(Exception):
+            p.generate_text("s", "u")
+        assert len(comp.calls) == 1
 
 
 @pytest.mark.unit
@@ -119,3 +176,21 @@ class TestEscolhaDoProvedor:
         cb = CachedAIProvider(OpenAIProvider(), Loja(), timedelta(days=1)); cb.generate_text("s", "u")
 
         assert Loja.chaves[0] != Loja.chaves[1]
+
+
+@pytest.mark.unit
+def test_reserve_model_for(monkeypatch):
+    from app.services.ai_provider_service import reserve_model_for
+    monkeypatch.setattr(settings, "OPENAI_MODEL", "gpt-4o-mini")
+    p = OpenAIProvider()
+
+    monkeypatch.setattr(settings, "OPENAI_FALLBACK_MODEL", "gpt-5.6-luna")
+    assert reserve_model_for(p) == "gpt-5.6-luna"
+    monkeypatch.setattr(settings, "OPENAI_FALLBACK_MODEL", "")
+    assert reserve_model_for(p) is None
+    monkeypatch.setattr(settings, "OPENAI_FALLBACK_MODEL", "gpt-4o-mini")
+    assert reserve_model_for(p) is None
+
+    outro = SimpleNamespace(get_provider_name=lambda: "groq", model_name="llama")
+    monkeypatch.setattr(settings, "OPENAI_FALLBACK_MODEL", "gpt-5.6-luna")
+    assert reserve_model_for(outro) is None

@@ -166,7 +166,7 @@ async def generate_numerology_story(authorization: Optional[str] = Header(None),
     from app.models.database import NumerologyPart
     from app.services import jev_service
     from app.services import numerology_ai as ai
-    from app.services.ai_provider_service import get_ai_provider
+    from app.services.ai_provider_service import get_ai_provider, reserve_model_for
 
     user, report = _user_and_report(authorization, db)
     try:
@@ -177,7 +177,7 @@ async def generate_numerology_story(authorization: Optional[str] = Header(None),
             provider = get_ai_provider()
             if not provider:
                 raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Serviço de IA não disponível")
-            changed, error = ai.refresh(report, saved, provider.generate_text, jev_service.check_many)
+            changed, error = ai.refresh(report, saved, provider.generate_text, jev_service.check_many, reserve_model_for(provider))
             for part_id, row in changed.items():
                 dados = json.dumps({k: row[k] for k in ("descartados", "verificado_por_jev", "fontes", "fontes_chaves")}
                                    | {"gerado_por": provider.get_provider_name()}, ensure_ascii=False)
@@ -244,7 +244,7 @@ async def interpret_karmic_debt(number: int, authorization: Optional[str] = Head
     import json
     from app.models.database import NumerologyPart
     from app.services import jev_service
-    from app.services.ai_provider_service import get_ai_provider
+    from app.services.ai_provider_service import get_ai_provider, reserve_model_for
 
     user, name, birth, unified_map, karma = _karma_context(authorization, db)
     if number not in karma.debts_of(unified_map):
@@ -257,7 +257,8 @@ async def interpret_karmic_debt(number: int, authorization: Optional[str] = Head
             if not provider:
                 raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Serviço de IA não disponível")
             try:
-                result = karma.interpret(unified_map, name, birth, number, provider.generate_text, jev_service.check_many)
+                result = karma.interpret(unified_map, name, birth, number, provider.generate_text, jev_service.check_many,
+                                         reserve_model_for(provider))
             except ValueError as e:
                 print(f"[WARN] Dívida cármica {number} rejeitada: {e}")
                 raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY,

@@ -199,3 +199,27 @@ def test_cada_parte_ve_so_as_partes_anteriores_mesmo_com_posteriores_velhas():
     presente = next(c["user_prompt"] for c, p in zip(calls, ai.PARTS) if p.id == "presente")
     assert "O fio da sua história" not in presente and "O que você vive agora" not in presente.split("TAREFA")[0]
     assert "O que você já viveu" in presente
+
+
+def test_reserva_escreve_so_a_ultima_tentativa():
+    report = _report()
+    part = ai.PARTS[0]
+    sources = [s for s in ai.build_sources(report) if s["secao"] in part.fontes]
+    modelos = []
+
+    def generate(**kwargs):
+        modelos.append(kwargs.get("model"))
+        return "Com fonte. [F1]\n\nOutra com fonte. [F1]" if kwargs.get("model") == "reserva" else "Sem fonte.\n\nSem fonte."
+
+    result = ai.write_part(part, report, sources, [], generate, reserve_model="reserva")
+    assert modelos == [None, None, "reserva"]
+    assert "Com fonte." in result["texto"]
+
+
+def test_sem_reserva_nenhuma_tentativa_leva_modelo():
+    report = _report()
+    part = ai.PARTS[0]
+    sources = [s for s in ai.build_sources(report) if s["secao"] in part.fontes]
+    modelos = []
+    ai.write_part(part, report, sources, [], lambda **k: (modelos.append("model" in k), "A. [F1]\n\nB. [F1]")[1])
+    assert modelos == [False]

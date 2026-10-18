@@ -211,13 +211,15 @@ def input_hash(part: Part, facts: str, sources: List[Dict], previous_hashes: Lis
 def write_part(part: Part, report: Dict, sources: List[Dict], written: List[Tuple[str, str]],
                generate: Callable[..., str],
                check_many: Optional[Callable[[List[tuple]], List[Optional[bool]]]] = None,
-               facts: Optional[str] = None) -> Dict:
+               facts: Optional[str] = None, reserve_model: Optional[str] = None) -> Dict:
     """Pede uma parte à IA e valida. `generate` é provider.generate_text; `check_many` (o Jev) é opcional;
-    `facts` substitui os dados padrão da história (usado pelas dívidas cármicas)."""
+    `facts` substitui os dados padrão da história (usado pelas dívidas cármicas);
+    `reserve_model`, se vier, escreve a última tentativa (quando as anteriores foram reprovadas)."""
     facts = facts if facts is not None else build_facts(report, part)
     prompt = build_user_prompt(part, facts, sources, written)
     for attempt in range(3):  # uma geração ruim isolada não derruba a parte: tenta de novo
-        raw = generate(system_prompt=RULES, user_prompt=prompt, temperature=0.3, max_tokens=1200)
+        extra = {"model": reserve_model} if reserve_model and attempt == 2 else {}
+        raw = generate(system_prompt=RULES, user_prompt=prompt, temperature=0.3, max_tokens=1200, **extra)
         verdicts = jev_verdicts(raw, sources, facts, check_many) if check_many else None
         text, dropped = validate(raw, sources, verdicts)
         body = [b for b in re.split(r"\n\s*\n", text) if b.strip() and not b.lstrip().startswith("#")]
@@ -246,7 +248,8 @@ def hashes(report: Dict) -> Dict[str, str]:
 
 
 def refresh(report: Dict, saved: Dict[str, Dict], generate: Callable[..., str],
-            check_many: Optional[Callable[[List[tuple]], List[Optional[bool]]]] = None) -> Tuple[Dict[str, Dict], Optional[str]]:
+            check_many: Optional[Callable[[List[tuple]], List[Optional[bool]]]] = None,
+            reserve_model: Optional[str] = None) -> Tuple[Dict[str, Dict], Optional[str]]:
     """Escreve só as partes ausentes ou desatualizadas, em ordem, cada uma sabendo o que as anteriores já contaram.
 
     `saved`: parte -> linha salva (input_hash, texto, fontes_chaves). Devolve (linhas novas ou alteradas, erro): se uma
@@ -264,7 +267,7 @@ def refresh(report: Dict, saved: Dict[str, Dict], generate: Callable[..., str],
         mine = part_sources(part, sources, [rows[p.id] for p in earlier])
         written = [(p.titulo, rows[p.id]["texto"]) for p in earlier]
         try:
-            result = write_part(part, report, mine, written, generate, check_many)
+            result = write_part(part, report, mine, written, generate, check_many, reserve_model=reserve_model)
         except ValueError as e:
             return changed, str(e)
         rows[part.id] = changed[part.id] = {**result, "input_hash": current[part.id]}

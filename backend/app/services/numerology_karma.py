@@ -105,9 +105,9 @@ def input_hash(unified_map: Dict, name: str, birth_date: str, number: int) -> st
 
 
 def interpret(unified_map: Dict, name: str, birth_date: str, number: int, generate: Callable[..., str],
-              check_many: Optional[Callable] = None) -> Dict:
+              check_many: Optional[Callable] = None, reserve_model: Optional[str] = None) -> Dict:
     """Escreve a interpretação de uma dívida; levanta ValueError se a IA não trouxer fonte suficiente."""
     part = part_for(number)
     result = ai.write_part(part, {}, debt_sources(number), [], generate, check_many,
-                           facts=facts(unified_map, name, birth_date, number))
+                           facts=facts(unified_map, name, birth_date, number), reserve_model=reserve_model)
     return {**result, "input_hash": input_hash(unified_map, name, birth_date, number)}
