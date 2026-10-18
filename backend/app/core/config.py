@@ -50,6 +50,12 @@ class Settings(BaseSettings):
     PUBLIC_API_URL: str = "https://api.cosmoastral.com.br"
     # Endereço público do site (links dos e-mails e da página de confirmação do mini mapa)
     SITE_URL: str = "https://www.cosmoastral.com.br"
+
+    # Mercado Pago (assinaturas). Sem MP_ACCESS_TOKEN a cobrança fica desligada (checkout responde 503).
+    MP_ACCESS_TOKEN: str = ""
+    MP_WEBHOOK_SECRET: str = ""  # "assinatura secreta" do painel de Webhooks; sem ela o webhook recusa tudo
+    MP_API_BASE: str = "https://api.mercadopago.com"
+    MP_BACK_URL: str = ""  # para onde o Mercado Pago devolve o cliente (vazio = SITE_URL/assinatura/retorno)
     CRON_SECRET: str = ""
     # Notificações push (Web Push/VAPID). Gere o par com `vapid --gen`; a chave privada só no ambiente.
     VAPID_PUBLIC_KEY: str = ""

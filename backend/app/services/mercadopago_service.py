@@ -1,0 +1,91 @@
+"""Cliente mínimo do Mercado Pago para assinaturas (API de preapproval) e validação do webhook.
+
+Documentação: https://www.mercadopago.com.br/developers/pt/docs/subscriptions
+O token fica em MP_ACCESS_TOKEN (.env); nada daqui é impresso em log.
+"""
+import hashlib
+import hmac
+from decimal import Decimal
+from typing import Any, Dict, Optional
+
+import httpx
+
+from app.core.config import settings
+
+TIMEOUT_S = 15
+
+
+class MercadoPagoError(Exception):
+    """Falha ao falar com o Mercado Pago (rede, token ou recusa)."""
+
+
+def enabled() -> bool:
+    return bool((settings.MP_ACCESS_TOKEN or "").strip())
+
+
+def back_url() -> str:
+    return (settings.MP_BACK_URL or f"{settings.SITE_URL.rstrip('/')}/assinatura/retorno").strip()
+
+
+def _request(method: str, path: str, body: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    if not enabled():
+        raise MercadoPagoError("Mercado Pago não está configurado")
+    try:
+        response = httpx.request(
+            method, f"{settings.MP_API_BASE.rstrip('/')}{path}", json=body, timeout=TIMEOUT_S,
+            headers={"Authorization": f"Bearer {settings.MP_ACCESS_TOKEN.strip()}"},
+        )
+    except httpx.HTTPError as e:
+        raise MercadoPagoError(f"Sem resposta do Mercado Pago: {type(e).__name__}") from e
+    if response.status_code >= 400:
+        raise MercadoPagoError(f"Mercado Pago recusou ({response.status_code}): {response.text[:300]}")
+    return response.json()
+
+
+def create_subscription(*, reason: str, amount: Decimal, payer_email: str, external_reference: str) -> Dict[str, Any]:
+    """Cria a assinatura mensal pendente. A resposta traz `id`, `status` e `init_point` (link do checkout)."""
+    return _request("POST", "/preapproval", {
+        "reason": reason,
+        "external_reference": external_reference,
+        "payer_email": payer_email,
+        "back_url": back_url(),
+        "status": "pending",
+        "auto_recurring": {
+            "frequency": 1,
+            "frequency_type": "months",
+            "transaction_amount": float(amount),
+            "currency_id": "BRL",
+        },
+    })
+
+
+def get_subscription(preapproval_id: str) -> Dict[str, Any]:
+    return _request("GET", f"/preapproval/{preapproval_id}")
+
+
+def cancel_subscription(preapproval_id: str) -> Dict[str, Any]:
+    return _request("PUT", f"/preapproval/{preapproval_id}", {"status": "cancelled"})
+
+
+def verify_signature(*, x_signature: Optional[str], x_request_id: Optional[str], data_id: Optional[str],
+                     secret: Optional[str]) -> bool:
+    """Confere o cabeçalho x-signature (`ts=...,v1=...`) do webhook.
+
+    A mensagem é `id:<data.id>;request-id:<x-request-id>;ts:<ts>;` (partes ausentes saem do modelo) e o `v1` é o
+    HMAC-SHA256 em hexadecimal dessa mensagem com a assinatura secreta do painel. Não checa a idade do `ts`: o
+    webhook sempre consulta o estado atual no Mercado Pago, então repetir uma notificação não muda nada.
+    """
+    if not (x_signature and secret and secret.strip()):
+        return False
+    partes = dict(p.strip().split("=", 1) for p in x_signature.split(",") if "=" in p)
+    ts, v1 = partes.get("ts"), partes.get("v1")
+    if not (ts and v1):
+        return False
+    manifesto = ""
+    if data_id:
+        manifesto += f"id:{data_id.lower()};"
+    if x_request_id:
+        manifesto += f"request-id:{x_request_id};"
+    manifesto += f"ts:{ts};"
+    esperado = hmac.new(secret.strip().encode(), manifesto.encode(), hashlib.sha256).hexdigest()
+    return hmac.compare_digest(esperado, v1.strip())

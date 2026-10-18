@@ -92,6 +92,18 @@ try:
     except Exception as e:
         print(f"[MIGRATION] Aviso ao adicionar colunas de permissão: {e}")
 
+    # Plano pago do usuário (assinaturas)
+    try:
+        plan_columns = [col['name'] for col in inspector.get_columns('users')]
+        for column, ddl in (('plan', "VARCHAR(20) NOT NULL DEFAULT 'free'"), ('plan_until', "TIMESTAMP WITH TIME ZONE")):
+            if column not in plan_columns:
+                print(f"[MIGRATION] Adicionando users.{column}...")
+                with engine.connect() as conn:
+                    conn.execute(text(f"ALTER TABLE users ADD COLUMN {column} {ddl}"))
+                    conn.commit()
+    except Exception as e:
+        print(f"[MIGRATION] Aviso ao adicionar users.plan: {e}")
+
     # Verificar se tabela pending_registrations existe
     try:
         tables = inspector.get_table_names()
@@ -291,6 +303,12 @@ try:
     from app.api import horoscope as horoscope_api
     app.include_router(horoscope_api.router, prefix="/api", tags=["horoscope"])
     print("[STARTUP] ✅ Router do horóscopo registrado")
+    from app.api import billing as billing_api
+    app.include_router(billing_api.router, prefix="/api", tags=["billing"])
+    print("[STARTUP] ✅ Router de assinaturas registrado")
+    from app.api import chat as chat_api
+    app.include_router(chat_api.router, prefix="/api", tags=["chat"])
+    print("[STARTUP] ✅ Router do chat registrado")
 except Exception as e:
     print(f"[STARTUP] ❌ ERRO ao registrar router blog: {e}")
     sys.exit(1)

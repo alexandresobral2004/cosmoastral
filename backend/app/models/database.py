@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, DateTime, Float, ForeignKey, Boolean, Text, UniqueConstraint, LargeBinary, JSON
+from sqlalchemy import Column, Integer, String, DateTime, Float, ForeignKey, Boolean, Text, UniqueConstraint, LargeBinary, JSON, Numeric
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 from app.core.database import Base
@@ -34,6 +34,10 @@ class User(Base):
     email_verified = Column(Boolean, default=False)  # Novo campo
     is_admin = Column(Boolean, nullable=False, default=False, server_default="false")  # Acesso à administração (além de ADMIN_EMAILS)
     is_premium = Column(Boolean, nullable=False, default=False, server_default="false")  # Plano premium (marcado pelo administrador)
+    # Plano pago vigente (free, essencial, completo, mestre); atualizado pelo webhook do Mercado Pago
+    plan = Column(String(20), nullable=False, default="free", server_default="free")
+    # Fim do acesso pago de quem cancelou (vai até o próximo pagamento já quitado); vazio = sem prazo
+    plan_until = Column(DateTime(timezone=True), nullable=True)
     verification_code = Column(String, nullable=True)  # Código de verificação
     verification_code_expires = Column(DateTime, nullable=True)  # Expiração do código
     created_at = Column(DateTime(timezone=True), server_default=func.now())
@@ -102,6 +106,51 @@ class NumerologyPart(Base):
     dados = Column(Text, nullable=False)  # JSON: descartados, verificado_por_jev, fontes, fontes_chaves, gerado_por
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+
+
+class Subscription(Base):
+    """Assinatura de um usuário no Mercado Pago (preapproval).
+
+    `status` repete o do Mercado Pago: pending, authorized, paused ou cancelled.
+    O plano do usuário só vale enquanto houver uma assinatura authorized.
+    """
+    __tablename__ = "subscriptions"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    plan = Column(String(20), nullable=False)
+    status = Column(String(20), nullable=False, default="pending")
+    amount = Column(Numeric(10, 2), nullable=False)
+    payer_email = Column(String, nullable=False)
+    mp_preapproval_id = Column(String(64), unique=True, index=True)
+    next_payment_date = Column(DateTime(timezone=True))
+    authorized_at = Column(DateTime(timezone=True))  # 1ª vez que ficou authorized: abre os 7 dias de arrependimento
+    refund_due = Column(Boolean, nullable=False, default=False, server_default="false")  # cancelou nos 7 dias: devolver o valor
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+
+
+class ChatMessage(Base):
+    """Mensagem do chat com o mapa (pergunta do usuário ou resposta da IA)."""
+    __tablename__ = "chat_messages"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    role = Column(String(10), nullable=False)  # user | assistant
+    content = Column(Text, nullable=False)
+    fontes = Column(Text)  # JSON: [{id, obra, pagina}] usadas na resposta
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), index=True)
+
+
+class ChatUsage(Base):
+    """Perguntas respondidas por mês (YYYY-MM). Apagar a conversa não zera a cota."""
+    __tablename__ = "chat_usage"
+    __table_args__ = (UniqueConstraint("user_id", "period", name="uq_chat_usage"),)
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    period = Column(String(7), nullable=False)
+    used = Column(Integer, nullable=False, default=0)
 
 
 class UserInterpretation(Base):

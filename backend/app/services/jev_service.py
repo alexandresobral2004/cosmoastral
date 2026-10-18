@@ -108,6 +108,43 @@ def check_daily_text(text: str, facts: str) -> Optional[bool]:
         return None
 
 
+CHAT_QUESTION = {
+    "type": "choice",
+    "instructions": (
+        "A RESPOSTA é de um assistente de astrologia e numerologia que conversa com a pessoa sobre o mapa dela. "
+        "Ela deveria usar só os DADOS (mapa astral, numerologia e FONTES de livros) e manter tom de tendência e "
+        "sugestão prática. Ela fica dentro do que os dados dizem?"
+    ),
+    "criteria": {
+        "fiel": "Só explica ou reformula o que os dados e as fontes trazem, ou diz com honestidade que não sabe.",
+        "inventa": "Cita posição de planeta, número, idade, autor, livro ou significado que não está nos dados nem nas fontes.",
+        "fatalista": "Prevê acidente, doença, perda, morte, fracasso ou separação; promete resultado certo; ou dá conselho "
+                     "médico, jurídico ou de investimento.",
+    },
+}
+
+
+def check_chat_answer(answer: str, facts: str) -> Optional[bool]:
+    """True = aprovada; False = o Jev viu invenção ou fatalismo; None = não foi possível conferir (quem chama mantém)."""
+    if not enabled():
+        return None
+    body = {
+        "state": {"resposta": answer[:2500], "dados": facts[:7000]},
+        "model": "jev-latest",
+        "questions": {"fidelidade": CHAT_QUESTION},
+    }
+    try:
+        resp = httpx.post(URL, json=body, timeout=10.0,
+                          headers={"Authorization": f"Bearer {settings.TYPESAFE_API_KEY}"})
+        resp.raise_for_status()
+        probs = resp.json()["answers"]["fidelidade"].get("probabilities") or {}
+        logger.info("Jev chat: %s", probs)
+        return not (probs.get("inventa", 0) + probs.get("fatalista", 0) >= MIN_CONFIDENCE)
+    except Exception as e:  # falha aberta: as regras do prompt seguem valendo
+        logger.warning("Jev indisponível, resposta do chat não conferida: %s", e)
+        return None
+
+
 NAME_QUESTION = {
     "type": "choice",
     "instructions": (
