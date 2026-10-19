@@ -34,7 +34,31 @@ const loadSdk = (): Promise<void> => {
 
 const brl = (value: number) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const onlyDigits = (value: string) => value.replace(/\D/g, '');
-const errorText = (e: unknown) => (e instanceof Error && e.message ? e.message : 'Não foi possível concluir o pagamento. Tente novamente.');
+const FALLBACK_ERROR = 'Não foi possível concluir o pagamento. Tente novamente.';
+const MP_FIELD_ERRORS: Record<string, string> = {
+  E301: 'Número do cartão inválido.',
+  '205': 'Informe o número do cartão.',
+  '208': 'Informe o mês de validade.',
+  '209': 'Informe o ano de validade.',
+  '212': 'Informe o tipo de documento.',
+  '214': 'Informe o CPF do titular.',
+  '221': 'Informe o nome do titular.',
+  '224': 'Informe o código de segurança.',
+  '325': 'Mês de validade inválido.',
+  '326': 'Ano de validade inválido.',
+};
+const errorText = (e: unknown) => {
+  if (e instanceof Error && e.message) return e.message;
+  // MercadoPago.js rejeita com uma lista de { code, message }, não com Error
+  const first = Array.isArray(e) ? e[0] : e;
+  if (first && typeof first === 'object') {
+    const { code, message } = first as { code?: unknown; message?: unknown };
+    const known = MP_FIELD_ERRORS[String(code)];
+    if (known) return known;
+    if (typeof message === 'string' && message) return `Cartão recusado na conferência: ${message}`;
+  }
+  return FALLBACK_ERROR;
+};
 
 interface CardFormProps { plan: BillingPlan; onPaid: () => void; onCancel: () => void }
 
@@ -52,6 +76,7 @@ const CardForm = ({ plan, onPaid, onCancel }: CardFormProps) => {
     const fields: MpField[] = [];
     loadSdk().then(() => {
       if (!alive || !window.MercadoPago) return;
+      console.info('[assinatura] chave pública do Mercado Pago:', publicKey().split('-')[0] || 'AUSENTE (build sem NEXT_PUBLIC_MP_PUBLIC_KEY)');
       const mp = new window.MercadoPago(publicKey(), { locale: 'pt-BR' });
       mpRef.current = mp;
       const make = (type: 'cardNumber' | 'expirationDate' | 'securityCode', placeholder: string, id: string) => {
@@ -76,12 +101,16 @@ const CardForm = ({ plan, onPaid, onCancel }: CardFormProps) => {
     setBusy(true);
     setError('');
     try {
+      console.info('[assinatura] tokenizando o cartão no Mercado Pago', { plano: plan.id });
       const token = await mpRef.current.fields.createCardToken({
         cardholderName: name.trim(), identificationType: 'CPF', identificationNumber: cpfDigits,
       });
+      console.info('[assinatura] cartão tokenizado; enviando a assinatura ao servidor', { plano: plan.id });
       await apiService.checkoutPlan(plan.id, token.id);
+      console.info('[assinatura] assinatura confirmada pelo servidor', { plano: plan.id });
       onPaid();
     } catch (e) {
+      console.error('[assinatura] falha ao assinar', { plano: plan.id, erro: e });
       setError(errorText(e));
     } finally {
       setBusy(false);

@@ -93,12 +93,18 @@ def checkout(body: CheckoutRequest, user: User = Depends(require_account), db: S
 
     Com `card_token_id` a cobrança é autorizada aqui mesmo; sem ele, devolve o link do checkout do Mercado Pago.
     """
+    print(f"[BILLING] Checkout: usuário {user.id}, plano {body.plan!r}, "
+          f"{'cartão tokenizado (pagamento no site)' if body.card_token_id else 'sem cartão (link do Mercado Pago)'}")
     if not is_paid(body.plan):
+        print(f"[BILLING] Checkout recusado (400): plano {body.plan!r} não é pago ou não existe")
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Escolha um plano pago.")
     if not mp.enabled():
+        print(f"[BILLING] Checkout recusado (503): Mercado Pago desligado (usuário {user.id})")
         mp.log_status(f"POST /billing/checkout (plano {body.plan}, usuário {user.id})")
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Pagamento indisponível no momento.")
-    if _active(db, user):
+    active = _active(db, user)
+    if active:
+        print(f"[BILLING] Checkout recusado (409): usuário {user.id} já tem a assinatura {active.id} ({active.plan}, {active.status})")
         raise HTTPException(status_code=status.HTTP_409_CONFLICT,
                             detail="Você já tem uma assinatura. Cancele a atual para trocar de plano.")
 
@@ -120,10 +126,14 @@ def checkout(body: CheckoutRequest, user: User = Depends(require_account), db: S
         raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail="Não foi possível abrir o pagamento. Tente novamente.")
     sub.mp_preapproval_id = str(created["id"])
     db.commit()
+    print(f"[BILLING] Assinatura {sub.id} criada no Mercado Pago: preapproval {created['id']}, status {created.get('status')!r}")
     if body.card_token_id:
-        apply_preapproval(db, created)  # libera o plano já, sem esperar o webhook
+        applied = apply_preapproval(db, created)  # libera o plano já, sem esperar o webhook
         db.refresh(user)
+        print(f"[BILLING] Checkout concluído: assinatura {sub.id}, status {sub.status!r}, "
+              f"plano do usuário {user.id} agora é {user.plan!r}{'' if applied else ' (assinatura não aplicada)'}")
         return {"url": None, "assinatura_id": sub.id, "status": sub.status, "plano": _plan_json(plan_of(user))}
+    print(f"[BILLING] Checkout: assinatura {sub.id} aguardando pagamento no link do Mercado Pago (init_point {'presente' if created.get('init_point') else 'AUSENTE'})")
     return {"url": created.get("init_point"), "assinatura_id": sub.id, "status": sub.status}
 
 
@@ -136,7 +146,9 @@ def cancel(user: User = Depends(require_account), db: Session = Depends(get_db))
     """
     sub = _active(db, user)
     if not sub or not sub.mp_preapproval_id:
+        print(f"[BILLING] Cancelamento recusado (404): usuário {user.id} sem assinatura ativa")
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Você não tem assinatura ativa.")
+    print(f"[BILLING] Cancelamento: usuário {user.id}, assinatura {sub.id} ({sub.plan}, preapproval {sub.mp_preapproval_id})")
     try:
         mp.cancel_subscription(sub.mp_preapproval_id)
     except mp.MercadoPagoError as e:
@@ -149,6 +161,8 @@ def cancel(user: User = Depends(require_account), db: Session = Depends(get_db))
         print(f"[BILLING] Assinatura {sub.id} (usuário {user.id}) cancelada nos 7 dias: reembolsar R$ {sub.amount} no painel do Mercado Pago")
     recompute_user_plan(db, user)
     db.commit()
+    print(f"[BILLING] Cancelamento concluído: assinatura {sub.id}, reembolso={refund}, plano do usuário {user.id} agora é {user.plan!r} "
+          f"(até {user.plan_until.isoformat() if user.plan_until else 'sem data'})")
     return {"plano": _plan_json(plan_of(user)), "reembolso": refund}
 
 
@@ -163,6 +177,7 @@ def apply_preapproval(db: Session, data: Dict[str, Any]) -> Optional[Subscriptio
         return None
 
     new_status = str(data.get("status") or sub.status)
+    print(f"[BILLING] Aplicando assinatura {sub.id} (preapproval {data.get('id')}): status {sub.status!r} -> {new_status!r}")
     if new_status == "authorized":
         try:
             charged = Decimal(str((data.get("auto_recurring") or {}).get("transaction_amount")))
@@ -184,7 +199,11 @@ def apply_preapproval(db: Session, data: Dict[str, Any]) -> Optional[Subscriptio
     user = db.get(User, sub.user_id)
     if user:
         recompute_user_plan(db, user)
+    else:
+        print(f"[BILLING] Assinatura {sub.id}: usuário {sub.user_id} não encontrado; plano não recalculado")
     db.commit()
+    print(f"[BILLING] Assinatura {sub.id} aplicada: status {sub.status!r}, próximo pagamento {sub.next_payment_date}, "
+          f"plano do usuário {sub.user_id} = {user.plan if user else '?'!r}")
     return sub
 
 
@@ -200,17 +219,22 @@ async def mercadopago_webhook(
     Responde 200 quando entendeu (ou quando o tópico não interessa) e 5xx se a consulta falhar, para o Mercado Pago repetir.
     """
     if not (settings.MP_WEBHOOK_SECRET or "").strip():
+        print("[BILLING] Webhook recusado (503): MP_WEBHOOK_SECRET não configurado")
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Webhook não configurado.")
     try:
         body = await request.json()
     except Exception:
         body = {}
     data_id = request.query_params.get("data.id") or (body.get("data") or {}).get("id")
+    topic = request.query_params.get("type") or body.get("type") or body.get("topic")
+    print(f"[BILLING] Webhook recebido: tipo={topic!r} id={data_id!r} x-signature={'sim' if x_signature else 'NÃO'} "
+          f"x-request-id={'sim' if x_request_id else 'NÃO'}")
     if not mp.verify_signature(x_signature=x_signature, x_request_id=x_request_id,
                                data_id=str(data_id) if data_id else None, secret=settings.MP_WEBHOOK_SECRET):
+        print(f"[BILLING] Webhook recusado (401): assinatura não confere (tipo={topic!r} id={data_id!r}); "
+              "confira se MP_WEBHOOK_SECRET é a assinatura secreta da mesma aplicação e do mesmo ambiente")
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Assinatura inválida.")
 
-    topic = request.query_params.get("type") or body.get("type") or body.get("topic")
     if topic not in PREAPPROVAL_TOPICS or not data_id:
         print(f"[BILLING] Webhook ignorado: tipo={topic!r} id={data_id!r}")
         return {"recebido": True}  # pagamentos da assinatura: o estado da assinatura chega pelo tópico da assinatura
@@ -219,5 +243,6 @@ async def mercadopago_webhook(
     except mp.MercadoPagoError as e:
         print(f"[BILLING] Webhook: não consegui consultar {data_id}: {e}")
         raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail="Tente de novo.")
+    print(f"[BILLING] Webhook: assinatura {data_id} consultada no Mercado Pago, status {current.get('status')!r}")
     apply_preapproval(db, current)
     return {"recebido": True}

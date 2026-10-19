@@ -6,6 +6,7 @@ O token fica em MP_ACCESS_TOKEN (.env); nada daqui é impresso em log.
 import hashlib
 import hmac
 import logging
+import time
 from decimal import Decimal
 from typing import Any, Dict, Optional
 
@@ -15,6 +16,12 @@ from app.core.config import settings
 
 TIMEOUT_S = 15
 logger = logging.getLogger(__name__)
+if not logger.handlers:
+    # o app não configura o logging: sem isto os INFO daqui (e do diagnóstico) somem e só WARNING+ chega ao log do Railway
+    _handler = logging.StreamHandler()
+    _handler.setFormatter(logging.Formatter("%(levelname)s %(message)s"))
+    logger.addHandler(_handler)
+    logger.setLevel(logging.INFO)
 
 
 class MercadoPagoError(Exception):
@@ -60,6 +67,12 @@ def log_status(where: str) -> None:
                        "ativo com ressalvas" if info["enabled"] else "DESLIGADO", "; ".join(info["problems"]) or "nenhum")
 
 
+def _mask_email(email: str) -> str:
+    """`maria@gmail.com` vira `m***@gmail.com`: o log mostra o domínio (útil p/ conta de teste) sem expor a pessoa."""
+    local, _, domain = (email or "").partition("@")
+    return f"{local[:1]}***@{domain}" if domain else "(sem e-mail)"
+
+
 def back_url() -> str:
     return (settings.MP_BACK_URL or f"{settings.SITE_URL.rstrip('/')}/assinatura/retorno").strip()
 
@@ -67,15 +80,23 @@ def back_url() -> str:
 def _request(method: str, path: str, body: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     if not enabled():
         raise MercadoPagoError("Mercado Pago não está configurado")
+    started = time.monotonic()
     try:
         response = httpx.request(
             method, f"{settings.MP_API_BASE.rstrip('/')}{path}", json=body, timeout=TIMEOUT_S,
             headers={"Authorization": f"Bearer {settings.MP_ACCESS_TOKEN.strip()}"},
         )
     except httpx.HTTPError as e:
+        logger.error("[billing] %s %s: sem resposta do Mercado Pago após %.1fs (%s)",
+                     method, path, time.monotonic() - started, type(e).__name__)
         raise MercadoPagoError(f"Sem resposta do Mercado Pago: {type(e).__name__}") from e
+    elapsed = time.monotonic() - started
     if response.status_code >= 400:
+        # o corpo da recusa traz o motivo (cartão, token de teste x produção, e-mail do pagador); não leva segredos
+        logger.error("[billing] %s %s: Mercado Pago recusou (%d) em %.1fs: %s",
+                     method, path, response.status_code, elapsed, response.text[:500])
         raise MercadoPagoError(f"Mercado Pago recusou ({response.status_code}): {response.text[:300]}")
+    logger.info("[billing] %s %s: Mercado Pago respondeu %d em %.1fs", method, path, response.status_code, elapsed)
     return response.json()
 
 
@@ -100,6 +121,9 @@ def create_subscription(*, reason: str, amount: Decimal, payer_email: str, exter
     }
     if card_token_id:
         body["card_token_id"] = card_token_id
+    logger.info("[billing] Criando assinatura %s: R$ %s por mês, status pedido %r, cartão %s, pagador %s, back_url %s",
+                external_reference, amount, body["status"], "tokenizado" if card_token_id else "não enviado",
+                _mask_email(payer_email), body["back_url"])
     return _request("POST", "/preapproval", body)
 
 
@@ -120,10 +144,13 @@ def verify_signature(*, x_signature: Optional[str], x_request_id: Optional[str],
     webhook sempre consulta o estado atual no Mercado Pago, então repetir uma notificação não muda nada.
     """
     if not (x_signature and secret and secret.strip()):
+        logger.warning("[billing] Webhook sem verificação possível: x-signature %s, segredo %s",
+                       "presente" if x_signature else "AUSENTE", "definido" if (secret or "").strip() else "VAZIO")
         return False
     partes = dict(p.strip().split("=", 1) for p in x_signature.split(",") if "=" in p)
     ts, v1 = partes.get("ts"), partes.get("v1")
     if not (ts and v1):
+        logger.warning("[billing] Webhook com x-signature malformado (ts %s, v1 %s)", "ok" if ts else "falta", "ok" if v1 else "falta")
         return False
     manifesto = ""
     if data_id:
@@ -132,4 +159,8 @@ def verify_signature(*, x_signature: Optional[str], x_request_id: Optional[str],
         manifesto += f"request-id:{x_request_id};"
     manifesto += f"ts:{ts};"
     esperado = hmac.new(secret.strip().encode(), manifesto.encode(), hashlib.sha256).hexdigest()
-    return hmac.compare_digest(esperado, v1.strip())
+    confere = hmac.compare_digest(esperado, v1.strip())
+    if not confere:
+        logger.warning("[billing] Webhook: HMAC não bate (manifesto montado com %s)",
+                       ", ".join(k for k, ok in (("id", data_id), ("request-id", x_request_id), ("ts", ts)) if ok))
+    return confere
