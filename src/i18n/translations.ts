@@ -231,6 +231,10 @@ export const translations = {
       pt: 'Planos e assinatura',
       en: 'Plans and billing',
     },
+    howToUse: {
+      pt: 'Como usar',
+      en: 'How to use',
+    },
     new: {
       pt: 'Novo',
       en: 'New',

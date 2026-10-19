@@ -216,6 +216,7 @@ export const SubscriptionSection = ({ onBack }: { onBack: () => void }) => {
     <section className="sub">
       {header}
       <p className="sub-note">Seu plano atual: <strong>{me?.plano.nome}</strong>.</p>
+      {me && me.acesso === false && <p className="sub-notice" role="status">Para usar o sistema, assine um dos planos abaixo.</p>}
       {!active && <p className="sub-error" role="alert">O pagamento está indisponível no momento. Tente mais tarde.</p>}
       {error && <p className="sub-error" role="alert">{error}</p>}
       <ul className="sub-plans">

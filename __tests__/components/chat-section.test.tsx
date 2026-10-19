@@ -26,7 +26,7 @@ it('mostra quantas perguntas restam e ideias de pergunta quando a conversa está
   expect(screen.getAllByRole('button', { name: /pontos fortes|Caminho do Destino|ano pessoal|Ascendente/i })).toHaveLength(4);
 });
 
-it('tocar em uma ideia envia a pergunta, mostra a resposta com a fonte e atualiza o que resta', async () => {
+it('tocar em uma ideia envia a pergunta, mostra a resposta sem marcadores nem obras e atualiza o que resta', async () => {
   api.getChatHistory.mockResolvedValue(history());
   api.sendChatMessage.mockResolvedValue(answer());
   open();
@@ -37,9 +37,10 @@ it('tocar em uma ideia envia a pergunta, mostra a resposta com a fonte e atualiz
   const log = await screen.findByRole('log', { name: 'Conversa' });
   expect(within(log).getByText('Como está o meu ano pessoal?')).toBeInTheDocument();
   expect(await within(log).findByText(/Seu Sol em Touro mostra firmeza/)).toBeInTheDocument();
-  expect(within(log).getByText('F1', { selector: 'sup' })).toBeInTheDocument();
-  await userEvent.click(within(log).getByText('Fontes (1)'));
-  expect(within(log).getByText(/Woolfolk - The Only Astrology Book, p\. 120/)).toBeInTheDocument();
+  expect(within(log).getByText('Seu Sol em Touro mostra firmeza.')).toBeInTheDocument();
+  expect(within(log).queryByText(/\[F1\]/)).toBeNull();
+  expect(within(log).queryByText(/Fontes/)).toBeNull();
+  expect(within(log).queryByText(/Woolfolk/)).toBeNull();
   expect(screen.getByText('Restam 298 perguntas este mês.')).toBeInTheDocument();
 });
 

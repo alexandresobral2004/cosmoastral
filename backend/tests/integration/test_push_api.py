@@ -32,7 +32,7 @@ def db():
 def make_user(db, email="push@example.com", chart=True):
     user = db.query(User).filter_by(email=email).first()
     if not user:
-        user = User(email=email, name="Maria Souza", is_active=True, email_verified=True)
+        user = User(email=email, name="Maria Souza", is_active=True, email_verified=True, is_premium=True)
         db.add(user)
         db.commit()
         db.refresh(user)

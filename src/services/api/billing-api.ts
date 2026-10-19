@@ -11,6 +11,8 @@ export interface BillingPlan {
 export interface BillingPlans { planos: BillingPlan[]; pagamentos_ativos: boolean }
 export interface BillingMe {
   plano: BillingPlan;
+  /** false = plano gratuito sem premium: só a tela de Planos fica liberada */
+  acesso: boolean;
   acesso_ate: string | null;
   assinatura: { plano: string; status: string; proximo_pagamento: string | null } | null;
 }

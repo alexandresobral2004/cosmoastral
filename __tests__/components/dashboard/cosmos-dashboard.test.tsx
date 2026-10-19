@@ -9,6 +9,9 @@ jest.mock('@/services/api', () => ({
   apiService: {
     getDailyInfo: jest.fn(),
     getAdminStatus: jest.fn(),
+    getBillingMe: jest.fn(),
+    getCurrentUser: jest.fn(),
+    markWelcomeSeen: jest.fn(),
     listAdminUsers: jest.fn(),
     listAdminArticles: jest.fn(),
   },
@@ -16,6 +19,7 @@ jest.mock('@/services/api', () => ({
 
 // Mock dos componentes de seções do dashboard
 jest.mock('@/components/dashboard-sections', () => ({
+  SubscriptionSection: () => <div data-testid="subscription-section" />,
   OverviewSection: ({ userData, onBack }: any) => (
     <div data-testid="overview-section">Overview Section</div>
   ),
@@ -130,7 +134,11 @@ describe('CosmosDashboard', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     (apiService.getDailyInfo as jest.Mock).mockResolvedValue(mockDailyInfo);
-    
+    // Por padrão: usuário com acesso que já viu as boas-vindas
+    (apiService.getBillingMe as jest.Mock).mockResolvedValue({ acesso: true });
+    (apiService.getCurrentUser as jest.Mock).mockResolvedValue({ welcome_seen_at: '2026-10-18T10:00:00Z' });
+    (apiService.markWelcomeSeen as jest.Mock).mockResolvedValue(undefined);
+
     // Mock do useInactivityTimeout para não disparar automaticamente
     const { useInactivityTimeout } = require('@/hooks/useInactivityTimeout');
     useInactivityTimeout.mockImplementation(() => {});
@@ -167,6 +175,44 @@ describe('CosmosDashboard', () => {
     fireEvent.click(await screen.findByText('Usuários'));
     expect(await screen.findByRole('heading', { name: 'Usuários' })).toBeInTheDocument();
     expect(apiService.listAdminUsers).toHaveBeenCalled();
+  });
+
+  const renderDash = () => renderWithProviders(
+    <CosmosDashboard userData={mockUserData} onViewInterpretation={mockOnViewInterpretation} onLogout={mockOnLogout} />
+  );
+
+  it('abre as boas-vindas para quem ainda não viu e grava ao terminar', async () => {
+    (apiService.getCurrentUser as jest.Mock).mockResolvedValue({ welcome_seen_at: null });
+    renderDash();
+    expect(await screen.findByRole('heading', { name: 'Bem-vindo ao Cosmo Astral' }, { timeout: 4000 })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Pular' }));
+    expect(screen.queryByRole('heading', { name: 'Bem-vindo ao Cosmo Astral' })).toBeNull();
+    expect(apiService.markWelcomeSeen).toHaveBeenCalledTimes(1);
+  });
+
+  it('não abre as boas-vindas para quem já viu', async () => {
+    renderDash();
+    await waitFor(() => expect(apiService.getCurrentUser).toHaveBeenCalled());
+    expect(screen.queryByRole('heading', { name: 'Bem-vindo ao Cosmo Astral' })).toBeNull();
+  });
+
+  it('sem acesso, só mostra Planos e Como usar, e o fim das boas-vindas leva a Planos', async () => {
+    (apiService.getBillingMe as jest.Mock).mockResolvedValue({ acesso: false });
+    (apiService.getCurrentUser as jest.Mock).mockResolvedValue({ welcome_seen_at: null });
+    renderDash();
+    await screen.findByRole('heading', { name: 'Bem-vindo ao Cosmo Astral' }, { timeout: 4000 });
+    for (let i = 0; i < 4; i++) fireEvent.click(screen.getByRole('button', { name: 'Próximo' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Ver os planos' }));
+    expect(await screen.findByTestId('subscription-section')).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: /Planos e assinatura|Como usar/ }).length).toBe(2);
+    expect(screen.queryByRole('button', { name: /Revolução Solar/ })).toBeNull();
+  });
+
+  it('o item Como usar reabre as boas-vindas', async () => {
+    renderDash();
+    await waitFor(() => expect(apiService.getCurrentUser).toHaveBeenCalled());
+    fireEvent.click(await screen.findByRole('button', { name: /Como usar/ }));
+    expect(await screen.findByRole('heading', { name: 'Bem-vindo ao Cosmo Astral' }, { timeout: 4000 })).toBeInTheDocument();
   });
 
   it('menu de administração some se a consulta falhar', async () => {

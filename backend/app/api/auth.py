@@ -425,6 +425,25 @@ def get_current_user_info(
     return current_user
 
 
+@router.post("/welcome-seen", response_model=UserResponse)
+def mark_welcome_seen(
+    authorization: Optional[str] = Header(None),
+    db: Session = Depends(get_db)
+):
+    """Registra que o usuário viu a tela de boas-vindas (só a primeira vez conta). Fica fora do bloqueio de pagamento."""
+    current_user = get_current_user(authorization, db)
+    if not current_user:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Não autenticado"
+        )
+    if current_user.welcome_seen_at is None:
+        current_user.welcome_seen_at = datetime.now(timezone.utc)
+        db.commit()
+        db.refresh(current_user)
+    return current_user
+
+
 @router.get("/birth-chart", response_model=BirthChartResponse)
 def get_user_birth_chart(
     authorization: Optional[str] = Header(None),

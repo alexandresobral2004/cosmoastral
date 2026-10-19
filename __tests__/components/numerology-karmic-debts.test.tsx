@@ -38,7 +38,7 @@ describe('KarmicDebts', () => {
     expect(await screen.findByRole('heading', { name: /dívida cármica 16\/7/i })).toBeInTheDocument();
     expect(screen.getByText(/Eu Íntimo, Dia do nascimento/)).toBeInTheDocument();
     expect(screen.getByText('Surge da irresponsabilidade com o amor.')).toBeInTheDocument();
-    expect(screen.getAllByText('Woodward, p. 27').length).toBeGreaterThan(0);
+    expect(screen.queryByText('Woodward, p. 27')).toBeNull();
     expect(screen.getByRole('button', { name: /gerar a interpretação da 16\/7/i })).toBeEnabled();
     expect(apiService.interpretKarmicDebt).not.toHaveBeenCalled();
   });
@@ -52,6 +52,7 @@ describe('KarmicDebts', () => {
     await userEvent.click((await screen.findAllByRole('button', { name: /gerar a interpretação/i }))[0]);
     expect(apiService.interpretKarmicDebt).toHaveBeenCalledWith(16);
     expect(await screen.findByText(/falar com franqueza/)).toBeInTheDocument();
+    expect(screen.queryByText(/Woodward/)).toBeNull(); // a citação do texto salvo não aparece
     expect(screen.getByText(/1 descartado\)/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /gerar a interpretação da 16\/7/i })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: /gerar a interpretação da 13\/4/i })).toBeInTheDocument();

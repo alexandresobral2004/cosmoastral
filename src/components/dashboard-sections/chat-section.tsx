@@ -13,25 +13,13 @@ const SUGGESTIONS = [
 
 const MAX_LENGTH = 500;
 
-/** Troca [F1] por um selo discreto; o texto continua puro (sem HTML vindo da IA). */
-const withRefs = (text: string) =>
-  text.split(/(\[F\d+\])/g).map((part, i) =>
-    /^\[F\d+\]$/.test(part) ? <sup key={i} className="chat-ref">{part.slice(1, -1)}</sup> : <React.Fragment key={i}>{part}</React.Fragment>);
+/** A IA marca de onde tirou cada frase com [F1]; o usuário não vê as obras, então os marcadores saem do texto. */
+const withoutRefs = (text: string) => text.replace(/\s*\[F\d+\]/g, '');
 
 const Bubble = ({ message }: { message: ChatMessage }) => (
   <li className={`chat-row chat-row-${message.role}`}>
     <div className={`chat-bubble chat-bubble-${message.role}`}>
-      <p className="chat-text">{message.role === 'assistant' ? withRefs(message.content) : message.content}</p>
-      {message.fontes.length > 0 && (
-        <details className="chat-sources">
-          <summary>Fontes ({message.fontes.length})</summary>
-          <ul>
-            {message.fontes.map(f => (
-              <li key={f.id}><strong>{f.id}</strong> {f.obra}, p. {f.pagina}</li>
-            ))}
-          </ul>
-        </details>
-      )}
+      <p className="chat-text">{message.role === 'assistant' ? withoutRefs(message.content) : message.content}</p>
     </div>
   </li>
 );

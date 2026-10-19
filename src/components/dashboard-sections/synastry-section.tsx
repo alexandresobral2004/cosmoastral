@@ -1,3 +1,4 @@
+import { SavedFooter } from '../ui/saved-footer';
 import React, { useState } from 'react';
 import { UIIcons } from '../ui-icons';
 import { zodiacSigns } from '../zodiac-icons';
@@ -19,6 +20,7 @@ export const SynastrySection = ({ userData, onBack }: SynastrySectionProps) => {
   const [partnerSign, setPartnerSign] = useState<string>('');
   const [interpretation, setInterpretation] = useState<string>('');
   const [isLoading, setIsLoading] = useState(false);
+  const [savedAt, setSavedAt] = useState<string | null>(null);
 
   const userSunSign = userData.sunSign || 'Áries';
 
@@ -138,7 +140,7 @@ export const SynastrySection = ({ userData, onBack }: SynastrySectionProps) => {
     return <div className="synastry-text-container">{formattedParagraphs}</div>;
   };
 
-  const fetchCompatibility = async () => {
+  const fetchCompatibility = async (regenerate = false) => {
     if (!partnerSign) {
       console.warn('[Sinastria] Nenhum signo do parceiro selecionado');
       return;
@@ -147,6 +149,7 @@ export const SynastrySection = ({ userData, onBack }: SynastrySectionProps) => {
     try {
       setIsLoading(true);
       setInterpretation(''); // Limpar interpretação anterior
+      setSavedAt(null);
       
       console.log(`[Sinastria] Buscando compatibilidade: ${userSunSign} + ${partnerSign}`);
       
@@ -155,6 +158,7 @@ export const SynastrySection = ({ userData, onBack }: SynastrySectionProps) => {
         sign1: userSunSign,
         sign2: partnerSign,
         language: language,
+        regenerate,
       });
       
       console.log('[Sinastria] Resposta recebida:', {
@@ -172,6 +176,7 @@ export const SynastrySection = ({ userData, onBack }: SynastrySectionProps) => {
         if (interpretationText.length > 20) {
           // Se tiver conteúdo válido, usar
           setInterpretation(interpretationText);
+          setSavedAt(result.updated_at ?? null);
           console.log('[Sinastria] Interpretação definida com sucesso');
         } else {
           console.warn('[Sinastria] Interpretação muito curta - pode ser que não houve informações suficientes no RAG');
@@ -304,7 +309,7 @@ ${error?.message || 'Unknown error'}`;
         {partnerSign && (
           <div style={{ textAlign: 'center', marginTop: '1rem' }}>
             <AstroButton
-              onClick={fetchCompatibility}
+              onClick={() => fetchCompatibility()}
               disabled={isLoading}
               variant="primary"
               size="md"
@@ -331,6 +336,7 @@ ${error?.message || 'Unknown error'}`;
           <div className="synastry-interpretation-content">
             {formatCompatibilityText(interpretation)}
           </div>
+          <SavedFooter language={language} savedAt={savedAt} loading={isLoading} onRefresh={() => fetchCompatibility(true)} />
         </div>
       ) : isLoading ? (
         <div className="synastry-interpretation-card">

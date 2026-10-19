@@ -13,6 +13,7 @@ from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.models.database import AiUsage, Subscription
+from app.services import ai_tokens
 from app.services.ai_provider_service import AIProviderService
 from app.services.chat_service import month_period
 from app.services.plans import plan_of, quota_for
@@ -31,7 +32,8 @@ class Ticket:
 _ticket: ContextVar[Optional[Ticket]] = ContextVar("ai_ticket", default=None)
 
 
-def open_ticket(db: Session, user) -> None:
+def open_ticket(db: Session, user, feature: str = "outro") -> None:
+    ai_tokens.set_scope(user.id, feature)
     _ticket.set(Ticket(user.id, plan_of(user).nome, generations_limit(db, user), generations_used(db, user.id)))
 
 

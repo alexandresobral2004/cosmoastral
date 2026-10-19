@@ -123,20 +123,21 @@ describe('NumerologyReportView', () => {
     expect(timeline.querySelector('.nr-tl-seg-current')).toHaveTextContent('C2');
   });
 
-  it('mostra palavras como chips, cada trecho com a fonte', async () => {
+  it('mostra palavras como chips, sem citar obra nem página', async () => {
     await openReport();
     const presente = screen.getByRole('region', { name: /o que você vive agora/i });
     const chip = within(presente).getByText('solicitude');
     expect(chip.closest('ul')).toHaveClass('nr-chips');
     expect(within(presente).getByText(/O que esta parte mostra:/).closest('p')).toHaveTextContent('Mostra o que está em curso agora.');
-    // citação curta (Machado, pp. 34-35) só uma vez enquanto a fonte não muda no item
-    const article = within(within(presente).getByRole('article'));
-    expect(article.getAllByText('Machado, pp. 34-35')).toHaveLength(1);
+    // o usuário não vê autor, obra nem página
+    expect(within(presente).queryByText(/Machado/)).toBeNull();
+    expect(within(presente).queryByText(/pp\. 34-35/)).toBeNull();
   });
 
-  it('lista também as obras citadas fora das seções e aponta o glossário', async () => {
+  it('não lista obras citadas e aponta o glossário', async () => {
     await openReport();
-    expect(screen.getByText('Woodward')).toBeInTheDocument();
+    expect(screen.queryByText('Woodward')).toBeNull();
+    expect(screen.queryByRole('region', { name: /obras citadas/i })).toBeNull();
     expect(screen.getByText(/veja «como ler», no fim/i)).toBeInTheDocument();
   });
 
@@ -144,10 +145,8 @@ describe('NumerologyReportView', () => {
     await openReport();
     expect(screen.getByText('Os textos sintetizam a obra.')).toBeInTheDocument();
     expect(screen.getByText('Por que a tabela pitagórica')).toBeInTheDocument();
-    expect(screen.getByText('Azevedo, pp. 14-18')).toBeInTheDocument();
-    const refs = screen.getByRole('region', { name: /obras citadas/i });
-    expect(within(refs).getByText('Machado')).toBeInTheDocument();
-    expect(within(refs).getByText(/Numerologia Fácil/)).toBeInTheDocument();
+    expect(screen.queryByText('Azevedo, pp. 14-18')).toBeNull();
+    expect(screen.queryByText(/Numerologia Fácil/)).toBeNull();
   });
 
   it('mostra erro e permite tentar de novo', async () => {

@@ -1,0 +1,5 @@
+.saved-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid hsl(var(--border)); }
+.saved-footer-at { margin: 0; font-size: 0.875rem; color: hsl(var(--muted-foreground)); }
+.saved-footer-btn { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; padding: 0.5rem 1rem; border: 1px solid hsl(var(--border)); border-radius: 0.75rem; background: transparent; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+.saved-footer-btn:hover:not(:disabled) { background: hsl(var(--muted)); }
+.saved-footer-btn:disabled { opacity: 0.55; cursor: not-allowed; }

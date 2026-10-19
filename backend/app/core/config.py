@@ -109,6 +109,8 @@ class Settings(BaseSettings):
     # Modelo que escreve as interpretações do mapa astral, do mapa numerológico e da revolução solar
     # (vazio = usa o provedor padrão). Exige OPENAI_API_KEY; sem ela cai no provedor padrão.
     MAPS_AI_MODEL: str = "gpt-5.6-luna"
+    AI_PRICES_USD_PER_M: str = ""  # JSON {"modelo": [entrada, saída]} em US$ por 1M de tokens; soma/substitui a tabela de ai_tokens.py
+    AI_USD_BRL: float = 5.5  # câmbio usado na estimativa de custo da IA (premissa; ajuste ao câmbio do dia)
     ANTHROPIC_API_KEY: str = ""
     # Jev (TypeSafe): verificador opcional da fidelidade das interpretações por IA
     TYPESAFE_API_KEY: str = ""

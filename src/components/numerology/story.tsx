@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { apiService } from '../../services/api';
 import type { NumerologyStory, NumerologyStoryPart } from '../../services/api';
+import { stripCitations } from '../../utils/stripCitations';
 import { AiText } from '../ui/ai-text';
 
 /** História do mapa: partes salvas no banco, geradas por demanda e reescritas só quando o mapa muda. */
@@ -90,7 +91,7 @@ export const StoryPart = ({ part }: { part: NumerologyStoryPart }) => {
         </p>
       )}
       <div className="nr-ai-body">
-        <AiText text={part.texto} />
+        <AiText text={stripCitations(part.texto)} />
       </div>
       <p className="nr-cite nr-cite-system">
         Escrita por IA somente a partir dos trechos citados neste relatório; parágrafos sem fonte válida são descartados

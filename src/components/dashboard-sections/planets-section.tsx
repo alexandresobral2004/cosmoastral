@@ -7,6 +7,7 @@ import { apiService } from '../../services/api';
 import { useLanguage } from '../../i18n';
 import { OnboardingData } from '../onboarding';
 import { AiText } from '../ui/ai-text';
+import { SavedFooter } from '../ui/saved-footer';
 
 // ===== PLANETAS =====
 interface PlanetsSectionProps {
@@ -237,6 +238,7 @@ export const PlanetsSection = ({ userData, onBack }: PlanetsSectionProps) => {
   const [selectedPlanet, setSelectedPlanet] = useState<string | null>(null);
   const [selectedPlanetData, setSelectedPlanetData] = useState<{ sign: string; house: number } | null>(null);
   const [interpretation, setInterpretation] = useState<string>('');
+  const [savedAt, setSavedAt] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
   // Lista de planetas com signos reais do userData
@@ -269,7 +271,7 @@ export const PlanetsSection = ({ userData, onBack }: PlanetsSectionProps) => {
     ],
   };
 
-  const fetchPlanetInterpretation = async (planetName: string, sign: string, house: number) => {
+  const fetchPlanetInterpretation = async (planetName: string, sign: string, house: number, regenerate = false) => {
     try {
       setIsLoading(true);
       setSelectedPlanet(planetName);
@@ -294,12 +296,14 @@ export const PlanetsSection = ({ userData, onBack }: PlanetsSectionProps) => {
         moonSign: userData.moonSign,
         ascendant: userData.ascendant,
         userName: userData.name,
+        regenerate,
       });
       
       console.log('Resultado recebido:', result);
       
       if (result && result.interpretation && result.interpretation.trim()) {
         setInterpretation(result.interpretation);
+        setSavedAt(result.updated_at ?? null);
       } else {
         throw new Error('Interpretação não retornada ou está vazia');
       }
@@ -429,6 +433,7 @@ export const PlanetsSection = ({ userData, onBack }: PlanetsSectionProps) => {
               </p>
             </div>
           ) : interpretation ? (
+            <>
             <FormattedPlanetInterpretation 
               text={interpretation} 
               language={language}
@@ -436,6 +441,15 @@ export const PlanetsSection = ({ userData, onBack }: PlanetsSectionProps) => {
               sign={selectedPlanetData.sign}
               house={selectedPlanetData.house}
             />
+            {selectedPlanet && selectedPlanetData && (
+              <SavedFooter
+                language={language}
+                savedAt={savedAt}
+                loading={isLoading}
+                onRefresh={() => fetchPlanetInterpretation(selectedPlanet, selectedPlanetData.sign, selectedPlanetData.house, true)}
+              />
+            )}
+            </>
           ) : (
             <div className="flex flex-col items-center justify-center py-12 gap-4">
               <UIIcons.AlertCircle className="w-8 h-8 text-muted-foreground" />

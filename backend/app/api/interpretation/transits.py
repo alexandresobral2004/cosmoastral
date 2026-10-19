@@ -1,4 +1,5 @@
 from datetime import datetime
+from app.services.paywall import ensure_access
 from fastapi import APIRouter, Depends, HTTPException, Header, status
 from sqlalchemy.orm import Session
 from typing import Optional
@@ -40,6 +41,8 @@ async def get_future_transits(
         # Obter usuário autenticado (importação local para evitar circular)
         from app.api.auth import get_current_user
         current_user = get_current_user(authorization, db)
+        if current_user:
+            ensure_access(current_user)
         if not current_user:
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
@@ -228,6 +231,8 @@ async def get_current_personal_transits(
         # Obter usuário autenticado
         from app.api.auth import get_current_user
         current_user = get_current_user(authorization, db)
+        if current_user:
+            ensure_access(current_user)
         if not current_user:
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,

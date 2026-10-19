@@ -53,9 +53,7 @@ const Diamond = ({ grade }: { grade: NumerologyGrade }) => {
   );
 };
 
-type LosangoFonte = { quem: string; obra: string; pagina: string; citacao: string };
-
-/** Explicação de cada parte do losango: o que é, como se calcula, onde começa e termina, e a fonte (livros citados). */
+/** Explicação de cada parte do losango: o que é, como se calcula, onde começa e termina. */
 const DiamondGuide = () => (
   <details className="nr-details nr-losango-guide">
     <summary>{losango.titulo}</summary>
@@ -70,14 +68,6 @@ const DiamondGuide = () => (
             <dt>Como se calcula</dt><dd>{parte.calculo}</dd>
             <dt>Começa e termina</dt><dd>{parte.periodo}</dd>
           </dl>
-          <ul className="nr-losango-sources">
-            {(parte.fontes as LosangoFonte[]).map(f => (
-              <li key={`${f.quem}-${f.pagina}`}>
-                <q>{f.citacao}</q>
-                <span> Fonte: {f.quem}, <em>{f.obra}</em>, {f.pagina}.</span>
-              </li>
-            ))}
-          </ul>
         </li>
       ))}
     </ol>

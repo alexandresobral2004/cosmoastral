@@ -704,22 +704,22 @@ export const generateBirthChartPDF = ({
     }
   });
   
-  // ===== REFERÊNCIAS =====
+  // ===== ABORDAGEM =====
   doc.addPage();
   y = margin;
   
-  // Título das Referências
+  // Título da abordagem
   doc.setFontSize(16);
   doc.setFont('helvetica', 'bold');
   doc.setTextColor(60, 60, 60);
-  doc.text(language === 'pt' ? 'Referências do Sistema' : 'System References', margin, y);
+  doc.text(language === 'pt' ? 'Abordagem do Sistema' : 'System Approach', margin, y);
   y += 15;
   
-  // Referências
+  // Abordagem
   doc.setFontSize(11);
   doc.setFont('helvetica', 'bold');
   doc.setTextColor(100, 100, 200);
-  doc.text(language === 'pt' ? 'Metodologia e Fontes Astrológicas:' : 'Methodology and Astrological Sources:', margin, y);
+  doc.text(language === 'pt' ? 'Metodologia:' : 'Methodology:', margin, y);
   y += 10;
   
   doc.setFontSize(10);
@@ -727,15 +727,9 @@ export const generateBirthChartPDF = ({
   doc.setTextColor(60, 60, 60);
   
   const references = language === 'pt' ? [
-    '• Stephen Arroyo - Astrologia Psicológica e visão energética dos elementos',
-    '• Sakoian & Acker - Técnica rigorosa de aspectos e orbes planetários',
-    '• Kris Brandt Riske - Aplicação prática das Casas Astrológicas',
     '• Astrologia Junguiana - Abordagem psicológica profunda do mapa natal',
     '• Astrologia Evolutiva - Foco em crescimento pessoal e livre-arbítrio'
   ] : [
-    '• Stephen Arroyo - Psychological Astrology and energetic vision of elements',
-    '• Sakoian & Acker - Rigorous technique of aspects and planetary orbs',
-    '• Kris Brandt Riske - Practical application of Astrological Houses',
     '• Jungian Astrology - Deep psychological approach to the birth chart',
     '• Evolutionary Astrology - Focus on personal growth and free will'
   ];

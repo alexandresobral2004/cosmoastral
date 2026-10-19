@@ -7,7 +7,8 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
-from app.api.dependencies import is_admin, require_user
+from app.api.dependencies import is_admin, require_account
+from app.services.paywall import has_access
 from app.core.config import settings
 from app.core.database import get_db
 from app.models.database import Subscription, User
@@ -55,7 +56,7 @@ def recompute_user_plan(db: Session, user: User) -> str:
 
 
 @router.get("/diagnostico")
-def diagnostico(user: User = Depends(require_user)):
+def diagnostico(user: User = Depends(require_account)):
     """Estado da configuração do Mercado Pago (só administradores); nunca devolve o token."""
     if not is_admin(user):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Apenas administradores.")
@@ -71,10 +72,11 @@ def list_plans():
 
 
 @router.get("/me")
-def my_plan(user: User = Depends(require_user), db: Session = Depends(get_db)):
+def my_plan(user: User = Depends(require_account), db: Session = Depends(get_db)):
     sub = _active(db, user)
     return {
         "plano": _plan_json(plan_of(user)),
+        "acesso": has_access(user),
         "acesso_ate": user.plan_until.isoformat() if user.plan_until else None,
         "limites": {**quota_for(plan_of(user), sub.authorized_at if sub else None),
                     "geracoes_ia_usadas": ai_access.generations_used(db, user.id)},
@@ -86,7 +88,7 @@ def my_plan(user: User = Depends(require_user), db: Session = Depends(get_db)):
 
 
 @router.post("/checkout")
-def checkout(body: CheckoutRequest, user: User = Depends(require_user), db: Session = Depends(get_db)):
+def checkout(body: CheckoutRequest, user: User = Depends(require_account), db: Session = Depends(get_db)):
     """Cria a assinatura. O valor vem do catálogo, não do cliente.
 
     Com `card_token_id` a cobrança é autorizada aqui mesmo; sem ele, devolve o link do checkout do Mercado Pago.
@@ -126,7 +128,7 @@ def checkout(body: CheckoutRequest, user: User = Depends(require_user), db: Sess
 
 
 @router.post("/cancel")
-def cancel(user: User = Depends(require_user), db: Session = Depends(get_db)):
+def cancel(user: User = Depends(require_account), db: Session = Depends(get_db)):
     """Cancela no Mercado Pago (para as próximas cobranças).
 
     Nos 7 primeiros dias (arrependimento): o acesso acaba na hora e a assinatura fica marcada para reembolso.

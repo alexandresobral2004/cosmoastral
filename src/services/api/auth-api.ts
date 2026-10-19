@@ -68,6 +68,11 @@ export const createAuthApi = (http: HttpClient) => ({
     }
   },
 
+  /** Registra que o usuário viu a tela de boas-vindas. */
+  async markWelcomeSeen(): Promise<void> {
+    await http.request('/api/auth/welcome-seen', { method: 'POST' });
+  },
+
   async getUserBirthChart(): Promise<BirthChartResponse | null> {
     if (!http.hasCredentials()) {
       return null;

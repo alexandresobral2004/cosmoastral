@@ -1,4 +1,5 @@
 from datetime import datetime
+from app.services.paywall import ensure_access
 from fastapi import APIRouter, Depends, HTTPException, Header, status
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
@@ -71,6 +72,8 @@ def _user_and_chart(authorization: Optional[str], db: Session):
     from app.api.auth import get_current_user
 
     user = get_current_user(authorization, db)
+    if user:
+        ensure_access(user)
     if not user:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Não autenticado")
 
@@ -291,6 +294,8 @@ async def get_numerology_map(
         from app.api.auth import get_current_user
         
         user = get_current_user(authorization, db)
+        if user:
+            ensure_access(user)
         if not user:
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
@@ -359,6 +364,8 @@ async def get_numerology_interpretation(
         from app.api.auth import get_current_user
         
         user = get_current_user(authorization, db)
+        if user:
+            ensure_access(user)
         if not user:
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,

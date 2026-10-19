@@ -6,7 +6,9 @@ from abc import ABC, abstractmethod
 from typing import Optional, Dict, Any
 from enum import Enum
 import os
+import time
 from app.core.config import settings
+from app.services import ai_tokens
 
 
 class AIProvider(str, Enum):
@@ -313,6 +315,7 @@ class OpenAIProvider(AIProviderService):
                 presence_penalty=kwargs.get("presence_penalty", 0.1),
             )
 
+        started = time.monotonic()
         try:
             try:
                 response = self.client.chat.completions.create(**params)
@@ -323,6 +326,7 @@ class OpenAIProvider(AIProviderService):
                 for key in ("temperature", "top_p", "frequency_penalty", "presence_penalty"):
                     params.pop(key, None)
                 response = self.client.chat.completions.create(**params)
+            ai_tokens.record(model, getattr(response, "usage", None), int((time.monotonic() - started) * 1000))
             return response.choices[0].message.content or ""
         except Exception as e:
             raise Exception(f"Erro ao gerar texto com OpenAI: {str(e)}")
@@ -490,13 +494,16 @@ def _resolve_provider(provider_name: Optional[str] = None) -> Optional[AIProvide
     return None
 
 
-def get_ai_provider(provider_name: Optional[str] = None) -> Optional[AIProviderService]:
-    """Provedor de IA configurado, com cache de respostas quando LLM_CACHE_ENABLED."""
+def get_ai_provider(provider_name: Optional[str] = None, use_cache: bool = True) -> Optional[AIProviderService]:
+    """Provedor de IA configurado, com cache de respostas quando LLM_CACHE_ENABLED.
+
+    `use_cache=False` ao atualizar uma interpretação salva: o mesmo prompt não pode devolver o texto antigo.
+    """
     provider = _resolve_provider(provider_name)
     if provider is None:
         return provider
     provider = _metered(provider)
-    if not settings.LLM_CACHE_ENABLED:
+    if not use_cache or not settings.LLM_CACHE_ENABLED:
         return provider
     return _with_cache(provider)
 

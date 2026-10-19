@@ -156,18 +156,14 @@ def validate(text: str, sources: List[Dict],
                 or (verdicts is not None and not verdicts.get(block) is not False)):
             dropped += 1
             continue
-        cited = MARKER_RUN.sub(lambda m: _cite_run(m.group(0), valid), block).replace(" .", ".").strip()
+        cited = re.sub(r" {2,}", " ", MARKER_RUN.sub(lambda m: _cite_run(m.group(0), valid), block)).replace(" .", ".").replace(" ,", ",").strip()
         kept.append(neutralize(cited))
     return "\n\n".join(kept), dropped
 
 
 def _cite_run(run: str, valid: Dict[str, Dict]) -> str:
-    cites = []
-    for i in MARKER.findall(run):
-        cite = valid[i]["citacao"]
-        if cite not in cites:
-            cites.append(cite)
-    return "(" + "; ".join(cites) + ") "
+    """Os marcadores [F#] provam que o parágrafo veio das fontes (conferido antes), mas o usuário não vê livros nem páginas."""
+    return ""
 
 
 GENDERED_ATTENTION = re.compile(r"\b(?:[Ff]ique|[Mm]antenha-se|[Ee]steja)\s+atent[ao]\s+(à|às|ao|aos)\b")

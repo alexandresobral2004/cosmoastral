@@ -1,7 +1,7 @@
 import React from 'react';
 import type { NumerologyReportSection } from '../../services/api';
 import { Item } from './report-blocks';
-import { SECTION_META, sectionAnchor, shortCite } from './report-meta';
+import { SECTION_META, sectionAnchor } from './report-meta';
 
 export const ReportSection = ({ section, index }: { section: NumerologyReportSection; index: number }) => {
   const meta = SECTION_META[section.id];
@@ -31,9 +31,6 @@ export const ReportSection = ({ section, index }: { section: NumerologyReportSec
       {section.introducao && (
         <div className="nr-lead">
           <p className="nr-text">{section.introducao.texto}</p>
-          {section.introducao.fonte && (
-            <p className="nr-cite">{shortCite(section.introducao.fonte)}</p>
-          )}
         </div>
       )}
       {section.itens.length === 0 && <p className="nr-text">Nenhum período nesta fase.</p>}

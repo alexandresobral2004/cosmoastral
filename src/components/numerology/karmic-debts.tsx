@@ -1,11 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { apiService } from '../../services/api';
 import type { NumerologyKarmicDebt, NumerologyKarmicDebts } from '../../services/api';
+import { stripCitations } from '../../utils/stripCitations';
 import { AiText } from '../ui/ai-text';
-import { shortCite } from './report-meta';
 import '../../styles/numerology-report.css';
-
-const Cite = ({ fonte }: { fonte: { autor: string; paginas: string } }) => <p className="nr-cite">{shortCite(fonte)}</p>;
 
 const DebtCard = ({ debt, onChange }: { debt: NumerologyKarmicDebt; onChange: (next: NumerologyKarmicDebt) => void }) => {
   const [loading, setLoading] = useState(false);
@@ -39,7 +37,6 @@ const DebtCard = ({ debt, onChange }: { debt: NumerologyKarmicDebt; onChange: (n
         <div key={block.titulo} className="nr-debt-block">
           <h5 className="nr-block-title">{block.titulo}</h5>
           <p className="nr-text">{block.texto}</p>
-          <Cite fonte={block.fonte} />
         </div>
       ))}
 
@@ -47,9 +44,9 @@ const DebtCard = ({ debt, onChange }: { debt: NumerologyKarmicDebt; onChange: (n
         <h5 className="nr-block-title">Interpretação para o seu mapa (IA)</h5>
         {written && debt.texto && (
           <>
-            <div className="nr-ai-body"><AiText text={debt.texto} /></div>
+            <div className="nr-ai-body"><AiText text={stripCitations(debt.texto)} /></div>
             <p className="nr-cite nr-cite-system">
-              Escrita por IA somente a partir dos trechos citados; parágrafos sem fonte válida são descartados
+              Escrita por IA somente a partir de conteúdo verificado; parágrafos sem base válida são descartados
               {debt.descartados ? ` (${debt.descartados} descartado${debt.descartados === 1 ? '' : 's'})` : ''}.
               {debt.estado === 'desatualizada' ? ' O seu mapa mudou desde que ela foi escrita.' : ''}
             </p>
@@ -102,7 +99,6 @@ export const KarmicDebts = () => {
       </div>
       <div className="nr-lead">
         <p className="nr-text">{data.conceito.texto}</p>
-        <Cite fonte={data.conceito.fonte} />
       </div>
       <p className="nr-hint">Em cada dívida, use o botão <strong>✦ Gerar a interpretação</strong> para pedir a leitura personalizada.</p>
       {data.dividas.map(debt => (

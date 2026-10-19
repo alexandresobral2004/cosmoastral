@@ -41,7 +41,8 @@ class UserResponse(UserBase):
     id: int
     is_active: bool
     created_at: datetime
-    
+    welcome_seen_at: Optional[datetime] = None
+
     class Config:
         from_attributes = True
 

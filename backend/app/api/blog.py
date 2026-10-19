@@ -6,7 +6,7 @@ from typing import Any, Dict, Optional
 from fastapi import APIRouter, Depends, HTTPException, Response
 from sqlalchemy.orm import Session
 
-from app.api.dependencies import is_admin, require_admin, require_user
+from app.api.dependencies import is_admin, require_admin, require_user, require_account
 from app.core.database import get_db
 from app.models.database import BlogArticle, BlogImage, BlogRun
 
@@ -55,7 +55,7 @@ def get_published(slug: str, db: Session = Depends(get_db)):
 # ----- Administrador -----------------------------------------------------------------------------
 
 @router.get("/admin/status")
-def admin_status(user=Depends(require_user)):
+def admin_status(user=Depends(require_account)):
     """Diz à interface se mostra o menu de administração (200 sempre; 401 só sem login)."""
     return {"is_admin": is_admin(user)}
 

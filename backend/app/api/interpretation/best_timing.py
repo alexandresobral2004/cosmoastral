@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, Header, status
+from app.services.paywall import ensure_access
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 from typing import Optional
@@ -45,6 +46,8 @@ async def calculate_best_timing(
         # Obter usuário autenticado
         from app.api.auth import get_current_user
         current_user = get_current_user(authorization, db)
+        if current_user:
+            ensure_access(current_user)
         if not current_user:
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,

@@ -8,8 +8,9 @@ from sqlalchemy.orm import Session
 
 from app.api.dependencies import is_admin, is_env_admin, env_admin_emails, require_admin
 from app.core.database import get_db
-from app.models.database import (AiUsage, BirthChart, ChatUsage, DailyEmailPref, DailyGuidance, NumerologyPart,
+from app.models.database import (AiCall, AiUsage, BirthChart, ChatUsage, DailyEmailPref, DailyGuidance, NumerologyPart,
                                  PushSubscription, User)
+from app.services import ai_tokens
 from app.services.chat_service import month_period
 from app.services.plans import plan_of
 
@@ -119,6 +120,14 @@ def delete_user(user_id: int, db: Session = Depends(get_db), admin: User = Depen
     # apaga os dados ligados explicitamente (o SQLite local não aplica ON DELETE CASCADE)
     for model in (BirthChart, NumerologyPart, DailyGuidance, DailyEmailPref, PushSubscription, AiUsage, ChatUsage):
         db.query(model).filter(model.user_id == user.id).delete(synchronize_session=False)
+    # o custo de IA continua nas contas do sistema, mas sem ligação com a pessoa
+    db.query(AiCall).filter(AiCall.user_id == user.id).update({AiCall.user_id: None}, synchronize_session=False)
     db.delete(user)
     db.commit()
     return {"deleted": user_id}
+
+
+@router.get("/admin/ai-usage")
+def ai_usage(days: int = Query(30, ge=1, le=365), db: Session = Depends(get_db), admin: User = Depends(require_admin)):
+    """Tokens e custo estimado da IA nos últimos `days` dias, por rota e por modelo (só administrador)."""
+    return ai_tokens.summary(db, days)

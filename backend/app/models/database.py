@@ -40,6 +40,7 @@ class User(Base):
     plan_until = Column(DateTime(timezone=True), nullable=True)
     # Último login (e-mail/senha ou Google); vazio = ainda não entrou desde que o registro existe
     last_login_at = Column(DateTime(timezone=True), nullable=True)
+    welcome_seen_at = Column(DateTime(timezone=True), nullable=True)  # quando viu a tela de boas-vindas (vazio = ainda não viu)
     verification_code = Column(String, nullable=True)  # Código de verificação
     verification_code_expires = Column(DateTime, nullable=True)  # Expiração do código
     created_at = Column(DateTime(timezone=True), server_default=func.now())
@@ -164,6 +165,21 @@ class AiUsage(Base):
     user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
     period = Column(String(7), nullable=False)
     used = Column(Integer, nullable=False, default=0)
+
+
+class AiCall(Base):
+    """Uma chamada ao provedor de IA: tokens gastos, modelo e para quê (base para saber o custo real)."""
+    __tablename__ = "ai_calls"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
+    feature = Column(String(80), nullable=False, default="outro", index=True)  # rota ou "chat"
+    model = Column(String(60), nullable=False)
+    prompt_tokens = Column(Integer, nullable=False, default=0)
+    completion_tokens = Column(Integer, nullable=False, default=0)
+    reasoning_tokens = Column(Integer, nullable=False, default=0)  # já incluídos em completion_tokens
+    duration_ms = Column(Integer, nullable=False, default=0)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), index=True)
 
 
 class UserInterpretation(Base):

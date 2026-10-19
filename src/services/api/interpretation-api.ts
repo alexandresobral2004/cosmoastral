@@ -65,6 +65,8 @@ export const createInterpretationApi = (http: HttpClient) => ({
     moonSign?: string;
     ascendant?: string;
     userName?: string;
+    /** true = gera de novo e substitui o texto guardado */
+    regenerate?: boolean;
   }): Promise<{
     interpretation: string;
     sources: Array<{
@@ -74,6 +76,8 @@ export const createInterpretationApi = (http: HttpClient) => ({
     }>;
     query_used: string;
     generated_by?: string;
+    saved?: boolean;
+    updated_at?: string | null;
   }> {
     // Timeout maior para interpretações com RAG/DeepSeek (120 segundos)
     return await http.request('/api/interpretation/planet', {
@@ -271,11 +275,15 @@ export const createInterpretationApi = (http: HttpClient) => ({
     sign1: string;
     sign2: string;
     language?: string;
+    /** true = gera de novo e substitui o texto guardado */
+    regenerate?: boolean;
   }): Promise<{
     interpretation: string;
     generated_by: string;
     sign1_info?: string;
     sign2_info?: string;
+    saved?: boolean;
+    updated_at?: string | null;
   }> {
     return await http.request('/api/synastry/interpretation', {
       method: 'POST',

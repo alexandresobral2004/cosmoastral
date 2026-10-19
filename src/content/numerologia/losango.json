@@ -1,7 +1,7 @@
 {
   "titulo": "Como ler cada parte do losango",
-  "intro": "O losango junta três coisas: sua data de nascimento (linha do meio), as quatro realizações (círculos laranja, em cima) e os desafios (círculos tracejados, embaixo). Veja o que cada autor diz sobre cada parte e em que idade ela começa e termina.",
-  "aviso": "Os autores não concordam em tudo: o fim de cada realização pode variar cerca de 1 ano entre as obras, e o número e a conta dos desafios mudam de autor para autor. Onde isso acontece, está dito abaixo. Resumos feitos pela equipe; as aspas são trechos curtos das obras.",
+  "intro": "O losango junta três coisas: sua data de nascimento (linha do meio), as quatro realizações (círculos laranja, em cima) e os desafios (círculos tracejados, embaixo). Veja como se calcula cada parte e em que idade ela começa e termina.",
+  "aviso": "As escolas de numerologia não concordam em tudo: o fim de cada realização pode variar cerca de 1 ano, e o número e a conta dos desafios mudam de uma escola para outra. Onde isso acontece, está dito abaixo.",
   "partes": [
     {
       "id": "base",

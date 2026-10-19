@@ -1,7 +1,6 @@
 import React from 'react';
 import type { NumerologyReportBlock, NumerologyReportItem } from '../../services/api';
 import { NumberImage } from './number-image';
-import { shortCite } from './report-meta';
 
 const Icon = ({ name }: { name: string }) => {
   const common = { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true };
@@ -19,16 +18,9 @@ const Icon = ({ name }: { name: string }) => {
   }
 };
 
-const Source = ({ fonte }: { fonte: NonNullable<NumerologyReportBlock['fonte']> }) => (
-  <p className="nr-cite">
-    <Icon name="livro" />
-    <span>{shortCite(fonte)}</span>
-  </p>
-);
-
 const SYSTEM_TYPES = new Set(['sistema', 'pergunta']);
 
-export const Block = ({ block, showCite = true }: { block: NumerologyReportBlock; showCite?: boolean }) => {
+export const Block = ({ block }: { block: NumerologyReportBlock }) => {
   const lines = block.texto.split('\n').filter(line => line.trim());
 
   if (block.tipo === 'palavras') {
@@ -40,7 +32,6 @@ export const Block = ({ block, showCite = true }: { block: NumerologyReportBlock
             <li key={word.trim()}>{word.trim()}</li>
           ))}
         </ul>
-        {block.fonte && showCite && <Source fonte={block.fonte} />}
       </div>
     );
   }
@@ -66,7 +57,6 @@ export const Block = ({ block, showCite = true }: { block: NumerologyReportBlock
           </p>
         ))
       )}
-      {block.fonte && showCite && <Source fonte={block.fonte} />}
     </div>
   );
 };
@@ -77,11 +67,7 @@ export const Item = ({ item }: { item: NumerologyReportItem }) => (
     <div className="nr-item-body">
       <h4 className="nr-item-title">{item.rotulo}</h4>
       {item.blocos.map((block, i) => (
-        <Block
-          key={`${block.tipo}-${i}`}
-          block={block}
-          showCite={!(item.blocos[i - 1]?.fonte && block.fonte && shortCite(item.blocos[i - 1].fonte!) === shortCite(block.fonte))}
-        />
+        <Block key={`${block.tipo}-${i}`} block={block} />
       ))}
     </div>
   </article>

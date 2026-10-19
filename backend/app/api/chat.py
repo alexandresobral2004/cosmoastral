@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from app.api.dependencies import llm_rate_limit, require_user
 from app.core.database import get_db
 from app.models.database import BirthChart, ChatMessage, ChatUsage, Subscription, User
+from app.services import ai_tokens
 from app.services import chat_service as chat
 from app.services import jev_service
 from app.services.plans import plan_of, quota_for
@@ -90,6 +91,7 @@ def send_message(body: MessageRequest, user: User = Depends(require_user), db: S
         renova = datetime.fromisoformat(limits["renova_em"]).strftime("%d/%m")
         raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS,
                             detail=f"Você usou todas as perguntas deste mês. Elas voltam em {renova}.")
+    ai_tokens.set_scope(user.id, "chat")
     provider = get_ai_provider()
     if not provider:
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Serviço de IA não disponível")

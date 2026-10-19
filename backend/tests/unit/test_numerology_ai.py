@@ -21,7 +21,7 @@ def test_fontes_numeradas_sem_repeticao_e_sem_texto_do_sistema():
     assert all(s["citacao"] for s in sources)
 
 
-def test_validate_troca_marcadores_por_citacao_e_descarta_o_resto():
+def test_validate_tira_os_marcadores_sem_citar_a_obra_e_descarta_o_resto():
     sources = ai.build_sources(_report())
     text = (
         "## Quem você é\n\n"
@@ -34,8 +34,8 @@ def test_validate_troca_marcadores_por_citacao_e_descarta_o_resto():
     out, dropped = ai.validate(text, sources)
     assert dropped == 3
     assert "[F" not in out and "Parágrafo sem fonte" not in out and "câncer" not in out
-    assert f"({sources[0]['citacao']})" in out
-    assert sources[0]["citacao"] in out
+    assert sources[0]["citacao"] not in out and "(" not in out  # o usuário não vê obra nem página
+    assert "Parágrafo com fonte." in out and "Dois apoios juntos." in out
 
 
 def test_paragrafo_colado_ao_titulo_tambem_e_validado():
@@ -43,7 +43,7 @@ def test_paragrafo_colado_ao_titulo_tambem_e_validado():
     text = "## Quem você é\nParágrafo colado sem fonte.\n\n## Outra\nColado com fonte. [F1]"
     out, dropped = ai.validate(text, sources)
     assert dropped == 1 and "colado sem fonte" not in out.lower()
-    assert "## Outra" in out and "[F1]" not in out and sources[0]["citacao"] in out
+    assert "## Outra" in out and "[F1]" not in out and "Colado com fonte." in out and sources[0]["citacao"] not in out
 
 
 def test_neutraliza_formulas_que_presumem_genero():

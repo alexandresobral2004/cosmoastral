@@ -1,9 +1,18 @@
-from fastapi import APIRouter, HTTPException, Header, status
+from fastapi import APIRouter, Depends, HTTPException, Header, status
 from pydantic import BaseModel
+from sqlalchemy.orm import Session
 from typing import Optional
+
+from app.api.dependencies import require_user
+from app.core.database import get_db
+from app.models.database import User
+from app.services import ai_access, saved_interpretations
 
 
 router = APIRouter()
+
+SAVED_VERSION = "v1"  # troque para invalidar os textos salvos quando o prompt mudar
+SAVED_LANGUAGE = "pt"  # estas rotas só escrevem em português
 
 
 class PlanetInterpretationRequest(BaseModel):
@@ -14,6 +23,7 @@ class PlanetInterpretationRequest(BaseModel):
     moonSign: Optional[str] = None
     ascendant: Optional[str] = None
     userName: Optional[str] = None
+    regenerate: bool = False  # true = o usuário pediu para atualizar: gera de novo e substitui o texto salvo
 
 
 class ChartRulerInterpretationRequest(BaseModel):
@@ -21,13 +31,29 @@ class ChartRulerInterpretationRequest(BaseModel):
     ruler: str
     rulerSign: str
     rulerHouse: int
+    regenerate: bool = False
 
 
 @router.post("/interpretation/planet")
-async def get_planet_interpretation(request: PlanetInterpretationRequest, authorization: Optional[str] = Header(None)):
+async def get_planet_interpretation(
+    request: PlanetInterpretationRequest,
+    authorization: Optional[str] = Header(None),
+    user: User = Depends(require_user),
+    db: Session = Depends(get_db),
+):
     try:
         from app.services.ai_provider_service import get_ai_provider
-        provider = get_ai_provider()
+
+        # Cada planeta fica guardado no banco até o dado mudar ou o usuário atualizar
+        saved_kind = f"planet_{request.planet}"[:40]
+        saved_hash = saved_interpretations.input_hash([SAVED_VERSION, request.planet, request.sign, request.house])
+        if not request.regenerate:
+            row = saved_interpretations.current(db, user.id, saved_kind, SAVED_LANGUAGE, saved_hash)
+            if row:
+                return {"interpretation": row.texto, "generated_by": row.generated_by or "", "saved": True,
+                        "updated_at": saved_interpretations.saved_at(row)}
+
+        provider = get_ai_provider(use_cache=not request.regenerate)
         
         if not provider:
             return {
@@ -43,19 +69,28 @@ async def get_planet_interpretation(request: PlanetInterpretationRequest, author
         
         print(f"[PLANET API] Gerando com {provider_name} ({provider.model_name})")
 
+        ai_access.ensure_generation()
         interpretation = provider.generate_text(
             system_prompt=system_prompt,
             user_prompt=user_prompt,
             temperature=0.7,
             max_tokens=3000  # Tokens suficientes para texto completo e profissional
         )
-        
+
+        saved = None
+        if interpretation and interpretation.strip():
+            saved = saved_interpretations.save(db, user.id, saved_kind, SAVED_LANGUAGE, saved_hash, interpretation, provider_name)
+
         return {
             "interpretation": interpretation,
             "generated_by": provider_name,
-            "model_used": provider.model_name
+            "model_used": provider.model_name,
+            "saved": saved is not None,
+            "updated_at": saved_interpretations.saved_at(saved) if saved else None,
         }
         
+    except HTTPException:
+        raise  # 402 de cota esgotada e afins seguem como estão
     except Exception as e:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -66,7 +101,9 @@ async def get_planet_interpretation(request: PlanetInterpretationRequest, author
 @router.post("/interpretation/chart-ruler")
 async def get_chart_ruler_interpretation(
     request: ChartRulerInterpretationRequest,
-    authorization: Optional[str] = Header(None)
+    authorization: Optional[str] = Header(None),
+    user: User = Depends(require_user),
+    db: Session = Depends(get_db),
 ):
     """
     Obtém interpretação do regente do mapa usando RAG + IA.
@@ -83,7 +120,7 @@ async def get_chart_ruler_interpretation(
         from app.services.ai_provider_service import get_ai_provider
         from app.services.rag_service_fastembed import get_rag_service
         
-        provider = get_ai_provider()
+        provider = get_ai_provider(use_cache=not request.regenerate)
         if not provider:
             raise HTTPException(
                 status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -101,6 +138,13 @@ async def get_chart_ruler_interpretation(
                 detail="Ascendente e regente são obrigatórios"
             )
         
+        saved_hash = saved_interpretations.input_hash([SAVED_VERSION, ascendant, ruler, ruler_sign, ruler_house])
+        if not request.regenerate:
+            row = saved_interpretations.current(db, user.id, "chart_ruler", SAVED_LANGUAGE, saved_hash)
+            if row:
+                return {"interpretation": row.texto, "sources": [], "query_used": "", "generated_by": row.generated_by or "",
+                        "saved": True, "updated_at": saved_interpretations.saved_at(row)}
+
         # Buscar contexto do RAG
         rag_service = get_rag_service()
         context_text = ""
@@ -191,18 +235,26 @@ Estruture explicando:
 
 Formate a resposta de forma didática, usando quebras de linha e estruturação adequada."""
         
+        ai_access.ensure_generation()
         interpretation = provider.generate_text(
             system_prompt=system_prompt,
             user_prompt=user_prompt,
             temperature=0.7,
             max_tokens=3000
         )
-        
+
+        saved = None
+        if interpretation and interpretation.strip():
+            saved = saved_interpretations.save(db, user.id, "chart_ruler", SAVED_LANGUAGE, saved_hash,
+                                               interpretation.strip(), provider.get_provider_name())
+
         return {
             "interpretation": interpretation.strip(),
             "sources": sources,
             "query_used": f"regente do mapa {ruler} (múltiplas queries, {len(sources)} documentos)",
-            "generated_by": provider.get_provider_name()
+            "generated_by": provider.get_provider_name(),
+            "saved": saved is not None,
+            "updated_at": saved_interpretations.saved_at(saved) if saved else None,
         }
         
     except HTTPException:

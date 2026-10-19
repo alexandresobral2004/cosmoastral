@@ -1,7 +1,7 @@
 """Dependências FastAPI compartilhadas pelas rotas (autenticação e rate limit)."""
 from typing import Optional
 
-from fastapi import Depends, Header, HTTPException, status
+from fastapi import Depends, Header, HTTPException, Request, status
 from sqlalchemy.orm import Session
 
 from app.api.auth import get_current_user
@@ -10,16 +10,17 @@ from app.core.database import get_db
 from app.core.rate_limit import RateLimitExceeded, SlidingWindowLimiter
 from app.models.database import User
 from app.services import ai_access
+from app.services.paywall import ensure_access
 from app.services.plans import PLANS, at_least, plan_of
 
 _llm_limiter = SlidingWindowLimiter(max_calls=settings.LLM_RATE_LIMIT_PER_MINUTE)
 
 
-def require_user(
+def require_account(
     authorization: Optional[str] = Header(None),
     db: Session = Depends(get_db),
 ) -> User:
-    """Exige usuário autenticado; 401 caso contrário."""
+    """Exige usuário autenticado (401 caso contrário), pago ou não. Só para login, Planos e cobrança."""
     user = get_current_user(authorization, db)
     if not user:
         raise HTTPException(
@@ -27,6 +28,12 @@ def require_user(
             detail="Não autenticado",
             headers={"WWW-Authenticate": "Bearer"},
         )
+    return user
+
+
+def require_user(user: User = Depends(require_account)) -> User:
+    """Exige usuário autenticado com acesso: administrador, premium ou assinante (402 para o plano gratuito)."""
+    ensure_access(user)
     return user
 
 
@@ -49,14 +56,14 @@ def llm_access(min_plan: str = "free", check_quota: bool = True):
     mínimo, Completo (ver plan_of). Rotas que devolvem texto salvo sem gastar IA usam `check_quota=False` e
     chamam `ai_access.ensure_generation()` só na hora de gerar.
     """
-    async def dependency(user: User = Depends(require_user), db: Session = Depends(get_db)) -> None:
+    async def dependency(request: Request, user: User = Depends(require_user), db: Session = Depends(get_db)) -> None:
         llm_rate_limit(user)
         if not at_least(plan_of(user).id, min_plan):
             raise HTTPException(
                 status_code=status.HTTP_402_PAYMENT_REQUIRED,
                 detail=f"Este recurso faz parte do plano {PLANS[min_plan].nome} ou superior. Assine em Planos.",
             )
-        ai_access.open_ticket(db, user)
+        ai_access.open_ticket(db, user, request.url.path)
         if check_quota:
             ai_access.ensure_generation()
 
@@ -77,7 +84,7 @@ def is_admin(user: User) -> bool:
     return bool(getattr(user, "is_admin", False)) or is_env_admin(user)
 
 
-def require_admin(user: User = Depends(require_user)) -> User:
+def require_admin(user: User = Depends(require_account)) -> User:
     """Exige que o e-mail do usuário esteja em ADMIN_EMAILS (blog: aprovar rascunhos)."""
     if not is_admin(user):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Acesso restrito.")

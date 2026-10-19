@@ -2,6 +2,7 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import { OnboardingData } from './onboarding';
+import { WelcomeTour } from './welcome-tour';
 import { UIIcons } from './ui-icons';
 import { zodiacSigns } from './zodiac-icons';
 import { planets } from './planet-icons';
@@ -134,6 +135,8 @@ export const CosmosDashboard = ({ userData, onViewInterpretation, onLogout }: Co
   const [activeSection, setActiveSection] = useState('inicio');
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
+  // Plano gratuito sem premium só vê Planos; enquanto a resposta não chega, nada é bloqueado
+  const [hasAccess, setHasAccess] = useState(true);
   const { language, t } = useLanguage();
   const { theme } = useTheme(); // Adicionar acesso ao tema
   
@@ -286,6 +289,32 @@ export const CosmosDashboard = ({ userData, onViewInterpretation, onLogout }: Co
     return () => { alive = false; };
   }, []);
 
+  // Acesso (plano) e se já viu as boas-vindas; o guia só abre depois das duas respostas
+  const [showWelcome, setShowWelcome] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      const [mine, me] = await Promise.all([
+        apiService.getBillingMe().catch(() => null),
+        apiService.getCurrentUser().catch(() => null),
+      ]);
+      if (!alive) return;
+      setHasAccess(mine ? mine.acesso !== false : true);
+      if (me && !me.welcome_seen_at) setShowWelcome(true);
+    })();
+    return () => { alive = false; };
+  }, []);
+
+  const finishWelcome = (toPlans: boolean) => {
+    setShowWelcome(false);
+    void apiService.markWelcomeSeen().catch(() => undefined); // melhor esforço: se falhar, o guia volta na próxima entrada
+    if (toPlans) setActiveSection('assinatura');
+  };
+
+  useEffect(() => {
+    if (!hasAccess) setActiveSection('assinatura');
+  }, [hasAccess]);
+
   // Ícone do signo do usuário baseado no signo solar
   const userSunSign = userData.sunSign || 'Áries';
   const UserZodiacIcon = zodiacSigns.find(z => z.name === userSunSign)?.icon || zodiacSigns[0].icon;
@@ -299,6 +328,7 @@ export const CosmosDashboard = ({ userData, onViewInterpretation, onLogout }: Co
     { id: 'mapa-numerologico', label: t('menu', 'numerologyMap'), icon: UIIcons.Hash },
     { id: 'chat', label: t('menu', 'chat'), icon: UIIcons.MessageCircle, badge: 'Mestre' },
     { id: 'assinatura', label: t('menu', 'plans'), icon: UIIcons.Star },
+    { id: 'como-usar', label: t('menu', 'howToUse'), icon: UIIcons.BookOpen },
     { id: 'biorritmos', label: t('menu', 'biorhythms'), icon: UIIcons.Activity },
     { id: 'sinastria', label: t('menu', 'synastry'), icon: UIIcons.Heart },
     { id: 'guia-2026', label: t('menu', 'guide2026'), icon: UIIcons.Calendar },
@@ -312,7 +342,8 @@ export const CosmosDashboard = ({ userData, onViewInterpretation, onLogout }: Co
     { id: 'admin-blog', label: 'Blog (aprovação)', icon: UIIcons.FileText },
     { id: 'admin-usuarios', label: 'Usuários', icon: UIIcons.Shield },
   ];
-  const sidebarItems: Array<(typeof menuItems)[number]> = isAdmin ? [...menuItems, ...adminItems] : menuItems;
+  const allItems: Array<(typeof menuItems)[number]> = isAdmin ? [...menuItems, ...adminItems] : menuItems;
+  const sidebarItems = hasAccess ? allItems : allItems.filter(item => item.id === 'assinatura' || item.id === 'como-usar');
 
   // Abas do rodapé no celular: as quatro seções mais usadas (o resto fica no «Menu»)
   const bottomNavItems = ['inicio', 'mapa-completo', 'mapa-numerologico', 'sinastria']
@@ -565,7 +596,8 @@ export const CosmosDashboard = ({ userData, onViewInterpretation, onLogout }: Co
             <button
               key={item.id}
               onClick={() => {
-                setActiveSection(item.id);
+                if (item.id === 'como-usar') setShowWelcome(true);
+                else setActiveSection(item.id);
                 setIsSidebarOpen(false); // Fechar sidebar ao clicar em um item (mobile)
               }}
               className={`dashboard-sidebar-menu-item ${activeSection === item.id ? 'active' : ''}`}
@@ -902,6 +934,7 @@ export const CosmosDashboard = ({ userData, onViewInterpretation, onLogout }: Co
       <PwaPrompts />
 
       {/* Modal de Aviso de Inatividade */}
+      {showWelcome && <WelcomeTour hasAccess={hasAccess} onFinish={finishWelcome} />}
       <InactivityWarningModal
         isOpen={showInactivityWarning}
         remainingSeconds={warningCountdown}
