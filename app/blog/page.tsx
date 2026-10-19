@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { BlogSidebar } from '@/components/blog-sidebar';
-import { fmtDate, getBlogList, imageSrc, SITE } from '@/lib/blog';
+import { fmtDate, getBlogList, imageSrc, imageSrcSet, SITE } from '@/lib/blog';
 import '@/styles/blog.css';
 
 export const dynamic = 'force-dynamic';
@@ -34,7 +34,7 @@ export default async function BlogPage() {
             <div className="blog-grid">
               {articles.map((a, i) => (
                 <Link key={a.slug} href={`/blog/${a.slug}`} className={i === 0 ? 'blog-card blog-card-featured' : 'blog-card'}>
-                  {a.image_url && <img className="blog-cover" src={imageSrc(a.image_url) ?? ''} alt={a.image_alt ?? a.title} loading={i === 0 ? 'eager' : 'lazy'} />}
+                  {a.image_url && <img className="blog-cover" src={imageSrc(a.image_url) ?? ''} srcSet={imageSrcSet(a.image_url)} sizes={i === 0 ? '(min-width: 900px) 760px, 100vw' : '(min-width: 900px) 360px, 100vw'} width={1200} height={800} alt={a.image_alt ?? a.title} loading={i === 0 ? 'eager' : 'lazy'} fetchPriority={i === 0 ? 'high' : undefined} />}
                   <div className="blog-card-body">
                     <span className="blog-meta"><span className="blog-chip">{a.category}</span>{fmtDate(a.published_at)}</span>
                     <h2>{a.title}</h2>

@@ -149,10 +149,7 @@ export default function RootLayout({
             <PwaRegister />
           </LanguageProvider>
         </ThemeProvider>
-        <Script
-          src="https://accounts.google.com/gsi/client"
-          strategy="afterInteractive"
-        />
+        {/* O script do Google Sign-In (~99 KiB) é carregado só na tela de login (auth-portal.tsx). */}
         {/* Google Analytics (opcional) - Configure NEXT_PUBLIC_GA_ID no .env.local */}
         {process.env.NEXT_PUBLIC_GA_ID && (
           <>

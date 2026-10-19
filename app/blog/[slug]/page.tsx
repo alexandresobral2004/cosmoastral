@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { absoluteImage, fmtDate, getBlogArticle, imageSrc, SITE } from '@/lib/blog';
+import { absoluteImage, fmtDate, getBlogArticle, imageSrc, imageSrcSet, SITE } from '@/lib/blog';
 import { BlogSidebar } from '@/components/blog-sidebar';
 import { ShareButtons } from '@/components/share-buttons';
 import '@/styles/blog.css';
@@ -56,7 +56,7 @@ export default async function ArticlePage({ params }: Props) {
           <p className="blog-meta"><span className="blog-chip">{a.category}</span>{fmtDate(a.published_at)} · Equipe CosmoAstral</p>
           <h1>{a.title}</h1>
         </header>
-        {a.image_url && <img className="blog-cover" src={imageSrc(a.image_url) ?? ''} alt={a.image_alt ?? a.title} />}
+        {a.image_url && <img className="blog-cover" src={imageSrc(a.image_url) ?? ''} srcSet={imageSrcSet(a.image_url)} sizes="(min-width: 900px) 760px, 100vw" width={1200} height={800} alt={a.image_alt ?? a.title} fetchPriority="high" />}
         <ShareButtons url={url} title={a.title} text={a.description} />
         <p className="blog-summary">{a.summary}</p>
         {a.sections.map((s) => (

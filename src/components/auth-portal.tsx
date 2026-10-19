@@ -757,6 +757,14 @@ export const AuthPortal = ({ onAuthSuccess, onNeedsBirthData, onGoogleNeedsOnboa
       }
     };
 
+    // O script do Google não vem mais no layout: entra aqui, só na tela de login.
+    if (!document.querySelector('script[src="https://accounts.google.com/gsi/client"]')) {
+      const gsi = document.createElement('script');
+      gsi.src = 'https://accounts.google.com/gsi/client';
+      gsi.async = true;
+      document.head.appendChild(gsi);
+    }
+
     // Tentar inicializar imediatamente
     initGoogleAuth();
 

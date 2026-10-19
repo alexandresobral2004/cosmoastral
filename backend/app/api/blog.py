@@ -1,9 +1,11 @@
 """Blog: leitura pública dos artigos publicados e painel do administrador (aprovar, despublicar, capa)."""
 from datetime import datetime, timezone
+import io
 import threading
 from typing import Any, Dict, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Response
+from PIL import Image
 from sqlalchemy.orm import Session
 
 from app.api.dependencies import is_admin, require_admin, require_user, require_account
@@ -34,14 +36,35 @@ def list_published(db: Session = Depends(get_db), limit: int = 30, offset: int =
     return {"articles": [_card(a) for a in rows]}
 
 
+_IMAGE_WIDTHS = (480, 720, 1200)  # larguras do srcset; qualquer outro valor cai na próxima maior
+
+
+def _resized(data: bytes, width: int) -> bytes:
+    """Reduz a capa para a largura pedida (WebP). Se a imagem já é menor ou não abre, devolve o original."""
+    try:
+        with Image.open(io.BytesIO(data)) as img:
+            if img.width <= width:
+                return data
+            out = io.BytesIO()
+            img.resize((width, round(img.height * width / img.width)), Image.LANCZOS).save(out, "WEBP", quality=78, method=6)
+            return out.getvalue()
+    except Exception:
+        return data
+
+
 @router.get("/public/blog/img/{image_id}")
-def get_image(image_id: int, db: Session = Depends(get_db)):
-    """Só serve capa de artigo publicado: rascunhos não vazam pela URL da imagem."""
+def get_image(image_id: int, w: Optional[int] = None, db: Session = Depends(get_db)):
+    """Só serve capa de artigo publicado: rascunhos não vazam pela URL da imagem. `w` pede a versão menor (srcset)."""
     published = (db.query(BlogArticle.id).filter(BlogArticle.image_id == image_id, BlogArticle.status == "PUBLICADO").first())
     image = db.query(BlogImage).get(image_id) if published else None
     if not image:
         raise HTTPException(status_code=404, detail="Imagem não encontrada.")
-    return Response(content=image.data, media_type="image/webp", headers={"Cache-Control": "public, max-age=86400"})
+    data = image.data
+    if w:
+        data = _resized(data, next((s for s in _IMAGE_WIDTHS if s >= w), _IMAGE_WIDTHS[-1]))
+    # Cada capa gera uma linha nova em blog_images (id nunca é reaproveitado), então o cache pode ser longo.
+    return Response(content=data, media_type="image/webp",
+                    headers={"Cache-Control": "public, max-age=2592000, immutable"})
 
 
 @router.get("/public/blog/{slug}")

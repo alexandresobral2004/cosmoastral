@@ -130,6 +130,8 @@ def test_admin_aprova_e_so_entao_o_publico_e_a_imagem_aparecem(db, monkeypatch):
     assert client.get(f"/api/public/blog/{art.slug}").json()["sections"]
     img = client.get(f"/api/public/blog/img/{art.image_id}")
     assert img.status_code == 200 and img.headers["content-type"] == "image/webp"
+    assert "immutable" in img.headers["cache-control"]
+    assert client.get(f"/api/public/blog/img/{art.image_id}?w=480").status_code == 200
 
     assert client.post(f"/api/admin/blog/{art.id}/unpublish", headers=admin).json()["status"] == "DESPUBLICADO"
     assert client.get(f"/api/public/blog/{art.slug}").status_code == 404
@@ -153,3 +155,13 @@ def test_admin_status_diz_se_mostra_o_menu(db, monkeypatch):
     assert client.get("/api/admin/status").status_code == 401
     assert client.get("/api/admin/status", headers=auth(db, "leitor@example.com")).json() == {"is_admin": False}
     assert client.get("/api/admin/status", headers=auth(db, "boss@example.com")).json() == {"is_admin": True}
+
+
+def test_capa_e_reduzida_para_a_largura_pedida_e_nunca_ampliada():
+    from app.api.blog import _resized
+    buf = io.BytesIO()
+    Image.new("RGB", (1200, 800), "navy").save(buf, "WEBP")
+    original = buf.getvalue()
+    assert Image.open(io.BytesIO(_resized(original, 480))).size == (480, 320)
+    assert _resized(original, 1200) == original  # já está na largura: não recomprime
+    assert _resized(b"nao e imagem", 480) == b"nao e imagem"

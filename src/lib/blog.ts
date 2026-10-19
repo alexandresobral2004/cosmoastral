@@ -16,6 +16,9 @@ const PUBLIC_API = process.env.NEXT_PUBLIC_API_URL || '';
 const API = process.env.BACKEND_URL?.replace(/\/$/, '') || PUBLIC_API || 'http://localhost:8000';
 
 export const imageSrc = (url: string | null): string | null => (url ? `${PUBLIC_API}${url}` : null);
+/** Versões menores da capa (480/720/1200 px) para o atributo srcset. */
+export const imageSrcSet = (url: string | null): string | undefined =>
+  url ? [480, 720, 1200].map((w) => `${PUBLIC_API}${url}?w=${w} ${w}w`).join(', ') : undefined;
 /** Endereço absoluto da imagem, para Open Graph e dados estruturados. */
 export const absoluteImage = (url: string | null): string | null => (url ? `${PUBLIC_API || SITE}${url}` : null);
 
