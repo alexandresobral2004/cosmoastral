@@ -10,6 +10,8 @@ const FILTERS: Array<{ id: AdminUserFilter; label: string }> = [
   { id: '', label: 'Todos' }, { id: 'admin', label: 'Administradores' }, { id: 'premium', label: 'Premium' }, { id: 'inativo', label: 'Inativos' },
 ];
 
+const PLAN_NAMES: Record<string, string> = { free: 'Gratuito', essencial: 'Essencial', completo: 'Completo', mestre: 'Mestre' };
+
 const dateBr = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('pt-BR') : '—');
 const dateTimeBr = (iso: string | null) =>
   iso ? new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : 'sem registro';
@@ -102,7 +104,8 @@ export const AdminUsersSection = () => {
               <span className="adm-user-email">{u.email}</span>
               <span className="adm-meta">Cadastro em {dateBr(u.created_at)} · Último login: {dateTimeBr(u.last_login_at)}</span>
               <span className="adm-meta">
-                Plano {u.plan_name} · IA no mês: {u.ia_mes}/{u.ia_limite} (total {u.ia_total})
+                Plano {u.plan_name}
+                {u.plan_granted ? ` (assinatura: ${PLAN_NAMES[u.plan_paid] ?? u.plan_paid}, liberado pelo admin: ${PLAN_NAMES[u.plan_granted] ?? u.plan_granted})` : ''} · IA no mês: {u.ia_mes}/{u.ia_limite} (total {u.ia_total})
                 {u.chat_limite > 0 || u.chat_total > 0 ? ` · Chat no mês: ${u.chat_mes}/${u.chat_limite} (total ${u.chat_total})` : ''}
               </span>
               <span className="adm-chips">
@@ -122,6 +125,18 @@ export const AdminUsersSection = () => {
                 onClick={() => patch(u, { is_premium: !u.is_premium }, u.is_premium ? 'Premium removido.' : 'Agora é premium.')}>
                 {u.is_premium ? 'Remover premium' : 'Tornar premium'}
               </button>
+              <label className="adm-plan">
+                <span>Plano liberado</span>
+                <select className="adm-input" value={u.plan_granted ?? 'free'} disabled={busy || u.is_admin}
+                  title={u.is_admin ? 'Administradores já usam o plano Mestre' : 'Vale só enquanto a pessoa tiver uma assinatura paga'}
+                  onChange={(e) => patch(u, { plan_granted: e.target.value },
+                    e.target.value === 'free' ? 'Plano liberado removido.' : `Plano ${PLAN_NAMES[e.target.value]} liberado.`)}>
+                  <option value="free">Nenhum (vale a assinatura)</option>
+                  <option value="essencial">Essencial</option>
+                  <option value="completo">Completo</option>
+                  <option value="mestre">Mestre</option>
+                </select>
+              </label>
               <button className="adm-btn" disabled={busy} onClick={() => startEdit(u)}>Editar</button>
               {confirmDelete === u.id ? (
                 <span className="adm-confirm">

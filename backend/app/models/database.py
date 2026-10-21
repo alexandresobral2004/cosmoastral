@@ -38,6 +38,8 @@ class User(Base):
     plan = Column(String(20), nullable=False, default="free", server_default="free")
     # Fim do acesso pago de quem cancelou (vai até o próximo pagamento já quitado); vazio = sem prazo
     plan_until = Column(DateTime(timezone=True), nullable=True)
+    # Plano liberado pelo administrador (essencial, completo, mestre); só vale com assinatura paga. Vazio = nenhum
+    plan_granted = Column(String(20), nullable=True)
     # Último login (e-mail/senha ou Google); vazio = ainda não entrou desde que o registro existe
     last_login_at = Column(DateTime(timezone=True), nullable=True)
     welcome_seen_at = Column(DateTime(timezone=True), nullable=True)  # quando viu a tela de boas-vindas (vazio = ainda não viu)

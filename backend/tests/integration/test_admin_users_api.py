@@ -152,3 +152,30 @@ def test_login_registra_data_e_hora(db):
     assert response.status_code == 200
     db.refresh(ana)
     assert ana.last_login_at is not None
+
+
+def test_admin_fixo_usa_o_plano_mestre(db):
+    boss = make(db, BOSS)
+    row = TestClient(app).get("/api/admin/users?search=chefe", headers=head(boss)).json()["users"][0]
+    assert row["plan"] == "mestre" and row["chat_limite"] > 0
+
+
+def test_admin_libera_plano_acima_da_assinatura_e_ele_so_vale_enquanto_ela_esta_paga(db):
+    from app.api.billing import recompute_user_plan
+    boss = make(db, BOSS)
+    cliente = make(db, "assinante@usuarios.example.com", plan="essencial")
+    c, h = TestClient(app), head(boss)
+    r = c.patch(f"/api/admin/users/{cliente.id}", json={"plan_granted": "mestre"}, headers=h)
+    assert r.status_code == 200
+    assert r.json()["plan"] == "mestre" and r.json()["plan_paid"] == "essencial" and r.json()["plan_granted"] == "mestre"
+    # sem assinatura paga (cancelou, cartão falhou) o plano liberado deixa de valer, mas fica guardado
+    db.refresh(cliente)
+    recompute_user_plan(db, cliente)
+    db.commit()
+    row = c.get("/api/admin/users?search=assinante", headers=h).json()["users"][0]
+    assert row["plan"] == "free" and row["plan_paid"] == "free" and row["plan_granted"] == "mestre"
+    # "free" tira o plano liberado; plano desconhecido é recusado
+    assert c.patch(f"/api/admin/users/{cliente.id}", json={"plan_granted": "free"}, headers=h).json()["plan_granted"] is None
+    assert c.patch(f"/api/admin/users/{cliente.id}", json={"plan_granted": "ouro"}, headers=h).status_code == 400
+    # quem não é admin não libera plano
+    assert c.patch(f"/api/admin/users/{cliente.id}", json={"plan_granted": "mestre"}, headers=head(cliente)).status_code == 403

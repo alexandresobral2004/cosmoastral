@@ -44,6 +44,20 @@ describe('AdminUsersSection', () => {
     await waitFor(() => expect(api.updateAdminUser).toHaveBeenCalledWith(7, { is_premium: true }));
   });
 
+  it('libera um plano acima da assinatura e mostra os dois', async () => {
+    api.listAdminUsers.mockResolvedValue(list([user({ plan: 'mestre', plan_name: 'Mestre', plan_paid: 'essencial', plan_granted: 'mestre' })]));
+    render(<AdminUsersSection />);
+    expect(await screen.findByText(/assinatura: Essencial, liberado pelo admin: Mestre/)).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Plano liberado'), { target: { value: 'completo' } });
+    await waitFor(() => expect(api.updateAdminUser).toHaveBeenCalledWith(7, { plan_granted: 'completo' }));
+  });
+
+  it('administrador já usa o Mestre: o seletor de plano fica travado', async () => {
+    api.listAdminUsers.mockResolvedValue(list([user({ is_admin: true })]));
+    render(<AdminUsersSection />);
+    expect(await screen.findByLabelText('Plano liberado')).toBeDisabled();
+  });
+
   it('admin fixo não pode ser rebaixado nem excluído pela tela', async () => {
     api.listAdminUsers.mockResolvedValue(list([user({ is_admin: true, admin_fixed: true })]));
     render(<AdminUsersSection />);

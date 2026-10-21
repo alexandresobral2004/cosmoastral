@@ -96,7 +96,8 @@ try:
     try:
         plan_columns = [col['name'] for col in inspector.get_columns('users')]
         for column, ddl in (('plan', "VARCHAR(20) NOT NULL DEFAULT 'free'"), ('plan_until', "TIMESTAMP WITH TIME ZONE"),
-                           ('last_login_at', "TIMESTAMP WITH TIME ZONE"), ('welcome_seen_at', "TIMESTAMP WITH TIME ZONE")):
+                           ('last_login_at', "TIMESTAMP WITH TIME ZONE"), ('welcome_seen_at', "TIMESTAMP WITH TIME ZONE"),
+                           ('plan_granted', "VARCHAR(20)")):
             if column not in plan_columns:
                 print(f"[MIGRATION] Adicionando users.{column}...")
                 with engine.connect() as conn:

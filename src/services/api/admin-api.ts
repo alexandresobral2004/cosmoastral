@@ -15,6 +15,10 @@ export interface AdminUser {
   last_login_at: string | null;
   plan: string;
   plan_name: string;
+  /** plano da assinatura (free, essencial, completo, mestre) */
+  plan_paid: string;
+  /** plano liberado pelo administrador; null = nenhum */
+  plan_granted: string | null;
   /** interpretações novas de IA e mensagens de chat, no mês corrente e no total */
   ia_mes: number;
   ia_total: number;
@@ -25,7 +29,10 @@ export interface AdminUser {
 }
 
 export interface AdminUserList { users: AdminUser[]; total: number; page: number; page_size: number }
-export type AdminUserPatch = Partial<Pick<AdminUser, 'name' | 'email' | 'is_active' | 'is_admin' | 'is_premium'>>;
+export type AdminUserPatch = Partial<Pick<AdminUser, 'name' | 'email' | 'is_active' | 'is_admin' | 'is_premium'>> & {
+  /** 'free' tira o plano liberado */
+  plan_granted?: string;
+};
 export type AdminUserFilter = '' | 'admin' | 'premium' | 'inativo';
 
 export interface AdminArticleRow { id: number; slug: string; kind: string; status: string; title: string; description: string; category: string; created_at: string | null }

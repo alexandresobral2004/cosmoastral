@@ -12,7 +12,7 @@ from app.models.database import (AiCall, AiUsage, BirthChart, ChatUsage, DailyEm
                                  PushSubscription, User)
 from app.services import ai_tokens
 from app.services.chat_service import month_period
-from app.services.plans import plan_of
+from app.services.plans import PLANS, plan_of
 
 router = APIRouter()
 
@@ -25,6 +25,7 @@ class UserPatch(BaseModel):
     is_active: Optional[bool] = None
     is_admin: Optional[bool] = None
     is_premium: Optional[bool] = None
+    plan_granted: Optional[str] = None  # essencial, completo ou mestre; "free" tira o plano liberado
 
 
 def _usage(db: Session, ids: List[int]) -> dict:
@@ -49,6 +50,7 @@ def _row(u: User, usage: dict) -> dict:
         "created_at": u.created_at.isoformat() if u.created_at else None,
         "last_login_at": u.last_login_at.isoformat() if u.last_login_at else None,
         "plan": plan.id, "plan_name": plan.nome,
+        "plan_paid": u.plan or "free", "plan_granted": u.plan_granted,  # o que veio da assinatura e o liberado pelo admin
         # consumo: interpretações novas de IA e mensagens de chat; limites são os do plano efetivo
         **usage, "ia_limite": plan.geracoes_ia_mes, "chat_limite": plan.mensagens_chat_mes,
     }
@@ -105,6 +107,11 @@ def update_user(user_id: int, patch: UserPatch, db: Session = Depends(get_db), a
     for field in ("is_active", "is_admin", "is_premium"):
         if data.get(field) is not None:
             setattr(user, field, bool(data[field]))
+    if "plan_granted" in data:
+        granted = data["plan_granted"] or "free"
+        if granted not in PLANS:
+            raise HTTPException(status_code=400, detail="Plano desconhecido.")
+        user.plan_granted = None if granted == "free" else granted
     db.commit()
     db.refresh(user)
     return _row(user, _usage(db, [user.id])[user.id])

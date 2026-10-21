@@ -46,6 +46,8 @@
 .adm-chip-premium { background: #ff890422; color: #c2570c; font-weight: 700; }
 .adm-chip-off { background: #dc262622; color: #dc2626; font-weight: 700; }
 .adm-user-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.adm-plan { display: inline-flex; align-items: center; gap: 6px; font-size: 0.85rem; }
+.adm-plan .adm-input { width: auto; }
 .adm-confirm { display: inline-flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 0.9rem; }
 
 .adm-edit { display: grid; gap: 0.75rem; padding-top: 0.85rem; border-top: 1px solid var(--border); }
