@@ -13,12 +13,17 @@ import { InactivityWarningModal } from './inactivity-warning-modal';
 import { MobileBottomNav } from './mobile-bottom-nav';
 import { PwaPrompts } from './pwa/pwa-prompts';
 import { apiService } from '../services/api';
-import { AdminBlogSection } from './admin/admin-blog-section';
-import { AdminUsersSection } from './admin/admin-users-section';
-import { 
-  OverviewSection, 
-  PlanetsSection, 
-  HousesSection, 
+import { BestTimingSection } from './best-timing-section';
+import { DailyGuidanceCard } from './daily-guidance-card';
+import { DailyGuidanceWeek } from './daily-guidance-week';
+import { DailyEmailToggle } from './daily-email-toggle';
+import { DailyGuidanceCalendar } from './daily-guidance-calendar';
+
+import {
+  CompleteBirthChartSection,
+  OverviewSection,
+  PlanetsSection,
+  HousesSection,
   Guide2026Section,
   AspectsSection,
   LunarNodesSection,
@@ -27,14 +32,10 @@ import {
   SolarReturnSection,
   NumerologySection,
   ChatSection,
-  SubscriptionSection
-} from './dashboard-sections';
-import { CompleteBirthChartSection } from './complete-birth-chart-section';
-import { BestTimingSection } from './best-timing-section';
-import { DailyGuidanceCard } from './daily-guidance-card';
-import { DailyGuidanceWeek } from './daily-guidance-week';
-import { DailyEmailToggle } from './daily-email-toggle';
-import { DailyGuidanceCalendar } from './daily-guidance-calendar';
+  SubscriptionSection,
+  AdminBlogSection,
+  AdminUsersSection,
+} from './dashboard-sections/lazy';
 
 // Componente de Menu de Configurações
 // O botão Sair fica só no menu lateral (dashboard-sidebar-footer)

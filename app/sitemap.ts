@@ -16,6 +16,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const articles = await getBlogList()
   const baseUrl = 'https://www.cosmoastral.com.br'
   const currentDate = new Date()
+  const published = articles.map((a) => a.published_at).filter(Boolean).map((d) => new Date(d as string).getTime())
+  const latestArticle = published.length ? new Date(Math.max(...published)) : undefined
 
   return [
     {
@@ -38,17 +40,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
     {
       url: `${baseUrl}/lua/fases`,
-      lastModified: currentDate,
       changeFrequency: 'weekly',
       priority: 0.7,
     },
+    // Páginas de conteúdo fixo vão sem lastModified: data inventada faz o Google ignorar o campo no site todo
     ...MOON_SIGNS.map((s) => ({
       url: `${baseUrl}/lua/lua-em-${s.slug}`,
-      lastModified: currentDate,
       changeFrequency: 'weekly' as const,
       priority: 0.6,
     })),
-    { url: `${baseUrl}/blog`, lastModified: currentDate, changeFrequency: 'weekly', priority: 0.7 },
+    { url: `${baseUrl}/blog`, lastModified: latestArticle ?? currentDate, changeFrequency: 'weekly', priority: 0.7 },
+    { url: `${baseUrl}/blog/mapa-astral-gratis`, changeFrequency: 'monthly', priority: 0.9 },
+    { url: `${baseUrl}/blog/numerologia-gratis`, changeFrequency: 'monthly', priority: 0.8 },
     ...(Object.keys(PERIODOS) as Periodo[]).flatMap((p) => [
       { url: `${baseUrl}/blog/horoscopo/${p}`, lastModified: currentDate, changeFrequency: 'daily' as const, priority: 0.8 },
       ...SIGNOS.map((s) => ({ url: `${baseUrl}/blog/horoscopo/${p}/${s.slug}`, lastModified: currentDate,
@@ -60,18 +63,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'monthly' as const,
       priority: 0.6,
     })),
-    { url: `${baseUrl}/guia-astrologia`, lastModified: currentDate, changeFrequency: 'monthly', priority: 0.7 },
+    { url: `${baseUrl}/guia-astrologia`, changeFrequency: 'monthly', priority: 0.7 },
     ...listSlugs().map((slug) => ({
       url: `${baseUrl}/guia-astrologia/${slug}`,
-      lastModified: currentDate,
       changeFrequency: 'monthly' as const,
       priority: 0.5,
     })),
-    {
-      url: `${baseUrl}/interpretation`,
-      lastModified: currentDate,
-      changeFrequency: 'weekly',
-      priority: 0.8,
-    },
   ]
 }

@@ -1,7 +1,7 @@
 User-agent: *
 Allow: /
-Disallow: /dashboard
-Disallow: /login
-Disallow: /onboarding
+# Login, cadastro, painel e interpretações têm meta noindex; ficam rastreáveis para o Google ler a tag.
+# A API não tem páginas para indexar.
+Disallow: /api/
 
 Sitemap: https://www.cosmoastral.com.br/sitemap.xml

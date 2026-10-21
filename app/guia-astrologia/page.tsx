@@ -3,15 +3,16 @@ import Link from 'next/link';
 import { AVISO, INDICE, SITE } from '@/lib/guia-astrologia';
 import '@/styles/ceu-de-hoje.css';
 import '@/styles/guia-astrologia.css';
+import { DEFAULT_OG_IMAGES } from '@/lib/seo';
 
-const TITLE = 'Guia de astrologia: ascendente, casas e planetas em linguagem simples';
+const TITLE = 'Guia de astrologia: ascendente, casas e planetas';
 const DESCRIPTION = 'Entenda o seu ascendente, as 12 casas e o que cada planeta significa em cada casa, com resumos em português e as fontes citadas.';
 
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: `${SITE}/guia-astrologia` },
-  openGraph: { title: TITLE, description: DESCRIPTION, url: `${SITE}/guia-astrologia`, type: 'website', locale: 'pt_BR' },
+  openGraph: { images: DEFAULT_OG_IMAGES, title: TITLE, description: DESCRIPTION, url: `${SITE}/guia-astrologia`, type: 'website', locale: 'pt_BR' },
 };
 
 export default function GuiaAstrologiaIndice() {

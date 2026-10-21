@@ -9,9 +9,8 @@ export const metadata: Metadata = {
     description: 'Descubra interpretações detalhadas dos planetas em seu mapa astral.',
     url: 'https://www.cosmoastral.com.br/interpretation',
   },
-  alternates: {
-    canonical: 'https://www.cosmoastral.com.br/interpretation',
-  },
+  // Área logada: a interpretação depende do mapa de quem entrou
+  robots: { index: false, follow: false },
 };
 
 export default function InterpretationLayout({

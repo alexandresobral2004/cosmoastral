@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     default: 'Astrologia Online Grátis - Mapa Astral Completo e Interpretações | CosmoAstral',
     template: '%s | CosmoAstral',
   },
-  description: 'Astrologia gratuita e profissional. Calcule seu mapa astral completo grátis, descubra seu mapa natal com interpretações detalhadas de planetas, signos e casas. Receba conselhos diários baseados em trânsitos planetários. Revolução Solar, Sinastria, Numerologia e muito mais. A melhor plataforma de astrologia online do Brasil.',
+  description: 'Calcule grátis seu mapa astral completo, com interpretações de planetas, signos e casas, revolução solar, sinastria, numerologia e o céu de cada dia.',
   keywords: [
     'astrologia',
     'astrologia online',
@@ -66,23 +66,20 @@ export const metadata: Metadata = {
     siteName: 'CosmoAstral',
     title: 'Astrologia Online Grátis - Mapa Astral Completo | CosmoAstral',
     description: 'Plataforma completa de astrologia online gratuita. Calcule seu mapa astral grátis, descubra interpretações detalhadas de planetas, signos e casas. Revolução Solar, Sinastria, Numerologia. Conselhos diários baseados em trânsitos planetários.',
-    images: [
-      {
-        url: 'https://www.cosmoastral.com.br/og-image.jpg',
-        width: 1200,
-        height: 630,
-        alt: 'CosmoAstral - Astrologia Online',
-      },
-    ],
+    // A imagem vem de app/opengraph-image.tsx (vale para todas as páginas sem imagem própria)
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Astrologia Online Grátis - Mapa Astral Completo',
     description: 'Plataforma completa de astrologia online. Calcule seu mapa astral, receba interpretações detalhadas e conselhos diários baseados em trânsitos planetários.',
-    images: ['https://www.cosmoastral.com.br/twitter-image.jpg'],
   },
-  alternates: {
-    canonical: 'https://www.cosmoastral.com.br/',
+  // Sem canonical aqui: cada página define o seu; herdar o da home faria o Google descartar a página
+  icons: {
+    icon: [
+      { url: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { url: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+    ],
+    apple: '/icons/apple-touch-icon.png',
   },
   metadataBase: new URL('https://www.cosmoastral.com.br'),
 };
@@ -95,14 +92,12 @@ export default function RootLayout({
   return (
     <html lang="pt-BR" suppressHydrationWarning>
       <head>
-        <link rel="icon" type="image/svg+xml" href="/vite.svg" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
         <meta name="theme-color" content="#1a1a2e" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
         <meta name="apple-mobile-web-app-title" content="CosmoAstral" />
         <meta name="mobile-web-app-capable" content="yes" />
-        <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
         
         {/* Schema.org Structured Data */}
         <script
@@ -110,6 +105,23 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{
             __html: JSON.stringify({
               '@context': 'https://schema.org',
+              '@graph': [
+                {
+                  '@type': 'Organization',
+                  '@id': 'https://www.cosmoastral.com.br/#organization',
+                  name: 'CosmoAstral',
+                  url: 'https://www.cosmoastral.com.br',
+                  logo: 'https://www.cosmoastral.com.br/icons/icon-512.png',
+                },
+                {
+                  '@type': 'WebSite',
+                  '@id': 'https://www.cosmoastral.com.br/#website',
+                  name: 'CosmoAstral',
+                  url: 'https://www.cosmoastral.com.br',
+                  inLanguage: 'pt-BR',
+                  publisher: { '@id': 'https://www.cosmoastral.com.br/#organization' },
+                },
+                {
               '@type': 'WebApplication',
               name: 'CosmoAstral - Astrologia Online',
               alternateName: 'CosmoAstral',
@@ -135,6 +147,8 @@ export default function RootLayout({
                 'Sinastria e compatibilidade',
                 'Numerologia',
                 'Trânsitos futuros',
+              ],
+                },
               ],
             }),
           }}

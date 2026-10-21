@@ -5,6 +5,7 @@ import { NUMERO_FAQ, PERSONAL_NUMBER } from '@/content/numero-do-dia';
 import { UNIVERSAL_DAY } from '@/content/ceu-de-hoje';
 import { universalDay, parseYMD } from '@/utils/numerology-cycles';
 import '@/styles/ceu-de-hoje.css';
+import { DEFAULT_OG_IMAGES } from '@/lib/seo';
 
 // A data muda todo dia: renderiza a cada pedido (no fuso de Brasília).
 export const dynamic = 'force-dynamic';
@@ -27,7 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title,
     description,
     alternates: { canonical: `${SITE}/numerologia/numero-do-dia` },
-    openGraph: { title, description, url: `${SITE}/numerologia/numero-do-dia`, type: 'article', locale: 'pt_BR' },
+    openGraph: { images: DEFAULT_OG_IMAGES, title, description, url: `${SITE}/numerologia/numero-do-dia`, type: 'article', locale: 'pt_BR' },
   };
 }
 

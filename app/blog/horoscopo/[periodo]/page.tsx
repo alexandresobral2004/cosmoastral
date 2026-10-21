@@ -5,6 +5,7 @@ import { BlogSidebar } from '@/components/blog-sidebar';
 import { HoroscopeTabs } from '@/components/horoscope-tabs';
 import { ehPeriodo, getHoroscopoLista, PERIODOS, SIGNOS, urlHoroscopo } from '@/lib/horoscope';
 import '@/styles/blog.css';
+import { DEFAULT_OG_IMAGES } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,7 +15,7 @@ export function generateMetadata({ params }: { params: { periodo: string } }): M
   return {
     title: `${p.titulo}: os 12 signos`, description: p.descricao,
     alternates: { canonical: urlHoroscopo(params.periodo) },
-    openGraph: { title: p.titulo, description: p.descricao, url: urlHoroscopo(params.periodo), type: 'website', locale: 'pt_BR' },
+    openGraph: { images: DEFAULT_OG_IMAGES, title: p.titulo, description: p.descricao, url: urlHoroscopo(params.periodo), type: 'website', locale: 'pt_BR' },
   };
 }
 

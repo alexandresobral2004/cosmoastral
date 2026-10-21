@@ -4,6 +4,7 @@ import {
   ASPECT_MEANING, FAQ, MOON_PHASE, MOON_SIGN, PLANET_ROLE, UNIVERSAL_DAY,
 } from '@/content/ceu-de-hoje';
 import '@/styles/ceu-de-hoje.css';
+import { DEFAULT_OG_IMAGES } from '@/lib/seo';
 
 // Renderizada no servidor a cada pedido; o dado do céu fica em cache por 30 minutos.
 export const dynamic = 'force-dynamic';
@@ -51,13 +52,13 @@ export async function generateMetadata(): Promise<Metadata> {
     ? `Céu de hoje ${shortDate(sky.date)}: ${sky.moon.phase ?? 'Lua'} em ${sky.moon.sign ?? ''}`.trim()
     : 'Céu de hoje: Lua, planetas e aspectos';
   const description = sky
-    ? `Veja as posições dos planetas, a fase da Lua, a Lua fora de curso, os aspectos e o número do dia ${longDate(sky.date)}. Calculado com efemérides astronômicas.`
+    ? `Planetas, fase da Lua, Lua fora de curso, aspectos e número do dia ${longDate(sky.date)}, calculados com efemérides astronômicas.`
     : 'Posições dos planetas, fase da Lua, Lua fora de curso, aspectos e número do dia, atualizados todos os dias.';
   return {
     title,
     description,
     alternates: { canonical: `${SITE}/ceu-de-hoje` },
-    openGraph: { title, description, url: `${SITE}/ceu-de-hoje`, type: 'article', locale: 'pt_BR' },
+    openGraph: { images: DEFAULT_OG_IMAGES, title, description, url: `${SITE}/ceu-de-hoje`, type: 'article', locale: 'pt_BR' },
   };
 }
 

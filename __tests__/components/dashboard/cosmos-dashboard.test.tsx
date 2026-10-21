@@ -17,8 +17,13 @@ jest.mock('@/services/api', () => ({
   },
 }));
 
-// Mock dos componentes de seções do dashboard
-jest.mock('@/components/dashboard-sections', () => ({
+// Seções sob demanda: no teste viram componentes síncronos (o admin usa o componente real)
+jest.mock('@/components/dashboard-sections/lazy', () => ({
+  CompleteBirthChartSection: ({ userData, onBack }: any) => (
+    <div data-testid="complete-birth-chart-section">Complete Birth Chart Section</div>
+  ),
+  AdminBlogSection: jest.requireActual('@/components/admin/admin-blog-section').AdminBlogSection,
+  AdminUsersSection: jest.requireActual('@/components/admin/admin-users-section').AdminUsersSection,
   SubscriptionSection: () => <div data-testid="subscription-section" />,
   OverviewSection: ({ userData, onBack }: any) => (
     <div data-testid="overview-section">Overview Section</div>
@@ -55,12 +60,6 @@ jest.mock('@/components/dashboard-sections', () => ({
   ),
 }));
 
-// Mock do CompleteBirthChartSection
-jest.mock('@/components/complete-birth-chart-section', () => ({
-  CompleteBirthChartSection: ({ userData, onBack }: any) => (
-    <div data-testid="complete-birth-chart-section">Complete Birth Chart Section</div>
-  ),
-}));
 
 // Mock dos cartões de orientação diária (têm testes próprios em daily-guidance.test.tsx)
 jest.mock('@/components/daily-guidance-card', () => ({

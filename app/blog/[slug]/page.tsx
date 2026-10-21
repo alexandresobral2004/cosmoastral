@@ -5,6 +5,7 @@ import { absoluteImage, fmtDate, getBlogArticle, imageSrc, imageSrcSet, SITE } f
 import { BlogSidebar } from '@/components/blog-sidebar';
 import { ShareButtons } from '@/components/share-buttons';
 import '@/styles/blog.css';
+import { DEFAULT_OG_IMAGES } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,7 +21,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     alternates: { canonical: url },
     openGraph: { title: a.title, description: a.description, url, type: 'article', locale: 'pt_BR',
       publishedTime: a.published_at ?? undefined, siteName: 'CosmoAstral',
-      images: a.image_url ? [{ url: absoluteImage(a.image_url) as string, alt: a.image_alt ?? a.title }] : undefined },
+      images: a.image_url ? [{ url: absoluteImage(a.image_url) as string, alt: a.image_alt ?? a.title }] : DEFAULT_OG_IMAGES },
     twitter: { card: a.image_url ? 'summary_large_image' : 'summary', title: a.title, description: a.description,
       images: a.image_url ? [absoluteImage(a.image_url) as string] : undefined },
   };

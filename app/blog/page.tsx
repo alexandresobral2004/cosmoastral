@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { BlogSidebar } from '@/components/blog-sidebar';
 import { fmtDate, getBlogList, imageSrc, imageSrcSet, SITE } from '@/lib/blog';
 import '@/styles/blog.css';
+import { DEFAULT_OG_IMAGES } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
 
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
   title: 'Blog de astrologia e numerologia',
   description: 'Artigos sobre o céu da semana, a Lua, os trânsitos, o mapa astral e a numerologia, com cálculos reais e fontes de referência.',
   alternates: { canonical: `${SITE}/blog` },
-  openGraph: { title: 'Blog CosmoAstral', url: `${SITE}/blog`, type: 'website', locale: 'pt_BR' },
+  openGraph: { images: DEFAULT_OG_IMAGES, title: 'Blog CosmoAstral', description: 'Artigos sobre o céu da semana, a Lua, os trânsitos, o mapa astral e a numerologia.', url: `${SITE}/blog`, type: 'website', locale: 'pt_BR' },
 };
 
 // \uFE0E força o símbolo em texto (dourado, via CSS) em vez do emoji colorido do sistema

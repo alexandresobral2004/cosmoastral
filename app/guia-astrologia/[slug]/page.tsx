@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { AVISO, SITE, getGuia, listSlugs } from '@/lib/guia-astrologia';
 import '@/styles/ceu-de-hoje.css';
 import '@/styles/guia-astrologia.css';
+import { DEFAULT_OG_IMAGES } from '@/lib/seo';
 
 export const dynamicParams = false;
 
@@ -18,10 +19,11 @@ export function generateMetadata({ params }: Props): Metadata {
   if (!g) return { title: 'Página não encontrada', robots: { index: false } };
   const url = `${SITE}/guia-astrologia/${g.slug}`;
   return {
-    title: g.titulo,
+    // O Google corta títulos perto de 60 caracteres: nos longos, o nome da marca sai
+    title: g.titulo.length > 46 ? { absolute: g.titulo } : g.titulo,
     description: g.descricao,
     alternates: { canonical: url },
-    openGraph: { title: g.titulo, description: g.descricao, url, type: 'article', locale: 'pt_BR' },
+    openGraph: { images: DEFAULT_OG_IMAGES, title: g.titulo, description: g.descricao, url, type: 'article', locale: 'pt_BR' },
   };
 }
 

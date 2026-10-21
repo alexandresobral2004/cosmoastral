@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { LUA_FAQ, MOON_SIGNS, PHASE_GUIDE } from '@/content/lua';
 import { fmtInstant, getMoonCalendar } from '@/lib/moon-calendar';
 import '@/styles/ceu-de-hoje.css';
+import { DEFAULT_OG_IMAGES } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const title = next ? `Fases da Lua: próxima é ${next.phase} (${next.at.slice(8, 10)}/${next.at.slice(5, 7)})` : 'Fases da Lua: calendário e significados';
   const description = 'Calendário das próximas fases da Lua em horário de Brasília (Nova, Quarto Crescente, Cheia e Quarto Minguante) e o que cada fase significa.';
   return { title, description, alternates: { canonical: `${SITE}/lua/fases` },
-    openGraph: { title, description, url: `${SITE}/lua/fases`, type: 'article', locale: 'pt_BR' } };
+    openGraph: { images: DEFAULT_OG_IMAGES, title, description, url: `${SITE}/lua/fases`, type: 'article', locale: 'pt_BR' } };
 }
 
 export default async function FasesPage() {

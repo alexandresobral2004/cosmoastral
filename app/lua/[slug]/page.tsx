@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { LUA_FAQ, MOON_SIGNS, signBySlug } from '@/content/lua';
 import { fmtInstant, getMoonCalendar } from '@/lib/moon-calendar';
 import '@/styles/ceu-de-hoje.css';
+import { DEFAULT_OG_IMAGES } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,7 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const title = `Lua em ${sign.name}: significado e próximas datas`;
   const description = `O que a Lua em ${sign.name} significa no dia a dia (emoções, trabalho e relações) e as próximas datas em que ela passa por ${sign.name}, em horário de Brasília.`;
   const url = `${SITE}/lua/${params.slug}`;
-  return { title, description, alternates: { canonical: url }, openGraph: { title, description, url, type: 'article', locale: 'pt_BR' } };
+  return { title, description, alternates: { canonical: url }, openGraph: { images: DEFAULT_OG_IMAGES, title, description, url, type: 'article', locale: 'pt_BR' } };
 }
 
 export default async function LuaEmSignoPage({ params }: Props) {

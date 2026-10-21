@@ -5,10 +5,17 @@ import { BlogSidebar } from '@/components/blog-sidebar';
 import { HoroscopeTabs } from '@/components/horoscope-tabs';
 import { ehPeriodo, getHoroscopoSigno, PERIODOS, signoPorSlug, SIGNOS, urlHoroscopo } from '@/lib/horoscope';
 import '@/styles/blog.css';
+import { DEFAULT_OG_IMAGES } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
 
 type Props = { params: { periodo: string; signo: string } };
+
+const fitDescription = (text: string, max = 155) => {
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max - 1);
+  return `${cut.slice(0, cut.lastIndexOf(' '))}…`;
+};
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const signo = signoPorSlug(params.signo);
@@ -16,10 +23,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = PERIODOS[params.periodo];
   const h = await getHoroscopoSigno(params.periodo, params.signo);
   const title = `${p.titulo} de ${signo.nome}`;
-  const description = h?.summary.slice(0, 155) ?? p.descricao;
+  // Resumo curto demais vira snippet pobre: completa com a descrição do período, até ~155 caracteres
+  const description = h ? fitDescription(h.summary.length < 110 ? `${h.summary} ${p.descricao}` : h.summary) : p.descricao;
   const url = urlHoroscopo(params.periodo, params.signo);
   return { title, description, alternates: { canonical: url }, robots: h ? undefined : { index: false },
-    openGraph: { title, description, url, type: 'article', locale: 'pt_BR' } };
+    openGraph: { images: DEFAULT_OG_IMAGES, title, description, url, type: 'article', locale: 'pt_BR' } };
 }
 
 export default async function HoroscopoSignoPage({ params }: Props) {
