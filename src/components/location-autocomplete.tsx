@@ -88,16 +88,20 @@ export const LocationAutocomplete = ({
   const [isOpen, setIsOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  // Textos que vieram de uma seleção: não disparam nova busca (antes a lista reabria e
+  // a pessoa achava que precisava escolher a cidade de novo). O valor inicial (local já salvo) também.
+  const selectedTexts = useRef<Set<string>>(new Set(value ? [value] : []));
 
   useEffect(() => {
     setQuery(value);
   }, [value]);
 
   useEffect(() => {
-    if (query.trim().length < 3) {
+    if (query.trim().length < 3 || selectedTexts.current.has(query)) {
       setSuggestions([]);
       setIsOpen(false);
+      setIsLoading(false);
       return;
     }
 
@@ -126,7 +130,7 @@ export const LocationAutocomplete = ({
       } finally {
         setIsLoading(false);
       }
-    }, 400);
+    }, 350);
 
     return () => {
       clearTimeout(timeout);
@@ -135,13 +139,17 @@ export const LocationAutocomplete = ({
   }, [query]);
 
   useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
+    const handleClickOutside = (event: MouseEvent | TouchEvent) => {
       if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
         setIsOpen(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    document.addEventListener('touchstart', handleClickOutside, { passive: true });
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('touchstart', handleClickOutside);
+    };
   }, []);
 
   const handleSelect = (suggestion: Suggestion) => {
@@ -157,34 +165,61 @@ export const LocationAutocomplete = ({
       lon: Number(suggestion.lon),
     };
     
-    // Atualizar o campo com o nome curto
+    selectedTexts.current = new Set([shortName, suggestion.display_name]);
     setQuery(shortName);
     onChange(shortName);
     onSelect(selection);
     setSuggestions([]);
     setIsOpen(false);
+    // Fecha o teclado do celular: a escolha está feita
+    inputRef.current?.blur();
+  };
+
+  // No celular o teclado cobre a lista: traz o campo para o meio da tela
+  const handleFocus = () => {
+    setTimeout(() => {
+      containerRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }, 300);
   };
 
   return (
     <div className="relative" ref={containerRef}>
-      <div ref={inputRef}>
-        <AstroInput
-          label={label}
-          placeholder={placeholder}
-          value={query}
-          onChange={(e) => {
-            setQuery(e.target.value);
-            onChange(e.target.value);
-          }}
-          autoComplete="off"
-          error={error}
-        />
-      </div>
+      <AstroInput
+        ref={inputRef}
+        label={label}
+        placeholder={placeholder}
+        value={query}
+        onChange={(e) => {
+          selectedTexts.current.clear();
+          setQuery(e.target.value);
+          onChange(e.target.value);
+        }}
+        onFocus={handleFocus}
+        onKeyDown={(e) => {
+          // "Ir"/Enter no teclado do celular escolhe a primeira sugestão, sem enviar o formulário
+          if (e.key === 'Enter' && isOpen && suggestions.length > 0) {
+            e.preventDefault();
+            handleSelect(suggestions[0]);
+          }
+        }}
+        autoComplete="off"
+        autoCorrect="off"
+        autoCapitalize="words"
+        spellCheck={false}
+        enterKeyHint="search"
+        error={error}
+      />
+      {isLoading && !isOpen && (
+        <p className="mt-1 flex items-center gap-2 text-xs text-secondary" aria-live="polite">
+          <UIIcons.Loader className="w-3 h-3 animate-spin" />
+          Buscando lugares...
+        </p>
+      )}
       
       {/* Dropdown de sugestões - posicionado com z-index alto */}
       {isOpen && suggestions.length > 0 && (
         <div 
-          className="absolute left-0 right-0 mt-1 bg-card border border-border rounded-xl shadow-2xl overflow-hidden max-h-48 overflow-y-auto"
+          className="absolute left-0 right-0 mt-1 bg-card border border-border rounded-xl shadow-2xl overflow-hidden max-h-64 overflow-y-auto overscroll-contain"
           style={{ 
             zIndex: 9999,
             top: '100%',
@@ -201,7 +236,9 @@ export const LocationAutocomplete = ({
             return (
               <button
                 key={`${suggestion.lat}-${suggestion.lon}-${index}`}
-                className="w-full text-left px-4 py-3 hover:bg-primary/10 focus:bg-primary/10 transition-colors border-b border-border/50 last:border-b-0"
+                className="w-full min-h-[48px] text-left px-4 py-3 hover:bg-primary/10 focus:bg-primary/10 transition-colors border-b border-border/50 last:border-b-0"
+                // pointerdown evita que o toque feche a lista antes do clique no celular
+                onPointerDown={(e) => e.preventDefault()}
                 onClick={() => handleSelect(suggestion)}
                 type="button"
               >

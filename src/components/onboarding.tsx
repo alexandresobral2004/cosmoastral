@@ -6,6 +6,7 @@ import { AstroInput } from './astro-input';
 import { AstroCard } from './astro-card';
 import { UIIcons } from './ui-icons';
 import { LocationAutocomplete, LocationSelection } from './location-autocomplete';
+import { BirthTimeField } from './birth-time-field';
 import { toast } from 'sonner';
 
 interface OnboardingProps {
@@ -97,6 +98,7 @@ export const Onboarding = ({ onComplete, initialEmail, initialName, initialPassw
   const [birthDate, setBirthDate] = useState<Date>();
   const [birthDateInput, setBirthDateInput] = useState('');
   const [birthTime, setBirthTime] = useState('');
+  const [birthTimeUnknown, setBirthTimeUnknown] = useState(false);
   const [birthPlace, setBirthPlace] = useState('');
   const [birthCoordinates, setBirthCoordinates] = useState<{ latitude: number; longitude: number } | null>(null);
   const [showTimeHelp, setShowTimeHelp] = useState(false);
@@ -576,11 +578,12 @@ export const Onboarding = ({ onComplete, initialEmail, initialName, initialPassw
                 <h1 className="text-accent">E a hora em que você nasceu?</h1>
                 <p className="text-secondary">A hora exata é importante para calcular o ascendente.</p>
               </div>
-              <AstroInput
+              <BirthTimeField
                 label="Hora de Nascimento"
-                type="time"
                 value={birthTime}
-                onChange={(e) => setBirthTime(e.target.value)}
+                onChange={setBirthTime}
+                unknown={birthTimeUnknown}
+                onUnknownChange={setBirthTimeUnknown}
                 autoFocus
               />
               <button
@@ -620,7 +623,7 @@ export const Onboarding = ({ onComplete, initialEmail, initialName, initialPassw
                     setBirthCoordinates(null);
                   }}
                   onSelect={(selection: LocationSelection) => {
-                    setBirthPlace(selection.displayName);
+                    setBirthPlace(selection.shortName || selection.displayName);
                     setBirthCoordinates({
                       latitude: selection.lat,
                       longitude: selection.lon,

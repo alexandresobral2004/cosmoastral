@@ -1,20 +1,19 @@
 'use client';
 
 import React, { useState, useCallback, useEffect, useRef } from 'react';
-import { createPortal } from 'react-dom';
 import { AstroButton } from './astro-button';
 import { AstroInput } from './astro-input';
 import { AstroCard } from './astro-card';
 import { UIIcons } from './ui-icons';
 import { AuthLoader } from './auth-loader';
 import { LocationAutocomplete, LocationSelection } from './location-autocomplete';
+import { BirthTimeField } from './birth-time-field';
 import { EmailVerificationModal } from './email-verification-modal';
 import { useLanguage } from '../i18n';
 import { toast } from 'sonner';
 import { Chrome } from 'lucide-react';
 import { apiService } from '../services/api';
 import '../styles/login-page.css';
-import '../styles/google-modal.css';
 
 interface AuthPortalProps {
   onAuthSuccess: (userData: AuthUserData) => void;
@@ -39,6 +38,7 @@ export const AuthPortal = ({ onAuthSuccess, onNeedsBirthData, onGoogleNeedsOnboa
   const [fullName, setFullName] = useState('');
   const [birthDate, setBirthDate] = useState('');
   const [birthTime, setBirthTime] = useState('');
+  const [birthTimeUnknown, setBirthTimeUnknown] = useState(false);
   const [birthCity, setBirthCity] = useState('');
   const [birthLocation, setBirthLocation] = useState<LocationSelection | null>(null);
   const [showPassword, setShowPassword] = useState(false);
@@ -89,42 +89,6 @@ export const AuthPortal = ({ onAuthSuccess, onNeedsBirthData, onGoogleNeedsOnboa
       setErrors(prev => ({ ...prev, birthDate: undefined }));
     }
   }, [formatBirthDate, language]);
-
-  // ===== FORMATAÇÃO DE HORA (HH:MM) =====
-  const formatBirthTime = useCallback((value: string) => {
-    // Remove tudo que não é número
-    let cleaned = value.replace(/\D/g, '');
-    
-    // Limita a 4 dígitos (HHMM)
-    cleaned = cleaned.substring(0, 4);
-    
-    // Aplica a máscara HH:MM
-    if (cleaned.length >= 3) {
-      return `${cleaned.substring(0, 2)}:${cleaned.substring(2)}`;
-    } else if (cleaned.length >= 1) {
-      return cleaned;
-    }
-    return '';
-  }, []);
-
-  const handleBirthTimeChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    const formatted = formatBirthTime(e.target.value);
-    setBirthTime(formatted);
-    
-    // Validar hora
-    if (formatted.length === 5) {
-      const [hours, minutes] = formatted.split(':').map(Number);
-      const isValid = hours >= 0 && hours <= 23 && minutes >= 0 && minutes <= 59;
-      
-      if (!isValid) {
-        setErrors(prev => ({ ...prev, birthTime: language === 'pt' ? 'Hora inválida' : 'Invalid time' }));
-      } else {
-        setErrors(prev => ({ ...prev, birthTime: undefined }));
-      }
-    } else {
-      setErrors(prev => ({ ...prev, birthTime: undefined }));
-    }
-  }, [formatBirthTime, language]);
 
   // ===== HANDLER PARA SELEÇÃO DE CIDADE =====
   const handleLocationSelect = useCallback((selection: LocationSelection) => {
@@ -552,10 +516,10 @@ export const AuthPortal = ({ onAuthSuccess, onNeedsBirthData, onGoogleNeedsOnboa
     }
   };
 
-  // Estado para modal do Google
-  const [showGoogleModal, setShowGoogleModal] = useState(false);
-  const [googleEmail, setGoogleEmail] = useState('');
-  const [googleName, setGoogleName] = useState('');
+  // ===== LOGIN COM GOOGLE =====
+  // O botão é desenhado pelo Google Identity Services. Se o script não carregar (rede ruim no celular,
+  // navegador dentro de outro app), aparece o botão próprio, que tenta carregar de novo.
+  const [googleUnavailable, setGoogleUnavailable] = useState(false);
   const isProcessingGoogleLogin = useRef(false);
   // Support Next.js (process.env) and window global (for tests)
   const googleClientId = 
@@ -563,36 +527,28 @@ export const AuthPortal = ({ onAuthSuccess, onNeedsBirthData, onGoogleNeedsOnboa
     (typeof process !== 'undefined' && process.env?.NEXT_PUBLIC_GOOGLE_CLIENT_ID) ||
     '';
   const googleButtonRef = useRef<HTMLDivElement>(null);
+  const [googleScriptAttempt, setGoogleScriptAttempt] = useState(0);
 
   // Função para lidar com o callback do Google OAuth
   const handleGoogleCallback = useCallback(async (response: any) => {
-    console.log('[AUTH] Google OAuth response recebida');
+    if (isProcessingGoogleLogin.current) return;
+    isProcessingGoogleLogin.current = true;
     setIsLoading(true);
     
     try {
-      const credential = response.credential;
-      
+      const credential = response?.credential;
       if (!credential) {
-        throw new Error('Credencial do Google não recebida');
+        throw new Error(language === 'pt' ? 'Credencial do Google não recebida' : 'Google credential not received');
       }
 
-      // Verificar token com o backend
-      const googleUserData = await apiService.verifyGoogleToken(credential);
-      
-      const { email, name, google_id } = googleUserData;
-      const finalName = name || email.split('@')[0];
-      
-      // Chamar API de autenticação Google com os dados reais
-      const authResponse = await apiService.googleAuth({
-        email: email.toLowerCase().trim(),
-        name: finalName,
-        google_id: google_id || credential,
-      });
+      // Uma chamada só: o backend valida a credencial e devolve quem é o usuário
+      const authResponse = await apiService.googleAuth(credential);
+      const email = authResponse.email;
+      const finalName = authResponse.name || email.split('@')[0];
 
       setIsLoading(false);
 
       if (authResponse.needs_onboarding) {
-        // Usuário precisa completar onboarding
         toast.info(
           language === 'pt' ? 'Conta Google conectada!' : 'Google account connected!',
           {
@@ -604,12 +560,11 @@ export const AuthPortal = ({ onAuthSuccess, onNeedsBirthData, onGoogleNeedsOnboa
         );
 
         if (onGoogleNeedsOnboarding) {
-          onGoogleNeedsOnboarding(email.toLowerCase().trim(), finalName, google_id || credential);
+          onGoogleNeedsOnboarding(email, finalName, '');
         } else {
-          onNeedsBirthData(email.toLowerCase().trim(), finalName);
+          onNeedsBirthData(email, finalName);
         }
       } else {
-        // Usuário já tem mapa astral - ir direto para dashboard
         toast.success(t('auth', 'loginSuccess'), {
           description: language === 'pt'
             ? `Bem-vindo de volta, ${finalName}!`
@@ -618,7 +573,7 @@ export const AuthPortal = ({ onAuthSuccess, onNeedsBirthData, onGoogleNeedsOnboa
         });
 
         onAuthSuccess({
-          email: email.toLowerCase().trim(),
+          email,
           name: finalName,
           hasCompletedOnboarding: true
         });
@@ -626,20 +581,10 @@ export const AuthPortal = ({ onAuthSuccess, onNeedsBirthData, onGoogleNeedsOnboa
     } catch (error: any) {
       console.error('[AUTH] Erro na autenticação Google:', error);
       setIsLoading(false);
-      
-      let errorMessage = language === 'pt' ? 'Erro ao conectar com Google' : 'Error connecting with Google';
-      let errorDescription = language === 'pt'
-        ? 'Tente novamente ou use outro método de login.'
-        : 'Try again or use another login method.';
-
-      if (error?.message) {
-        errorDescription = error.message;
-      } else if (typeof error === 'string') {
-        errorDescription = error;
-      }
-
-      toast.error(errorMessage, {
-        description: errorDescription,
+      toast.error(language === 'pt' ? 'Erro ao conectar com Google' : 'Error connecting with Google', {
+        description: error?.message || (language === 'pt'
+          ? 'Tente novamente ou use outro método de login.'
+          : 'Try again or use another login method.'),
         duration: 5000
       });
     } finally {
@@ -647,150 +592,96 @@ export const AuthPortal = ({ onAuthSuccess, onNeedsBirthData, onGoogleNeedsOnboa
     }
   }, [language, t, onAuthSuccess, onGoogleNeedsOnboarding, onNeedsBirthData]);
 
+  // O Google guarda o callback do initialize: via ref, o botão não é refeito a cada renderização
+  const googleCallbackRef = useRef(handleGoogleCallback);
+  useEffect(() => {
+    googleCallbackRef.current = handleGoogleCallback;
+  }, [handleGoogleCallback]);
+
   // Inicializar Google Identity Services e renderizar botão
   useEffect(() => {
-    // Só inicializar se tiver client ID
     if (!googleClientId) {
       return;
     }
 
-    let checkInterval: NodeJS.Timeout | null = null;
+    let checkInterval: ReturnType<typeof setInterval> | null = null;
     let isInitialized = false;
 
     const initGoogleAuth = () => {
-      // Evitar múltiplas inicializações
-      if (isInitialized) {
+      // @ts-expect-error google is loaded from script
+      const gsi = window.google?.accounts?.id;
+      if (isInitialized || !gsi || !googleButtonRef.current) {
         return;
       }
+      try {
+        googleButtonRef.current.innerHTML = '';
+        gsi.initialize({
+          client_id: googleClientId,
+          callback: (response: any) => googleCallbackRef.current(response),
+          auto_select: false,
+          cancel_on_tap_outside: true,
+          // FedCM: caminho atual do Google no Chrome do Android, sem depender de cookies de terceiros
+          use_fedcm_for_prompt: true,
+        });
 
-      // @ts-expect-error google is loaded from script
-      if (window.google?.accounts?.id && googleClientId && googleButtonRef.current) {
-        try {
-          // Limpar conteúdo anterior do container
-          if (googleButtonRef.current) {
-            googleButtonRef.current.innerHTML = '';
-          }
+        // O Google aceita de 200 a 400 px; no celular o contêiner pode medir 0 antes do layout
+        const measured = googleButtonRef.current.getBoundingClientRect().width;
+        const fallback = typeof window !== 'undefined' ? window.innerWidth - 64 : 320;
+        const buttonWidth = Math.max(200, Math.min(400, Math.floor(measured || fallback)));
 
-          // @ts-expect-error
-          window.google.accounts.id.initialize({
-            client_id: googleClientId,
-            callback: handleGoogleCallback,
-            auto_select: false,
-            cancel_on_tap_outside: true,
-          });
+        gsi.renderButton(googleButtonRef.current, {
+          type: 'standard',
+          theme: 'outline',
+          size: 'large',
+          text: 'signin_with',
+          width: buttonWidth,
+        });
 
-          // Calcular largura em pixels baseado no container
-          // Usar 100% da largura do container, mas o CSS vai controlar o tamanho final
-          let buttonWidth = 350; // Valor padrão em pixels
-          if (googleButtonRef.current) {
-            // Usar getBoundingClientRect para obter largura precisa
-            const rect = googleButtonRef.current.getBoundingClientRect();
-            const containerWidth = rect.width || googleButtonRef.current.offsetWidth || googleButtonRef.current.clientWidth;
-            if (containerWidth > 0) {
-              // Usar a largura total do container, o CSS vai garantir que fique centralizado
-              buttonWidth = Math.floor(containerWidth);
-            }
-          }
-
-          // Renderizar botão do Google
-          // @ts-expect-error
-          window.google.accounts.id.renderButton(
-            googleButtonRef.current,
-            {
-              type: 'standard',
-              theme: 'outline',
-              size: 'large',
-              text: 'signin_with',
-              width: buttonWidth, // Largura em pixels baseada no container
-            }
-          );
-          
-          // Forçar realinhamento após renderização
-          setTimeout(() => {
-            if (googleButtonRef.current) {
-              const iframe = googleButtonRef.current.querySelector('iframe');
-              if (iframe) {
-                // Garantir que o iframe ocupe 100% mas fique centralizado
-                iframe.style.width = '100%';
-                iframe.style.maxWidth = '100%';
-                iframe.style.margin = '0 auto';
-                iframe.style.display = 'block';
-                iframe.style.position = 'relative';
-                iframe.style.left = '0';
-                iframe.style.right = '0';
-              }
-              
-              // Ajustar qualquer div wrapper que o Google possa criar
-              const wrapper = googleButtonRef.current.querySelector('div');
-              if (wrapper && wrapper !== googleButtonRef.current) {
-                wrapper.style.width = '100%';
-                wrapper.style.maxWidth = '100%';
-                wrapper.style.display = 'flex';
-                wrapper.style.alignItems = 'center';
-                wrapper.style.justifyContent = 'center';
-                wrapper.style.margin = '0';
-                wrapper.style.padding = '0';
-            }
-            }
-          }, 100);
-          
-          isInitialized = true;
-          console.log('[AUTH] Google Identity Services inicializado e botão renderizado');
-          
-          // Limpar intervalo se ainda estiver rodando
-          if (checkInterval) {
-            clearInterval(checkInterval);
-            checkInterval = null;
-          }
-        } catch (error: any) {
-          console.error('[AUTH] Erro ao inicializar Google Identity Services:', error);
-          
-          // Se for erro de origin não permitido, mostrar mensagem útil
-          if (error?.message?.includes('origin') || error?.message?.includes('not allowed') || error?.message?.includes('origin_mismatch')) {
-            const currentOrigin = window.location.origin;
-            console.warn('[AUTH] Origin não configurado no Google Cloud Console.');
-            console.warn(`[AUTH] URL atual: ${currentOrigin}`);
-            console.warn(`[AUTH] Adicione esta URL nas "Authorized JavaScript origins" do seu Client ID no Google Cloud Console: ${currentOrigin}`);
-            console.warn('[AUTH] Guia completo: backend/CONFIGURAR_GOOGLE_OAUTH_LOCAL.md');
-          }
+        isInitialized = true;
+        setGoogleUnavailable(false);
+        if (checkInterval) {
+          clearInterval(checkInterval);
+          checkInterval = null;
         }
+      } catch (error: any) {
+        console.error('[AUTH] Erro ao inicializar Google Identity Services:', error);
+        if (error?.message?.includes('origin')) {
+          console.warn(`[AUTH] Adicione ${window.location.origin} em "Authorized JavaScript origins" no Google Cloud Console.`);
+        }
+        setGoogleUnavailable(true);
       }
     };
 
-    // O script do Google não vem mais no layout: entra aqui, só na tela de login.
-    if (!document.querySelector('script[src="https://accounts.google.com/gsi/client"]')) {
-      const gsi = document.createElement('script');
-      gsi.src = 'https://accounts.google.com/gsi/client';
-      gsi.async = true;
-      document.head.appendChild(gsi);
+    // O script do Google não vem no layout: entra aqui, só na tela de login.
+    const GSI_SRC = 'https://accounts.google.com/gsi/client';
+    const existing = document.querySelector(`script[src="${GSI_SRC}"]`);
+    if (existing && googleScriptAttempt > 0) {
+      existing.remove();
+    }
+    if (!document.querySelector(`script[src="${GSI_SRC}"]`)) {
+      const script = document.createElement('script');
+      script.src = GSI_SRC;
+      script.async = true;
+      script.onload = initGoogleAuth;
+      script.onerror = () => setGoogleUnavailable(true);
+      document.head.appendChild(script);
     }
 
-    // Tentar inicializar imediatamente
     initGoogleAuth();
 
-    // Se não estiver disponível, tentar novamente após um delay (com limite de tentativas)
-    // @ts-expect-error
-    if (!window.google?.accounts?.id && !isInitialized) {
+    if (!isInitialized) {
       let attempts = 0;
-      const maxAttempts = 100; // Máximo de 10 segundos (100 * 100ms)
-      
       checkInterval = setInterval(() => {
         attempts++;
-        // @ts-expect-error
-        if (window.google?.accounts?.id && googleButtonRef.current && !isInitialized) {
-          initGoogleAuth();
-        } else if (attempts >= maxAttempts) {
-          // Parar após máximo de tentativas
-          if (checkInterval) {
-            clearInterval(checkInterval);
-            checkInterval = null;
-          }
-          console.warn('[AUTH] Google Identity Services não carregou após 10 segundos');
+        initGoogleAuth();
+        if (!isInitialized && attempts >= 80) { // 8 s
+          if (checkInterval) clearInterval(checkInterval);
+          checkInterval = null;
+          setGoogleUnavailable(true);
         }
       }, 100);
     }
 
-    // Cleanup: remover botão e limpar intervalos quando componente desmontar
     return () => {
       if (checkInterval) {
         clearInterval(checkInterval);
@@ -798,175 +689,22 @@ export const AuthPortal = ({ onAuthSuccess, onNeedsBirthData, onGoogleNeedsOnboa
       if (googleButtonRef.current) {
         googleButtonRef.current.innerHTML = '';
       }
-      isInitialized = false;
     };
-  }, [googleClientId, handleGoogleCallback]);
+  }, [googleClientId, googleScriptAttempt]);
 
-  // Monitorar mudanças no estado do modal (debug)
-  useEffect(() => {
-    if (showGoogleModal) {
-      console.log('[AUTH] Modal do Google foi aberto');
-    }
-  }, [showGoogleModal]);
-
-
-  const handleGoogleLogin = async () => {
-    // Prevenir múltiplos cliques usando ref
-    if (isProcessingGoogleLogin.current) {
-      console.log('[AUTH] Google login já está sendo processado, ignorando clique');
+  // Botão próprio: só aparece sem client ID ou quando o script do Google não carregou
+  const handleGoogleLogin = () => {
+    if (!googleClientId) {
+      toast.error(language === 'pt' ? 'Login com Google indisponível' : 'Google sign-in unavailable', {
+        description: language === 'pt' ? 'Use e-mail e senha por enquanto.' : 'Use email and password for now.',
+      });
       return;
     }
-
-    if (isLoading) {
-      console.log('[AUTH] Google login já em andamento', { isLoading });
-      return;
-    }
-
-    isProcessingGoogleLogin.current = true;
-    console.log('[AUTH] Iniciando Google OAuth...');
-
-    try {
-      // @ts-expect-error google is loaded from script
-      const google = window.google;
-
-      if (!google?.accounts?.id) {
-        // Fallback: usar modal simulado se Google Identity Services não estiver disponível
-        console.log('[AUTH] Google Identity Services não disponível, usando modal simulado');
-        setShowGoogleModal(true);
-        isProcessingGoogleLogin.current = false;
-        return;
-      }
-
-      if (!googleClientId) {
-        toast.warning(
-          language === 'pt' 
-            ? 'Google OAuth não configurado' 
-            : 'Google OAuth not configured',
-          {
-            description: language === 'pt'
-              ? 'Usando modo de teste. Configure NEXT_PUBLIC_GOOGLE_CLIENT_ID no .env.local para usar OAuth real.'
-              : 'Using test mode. Configure NEXT_PUBLIC_GOOGLE_CLIENT_ID in .env.local to use real OAuth.',
-            duration: 5000
-          }
-        );
-        setShowGoogleModal(true);
-        isProcessingGoogleLogin.current = false;
-        return;
-      }
-
-      // Usar o método prompt do Google Identity Services
-      google.accounts.id.prompt((notification: any) => {
-        if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
-          // Se o prompt não foi exibido, usar renderButton ou One Tap
-          console.log('[AUTH] Prompt não exibido, tentando One Tap');
-          
-          // Tentar renderizar botão ou usar método alternativo
-          // Por enquanto, usar modal como fallback
-          setShowGoogleModal(true);
-          isProcessingGoogleLogin.current = false;
-        } else if (notification.isDismissedMoment()) {
-          console.log('[AUTH] Usuário dispensou o prompt');
-          isProcessingGoogleLogin.current = false;
-        }
-      });
-    } catch (error: any) {
-      console.error('[AUTH] Erro ao iniciar Google OAuth:', error);
-      toast.error(
-        language === 'pt' ? 'Erro ao iniciar autenticação Google' : 'Error starting Google authentication',
-        {
-          description: error?.message || (language === 'pt'
-            ? 'Tente novamente ou use outro método de login.'
-            : 'Try again or use another login method.'),
-        }
-      );
-      isProcessingGoogleLogin.current = false;
-    }
-  };
-
-  const handleGoogleModalSubmit = async () => {
-    if (!googleEmail || !googleEmail.includes('@')) {
-      toast.error(language === 'pt' ? 'Digite um email válido' : 'Enter a valid email');
-      return;
-    }
-
-    setShowGoogleModal(false);
-    setIsLoading(true);
-    
-    try {
-      console.log('[AUTH] Autenticando com Google (simulação):', googleEmail);
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      
-      // Gerar ID baseado no email (consistente)
-      const mockGoogleId = `google_${btoa(googleEmail).replace(/[^a-zA-Z0-9]/g, '')}`;
-      const finalName = googleName.trim() || googleEmail.split('@')[0];
-      
-      // Chamar API do backend para autenticação Google
-      const response = await apiService.googleAuth({
-        email: googleEmail.toLowerCase().trim(),
-        name: finalName,
-        google_id: mockGoogleId,
-      });
-
-    setIsLoading(false);
-
-      if (response.needs_onboarding) {
-        // Usuário precisa completar onboarding
-      toast.info(
-        language === 'pt' ? 'Conta Google conectada!' : 'Google account connected!', 
-        {
-            description: response.is_new_user 
-              ? (language === 'pt' ? 'Vamos configurar seu mapa astral.' : "Let's set up your birth chart.")
-              : (language === 'pt' ? 'Complete seu cadastro para continuar.' : 'Complete your registration to continue.'),
-          duration: 3000
-        }
-      );
-        
-        if (onGoogleNeedsOnboarding) {
-          onGoogleNeedsOnboarding(googleEmail.toLowerCase().trim(), finalName, mockGoogleId);
-    } else {
-          onNeedsBirthData(googleEmail.toLowerCase().trim(), finalName);
-        }
-      } else {
-        // Usuário já tem mapa astral - ir direto para dashboard
-      toast.success(t('auth', 'loginSuccess'), {
-        description: language === 'pt' 
-            ? `Bem-vindo de volta, ${finalName}!`
-            : `Welcome back, ${finalName}!`,
-        duration: 2000
-      });
-        
-        onAuthSuccess({
-          email: googleEmail.toLowerCase().trim(),
-          name: finalName,
-          hasCompletedOnboarding: true
-        });
-      }
-      
-      // Limpar campos do modal
-      setGoogleEmail('');
-      setGoogleName('');
-      
-    } catch (error: any) {
-      console.error('[AUTH] Erro na autenticação Google:', error);
-      setIsLoading(false);
-      
-      // Extrair mensagem de erro específica se disponível
-      let errorMessage = language === 'pt' ? 'Erro ao conectar com Google' : 'Error connecting with Google';
-      let errorDescription = language === 'pt' 
-        ? 'Tente novamente ou use outro método de login.'
-        : 'Try again or use another login method.';
-      
-      if (error?.message) {
-        errorDescription = error.message;
-      } else if (typeof error === 'string') {
-        errorDescription = error;
-      }
-      
-      toast.error(errorMessage, {
-        description: errorDescription,
-        duration: 5000
-      });
-    }
+    toast.info(language === 'pt' ? 'Carregando o Google...' : 'Loading Google...', {
+      description: language === 'pt' ? 'Se não aparecer, confira sua conexão.' : 'If nothing shows up, check your connection.',
+      duration: 2500,
+    });
+    setGoogleScriptAttempt((n) => n + 1);
   };
 
   const handleForgotPassword = () => {
@@ -1029,103 +767,6 @@ export const AuthPortal = ({ onAuthSuccess, onNeedsBirthData, onGoogleNeedsOnboa
 
   return (
     <>
-      {/* Modal de Login com Google (Simulação) - Renderizado via Portal */}
-      {showGoogleModal && typeof window !== 'undefined' && createPortal(
-        <div 
-          className="google-modal-overlay"
-          onClick={(e) => {
-            // Fechar modal ao clicar fora
-            if (e.target === e.currentTarget) {
-              setShowGoogleModal(false);
-              setGoogleEmail('');
-              setGoogleName('');
-            }
-          }}
-        >
-          <div className="google-modal-content">
-            <div className="google-modal-header">
-              <div className="google-modal-google-icon">
-                <svg viewBox="0 0 24 24" style={{ width: '24px', height: '24px' }}>
-                  <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-                  <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-                  <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
-                  <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
-                </svg>
-              </div>
-              <h2 className="google-modal-title">
-                {language === 'pt' ? 'Entrar com Google' : 'Sign in with Google'}
-              </h2>
-            </div>
-            
-            <p className="google-modal-description">
-              {language === 'pt' 
-                ? 'Digite seu email do Google para continuar. Se já tiver uma conta, você será logado automaticamente.'
-                : 'Enter your Google email to continue. If you already have an account, you will be logged in automatically.'}
-            </p>
-            
-            <div className="google-modal-form">
-              <div className="google-modal-input-group">
-                <label className="google-modal-label">
-                  {language === 'pt' ? 'Email do Google' : 'Google Email'}
-                </label>
-                <input
-                  type="email"
-                  value={googleEmail}
-                  onChange={(e) => setGoogleEmail(e.target.value)}
-                  placeholder={language === 'pt' ? 'seu.email@gmail.com' : 'your.email@gmail.com'}
-                  className="google-modal-input"
-                  autoFocus
-                />
-              </div>
-              
-              <div className="google-modal-input-group">
-                <label className="google-modal-label">
-                  {language === 'pt' ? 'Nome (opcional)' : 'Name (optional)'}
-                </label>
-                <input
-                  type="text"
-                  value={googleName}
-                  onChange={(e) => setGoogleName(e.target.value)}
-                  placeholder={language === 'pt' ? 'Como quer ser chamado?' : 'What do you want to be called?'}
-                  className="google-modal-input"
-                />
-              </div>
-            </div>
-            
-            <div className="google-modal-buttons">
-              <button
-                type="button"
-                className="google-modal-button google-modal-button-cancel"
-                onClick={() => {
-                  setShowGoogleModal(false);
-                  setGoogleEmail('');
-                  setGoogleName('');
-                }}
-              >
-                {language === 'pt' ? 'Cancelar' : 'Cancel'}
-              </button>
-              <button
-                type="button"
-                className="google-modal-button google-modal-button-continue"
-                onClick={handleGoogleModalSubmit}
-                disabled={!googleEmail || !googleEmail.includes('@') || isLoading}
-              >
-                {language === 'pt' ? 'Continuar' : 'Continue'}
-              </button>
-            </div>
-            
-            <p className="google-modal-note">
-              <span>🔒</span>
-              <span>
-                {language === 'pt' 
-                  ? 'Modo de simulação - Em produção, você será redirecionado para o Google'
-                  : 'Simulation mode - In production, you will be redirected to Google'}
-              </span>
-            </p>
-          </div>
-        </div>,
-        document.body
-      )}
 
     {/* Container principal - CSS puro */}
     <div className="login-page-container">
@@ -1204,22 +845,16 @@ export const AuthPortal = ({ onAuthSuccess, onNeedsBirthData, onGoogleNeedsOnboa
                     )}
                   </div>
                   <div className="login-form-field-item">
-                    <AstroInput
-                      label={language === 'pt' ? 'Hora de Nascimento' : 'Birth Time'}
-                      type="text"
-                      placeholder={texts.birthTime}
+                    <BirthTimeField
                       value={birthTime}
-                      onChange={handleBirthTimeChange}
+                      onChange={(value) => {
+                        setBirthTime(value);
+                        setErrors(prev => ({ ...prev, birthTime: undefined }));
+                      }}
+                      unknown={birthTimeUnknown}
+                      onUnknownChange={setBirthTimeUnknown}
                       error={errors.birthTime}
-                      maxLength={5}
-                      inputMode="numeric"
                     />
-                    {birthTime && birthTime.length === 5 && !errors.birthTime && (
-                      <div className="login-validation-message">
-                        <UIIcons.CheckCircle size={12} />
-                        <span>{language === 'pt' ? 'Hora válida' : 'Valid time'}</span>
-                      </div>
-                    )}
                   </div>
                 </div>
               )}
@@ -1350,9 +985,14 @@ export const AuthPortal = ({ onAuthSuccess, onNeedsBirthData, onGoogleNeedsOnboa
 
               {/* Login Social - CSS puro */}
               {/* Botão do Google - renderizado pelo Google Identity Services se disponível, senão usa botão customizado */}
-              {googleClientId ? (
-                <div ref={googleButtonRef} className="login-google-button-container" />
-              ) : (
+              {googleClientId && (
+                <div
+                  ref={googleButtonRef}
+                  className="login-google-button-container"
+                  style={googleUnavailable ? { display: 'none' } : undefined}
+                />
+              )}
+              {(!googleClientId || googleUnavailable) && (
                 <button
                   type="button"
                   onClick={(e) => {
@@ -1360,7 +1000,7 @@ export const AuthPortal = ({ onAuthSuccess, onNeedsBirthData, onGoogleNeedsOnboa
                     e.stopPropagation();
                     handleGoogleLogin();
                   }}
-                  disabled={isLoading || showGoogleModal}
+                  disabled={isLoading}
                   className="login-google-button"
                 >
                   <Chrome size={16} className="login-google-icon" />

@@ -1,4 +1,5 @@
 import { API_BASE_URL, AUTH_MODE, HttpClient } from './http-client';
+export { ApiError, isAuthError } from './http-client';
 import { createAuthApi } from './auth-api';
 import { createInterpretationApi } from './interpretation-api';
 import { createNumerologyApi } from './numerology-api';

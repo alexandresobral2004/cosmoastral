@@ -42,6 +42,18 @@ export const API_BASE_URL = getApiBaseUrl();
  */
 export const AUTH_MODE: 'cookie' | 'token' = process.env.NEXT_PUBLIC_AUTH_MODE === 'cookie' ? 'cookie' : 'token';
 
+/** Erro de uma resposta HTTP do backend; `status` separa "sessão inválida" (401) de falha de rede ou servidor. */
+export class ApiError extends Error {
+  constructor(message: string, public readonly status: number) {
+    super(message);
+    this.name = 'ApiError';
+  }
+}
+
+/** A sessão não vale mais (token vencido ou inválido): só nesses casos o login deve ser apagado. */
+export const isAuthError = (error: unknown): boolean =>
+  error instanceof ApiError && (error.status === 401 || error.status === 403);
+
 export class HttpClient {
   getAuthToken(): string | null {
     if (AUTH_MODE === 'cookie' || typeof window === 'undefined') {
@@ -167,7 +179,7 @@ export class HttpClient {
       if (process.env.NODE_ENV === 'development') {
         console.error('[API] Erro:', errorMessage);
       }
-      throw new Error(errorMessage);
+      throw new ApiError(errorMessage, response.status);
     }
 
     if (data !== null) {

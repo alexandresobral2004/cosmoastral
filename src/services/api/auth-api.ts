@@ -1,4 +1,4 @@
-import type { HttpClient } from './http-client';
+import { ApiError, isAuthError, type HttpClient } from './http-client';
 import type { AuthToken, BirthChartResponse, BirthChartWheelData, BirthData, UserRegisterData } from './types';
 
 export const createAuthApi = (http: HttpClient) => ({
@@ -63,8 +63,10 @@ export const createAuthApi = (http: HttpClient) => ({
 
     try {
       return await http.request<any>('/api/auth/me');
-    } catch {
-      return null;
+    } catch (error) {
+      // Só "sessão inválida" vira null; falha de rede ou do servidor sobe, para não deslogar à toa
+      if (isAuthError(error)) return null;
+      throw error;
     }
   },
 
@@ -80,8 +82,11 @@ export const createAuthApi = (http: HttpClient) => ({
 
     try {
       return await http.request<BirthChartResponse>('/api/auth/birth-chart');
-    } catch {
-      return null;
+    } catch (error) {
+      // 404 = ainda sem mapa; qualquer outra falha sobe, para não mandar a pessoa ao cadastro do mapa
+      if (error instanceof ApiError && error.status === 404) return null;
+      if (isAuthError(error)) return null;
+      throw error;
     }
   },
 
@@ -138,24 +143,25 @@ export const createAuthApi = (http: HttpClient) => ({
     return response;
   },
 
-  async googleAuth(data: {
-    email: string;
-    name: string;
-    google_id: string;
-  }): Promise<{
+  /** Envia só a credencial do Google; o backend a valida e devolve quem é o usuário. */
+  async googleAuth(credential: string): Promise<{
     access_token: string;
     token_type: string;
     is_new_user: boolean;
     needs_onboarding: boolean;
+    email: string;
+    name: string;
   }> {
     const response = await http.request<{
       access_token: string;
       token_type: string;
       is_new_user: boolean;
       needs_onboarding: boolean;
+      email: string;
+      name: string;
     }>('/api/auth/google', {
       method: 'POST',
-      body: JSON.stringify(data),
+      body: JSON.stringify({ credential }),
     });
 
     // Salvar token

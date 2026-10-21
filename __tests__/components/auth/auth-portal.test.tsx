@@ -14,6 +14,7 @@ jest.mock('@/services/api', () => ({
     verifyEmail: jest.fn(),
     resendVerificationCode: jest.fn(),
     verifyGoogleToken: jest.fn(),
+    googleAuth: jest.fn(),
   },
 }));
 
@@ -266,6 +267,71 @@ describe('AuthPortal Component', () => {
       // Com client id configurado o Google Identity Services desenha o botão dentro do contêiner;
       // sem client id aparece o botão próprio "Google".
       expect(document.querySelector('.login-google-button-container, .login-google-button')).toBeInTheDocument();
+    });
+
+    describe('com Google Identity Services carregado', () => {
+      let googleCallback: (response: { credential?: string }) => void;
+
+      beforeEach(() => {
+        (window as any).__GOOGLE_CLIENT_ID__ = 'client-id-teste';
+        (window as any).google = {
+          accounts: {
+            id: {
+              initialize: jest.fn((config: any) => { googleCallback = config.callback; }),
+              renderButton: jest.fn(),
+              prompt: jest.fn(),
+            },
+          },
+        };
+      });
+
+      afterEach(() => {
+        delete (window as any).__GOOGLE_CLIENT_ID__;
+        delete (window as any).google;
+      });
+
+      it('envia só a credencial ao backend e entra no painel', async () => {
+        api.googleAuth.mockResolvedValue({
+          access_token: 't', token_type: 'bearer', is_new_user: false, needs_onboarding: false,
+          email: 'ana@teste.com', name: 'Ana',
+        });
+        renderPortal();
+        await waitFor(() => expect((window as any).google.accounts.id.renderButton).toHaveBeenCalled());
+
+        googleCallback({ credential: 'id-token' });
+
+        await waitFor(() => expect(onAuthSuccess).toHaveBeenCalledWith({
+          email: 'ana@teste.com', name: 'Ana', hasCompletedOnboarding: true,
+        }));
+        expect(api.googleAuth).toHaveBeenCalledWith('id-token');
+        expect(api.verifyGoogleToken).not.toHaveBeenCalled();
+      });
+
+      it('conta nova vai para o onboarding do Google', async () => {
+        api.googleAuth.mockResolvedValue({
+          access_token: 't', token_type: 'bearer', is_new_user: true, needs_onboarding: true,
+          email: 'novo@teste.com', name: 'Novo',
+        });
+        renderPortal();
+        await waitFor(() => expect((window as any).google.accounts.id.renderButton).toHaveBeenCalled());
+
+        googleCallback({ credential: 'id-token' });
+
+        await waitFor(() => expect(onGoogleNeedsOnboarding).toHaveBeenCalledWith('novo@teste.com', 'Novo', ''));
+      });
+
+      it('não refaz o botão do Google a cada renderização', async () => {
+        const { rerender } = renderPortal();
+        await waitFor(() => expect((window as any).google.accounts.id.renderButton).toHaveBeenCalledTimes(1));
+        rerender(
+          <AuthPortal
+            onAuthSuccess={jest.fn()}
+            onNeedsBirthData={jest.fn()}
+            onGoogleNeedsOnboarding={jest.fn()}
+          />
+        );
+        expect((window as any).google.accounts.id.initialize).toHaveBeenCalledTimes(1);
+      });
     });
   });
 });

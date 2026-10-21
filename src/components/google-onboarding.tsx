@@ -6,6 +6,7 @@ import { AstroInput } from './astro-input';
 import { AstroCard } from './astro-card';
 import { UIIcons } from './ui-icons';
 import { LocationAutocomplete, LocationSelection } from './location-autocomplete';
+import { BirthTimeField } from './birth-time-field';
 import { toast } from 'sonner';
 import { useLanguage } from '../i18n';
 import '../styles/google-onboarding.css';
@@ -37,6 +38,7 @@ export const GoogleOnboarding = ({ email, name: initialName, onComplete, onBack,
   const [birthDateInput, setBirthDateInput] = useState('');
   const [birthDate, setBirthDate] = useState<Date>();
   const [birthTime, setBirthTime] = useState('');
+  const [birthTimeUnknown, setBirthTimeUnknown] = useState(false);
   const [birthPlace, setBirthPlace] = useState('');
   const [birthCoordinates, setBirthCoordinates] = useState<{ latitude: number; longitude: number } | null>(null);
   const [showTimeHelp, setShowTimeHelp] = useState(false);
@@ -245,11 +247,12 @@ export const GoogleOnboarding = ({ email, name: initialName, onComplete, onBack,
                 <h1 className="google-onboarding-title">{texts.step3Title}</h1>
                 <p className="google-onboarding-subtitle">{texts.step3Desc}</p>
               </div>
-              <AstroInput
+              <BirthTimeField
                 label={texts.birthTimeLabel}
-                type="time"
                 value={birthTime}
-                onChange={(e) => setBirthTime(e.target.value)}
+                onChange={setBirthTime}
+                unknown={birthTimeUnknown}
+                onUnknownChange={setBirthTimeUnknown}
                 autoFocus
               />
               <button
@@ -285,7 +288,7 @@ export const GoogleOnboarding = ({ email, name: initialName, onComplete, onBack,
                     setBirthCoordinates(null);
                   }}
                   onSelect={(selection: LocationSelection) => {
-                    setBirthPlace(selection.displayName);
+                    setBirthPlace(selection.shortName || selection.displayName);
                     setBirthCoordinates({
                       latitude: selection.lat,
                       longitude: selection.lon,

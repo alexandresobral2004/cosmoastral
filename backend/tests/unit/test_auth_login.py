@@ -386,6 +386,14 @@ class TestGoogleTokenVerification:
         assert response.status_code == status.HTTP_400_BAD_REQUEST or response.status_code == status.HTTP_422_UNPROCESSABLE_ENTITY
 
 
+def google_credential(email: str, name: str, **extra) -> str:
+    """ID token do Google simulado (sem GOOGLE_CLIENT_ID, fora de produção, o backend só lê o payload)."""
+    def b64(data):
+        return base64.urlsafe_b64encode(json.dumps(data).encode()).decode().rstrip('=')
+    payload = {"email": email, "name": name, "sub": "google_123", "email_verified": True, **extra}
+    return f"{b64({'alg': 'RS256', 'typ': 'JWT'})}.{b64(payload)}.assinatura"
+
+
 class TestGoogleOAuthLogin:
     """
     Testes para login/registro com Google OAuth (POST /api/auth/google)
@@ -412,12 +420,7 @@ class TestGoogleOAuthLogin:
         finally:
             db.close()
         
-        google_auth_data = {
-            "email": test_email,
-            "name": "Novo Usuário Google",
-            "picture": "https://example.com/photo.jpg",
-            "google_id": "google_123"
-        }
+        google_auth_data = {"credential": google_credential(test_email, "Novo Usuário Google")}
         
         # Act
         response = client.post("/api/auth/google", json=google_auth_data)
@@ -457,12 +460,7 @@ class TestGoogleOAuthLogin:
         register_response = register_and_verify(client, user_data)
         assert register_response.status_code == status.HTTP_200_OK
         
-        google_auth_data = {
-            "email": test_email,  # Mesmo e-mail
-            "name": user_data["name"],
-            "picture": "https://example.com/photo.jpg",
-            "google_id": "google_123"
-        }
+        google_auth_data = {"credential": google_credential(test_email, user_data["name"])}
         
         # Act
         response = client.post("/api/auth/google", json=google_auth_data)
@@ -504,12 +502,7 @@ class TestGoogleOAuthLogin:
         finally:
             db.close()
         
-        google_auth_data = {
-            "email": test_email,
-            "name": "Google User",
-            "picture": "https://example.com/photo.jpg",
-            "google_id": "google_123"
-        }
+        google_auth_data = {"credential": google_credential(test_email, "Google User")}
         
         # Act
         response = client.post("/api/auth/google", json=google_auth_data)
@@ -542,25 +535,60 @@ class TestGoogleOAuthLogin:
             db.close()
         
         # Criar com e-mail em minúsculas
-        google_auth_data_lower = {
-            "email": test_email.lower(),
-            "name": "Teste",
-            "google_id": "google_123"
-        }
+        google_auth_data_lower = {"credential": google_credential(test_email.lower(), "Teste")}
         response1 = client.post("/api/auth/google", json=google_auth_data_lower)
         assert response1.status_code == status.HTTP_200_OK
         
         # Tentar autenticar com e-mail em maiúsculas
-        google_auth_data_upper = {
-            "email": test_email.upper(),
-            "name": "Teste",
-            "google_id": "google_123"
-        }
+        google_auth_data_upper = {"credential": google_credential(test_email.upper(), "Teste")}
         response2 = client.post("/api/auth/google", json=google_auth_data_upper)
         
         # Assert
         assert response2.status_code == status.HTTP_200_OK
         assert response2.json()["is_new_user"] is False  # Deve encontrar o usuário existente
+
+    @pytest.mark.critical
+    @pytest.mark.auth
+    @pytest.mark.unit
+    def test_google_auth_rejects_email_without_credential(self, client):
+        """Só o e-mail no corpo (sem credencial do Google) não pode autenticar ninguém."""
+        response = client.post("/api/auth/google", json={
+            "email": "vitima@teste.com", "name": "Invasor", "google_id": "qualquer",
+        })
+        assert response.status_code == status.HTTP_422_UNPROCESSABLE_ENTITY
+        assert "access_token" not in response.json()
+
+    @pytest.mark.critical
+    @pytest.mark.auth
+    @pytest.mark.unit
+    def test_google_auth_rejects_unverified_email(self, client):
+        response = client.post("/api/auth/google", json={
+            "credential": google_credential("nao_verificado@teste.com", "X", email_verified=False),
+        })
+        assert response.status_code == status.HTTP_400_BAD_REQUEST
+
+    @pytest.mark.critical
+    @pytest.mark.auth
+    @pytest.mark.unit
+    def test_google_auth_refuses_unverified_token_in_production(self, client, monkeypatch):
+        """Em produção sem GOOGLE_CLIENT_ID, o token não é lido sem conferir a assinatura."""
+        monkeypatch.setenv("PRODUCTION", "true")
+        monkeypatch.delenv("GOOGLE_CLIENT_ID", raising=False)
+        monkeypatch.setattr(settings, "GOOGLE_CLIENT_ID", "")
+        response = client.post("/api/auth/google", json={
+            "credential": google_credential("prod@teste.com", "X"),
+        })
+        assert response.status_code == status.HTTP_503_SERVICE_UNAVAILABLE
+
+    @pytest.mark.auth
+    @pytest.mark.unit
+    def test_access_token_expires_with_the_cookie(self, client):
+        response = client.post("/api/auth/google", json={
+            "credential": google_credential("exp_google@teste.com", "Exp"),
+        })
+        payload = jwt.decode(response.json()["access_token"], settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
+        dias = (payload["exp"] - datetime.now().timestamp()) / 86400
+        assert 29 < dias <= 30
 
 
 class TestAuthenticationSecurity:

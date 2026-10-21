@@ -499,3 +499,44 @@ describe('API Service - Autenticação', () => {
     });
   });
 });
+
+describe('API Service - login Google e sessão', () => {
+  beforeEach(() => {
+    mockFetch.mockClear();
+    localStorage.clear();
+  });
+
+  it('googleAuth envia só a credencial e guarda o token', async () => {
+    mockFetch.mockResolvedValueOnce(
+      mockApiResponse(
+        { access_token: 't-google', token_type: 'bearer', is_new_user: false, needs_onboarding: false, email: 'a@b.com', name: 'A' },
+        { status: 200 }
+      )
+    );
+
+    const result = await apiService.googleAuth('id-token-do-google');
+
+    const body = JSON.parse(mockFetch.mock.calls[0][1].body);
+    expect(body).toEqual({ credential: 'id-token-do-google' });
+    expect(result.email).toBe('a@b.com');
+    expect(localStorage.getItem('auth_token')).toBe('t-google');
+  });
+
+  it('getCurrentUser devolve null só em 401', async () => {
+    localStorage.setItem('auth_token', 'x');
+    mockFetch.mockReturnValueOnce(mockApiError(401, 'Token inválido'));
+    await expect(apiService.getCurrentUser()).resolves.toBeNull();
+  });
+
+  it('getCurrentUser repassa falha do servidor (não é sessão inválida)', async () => {
+    localStorage.setItem('auth_token', 'x');
+    mockFetch.mockReturnValueOnce(mockApiError(502, 'Bad Gateway'));
+    await expect(apiService.getCurrentUser()).rejects.toMatchObject({ status: 502 });
+  });
+
+  it('getUserBirthChart devolve null em 404 (sem mapa)', async () => {
+    localStorage.setItem('auth_token', 'x');
+    mockFetch.mockReturnValueOnce(mockApiError(404, 'Mapa não encontrado'));
+    await expect(apiService.getUserBirthChart()).resolves.toBeNull();
+  });
+});

@@ -703,7 +703,8 @@ div.absolute button[aria-label*="Mudar"] {
 .login-page-container input[type="text"],
 .login-page-container input[type="email"],
 .login-page-container input[type="password"],
-.login-page-container input[type="number"] {
+.login-page-container input[type="number"],
+.login-page-container input[type="time"] {
   background-color: rgba(202, 199, 209, 0.3); /* Light mode */
   border: 1px solid transparent;
   border-radius: 16.399999618530273px;
@@ -721,6 +722,7 @@ div.absolute button[aria-label*="Mudar"] {
 .dark .login-page-container input[type="email"],
 .dark .login-page-container input[type="password"],
 .dark .login-page-container input[type="number"],
+.dark .login-page-container input[type="time"],
 .dark .login-input-figma {
   background-color: rgba(48, 41, 61, 0.3) !important; /* Dark mode Figma */
   color: #ADA3C2 !important; /* Dark mode Figma */
@@ -741,4 +743,60 @@ div.absolute button[aria-label*="Mudar"] {
 .dark .login-page-container input[type="number"]::placeholder {
   color: #ADA3C2 !important; /* Dark mode Figma */
   opacity: 0.6;
+}
+
+/* ===== Celular ===== */
+/* iOS dá zoom em campos com fonte menor que 16px: no celular a fonte do campo sobe para 16px */
+@media (max-width: 640px) {
+  .login-input-figma,
+  .login-page-container input[type="text"],
+  .login-page-container input[type="email"],
+  .login-page-container input[type="password"],
+  .login-page-container input[type="number"],
+  .login-page-container input[type="time"] {
+    font-size: 16px;
+  }
+}
+
+/* Data e hora uma embaixo da outra em telas estreitas: rótulos sem quebra e alvo de toque maior */
+@media (max-width: 480px) {
+  .login-form-field-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+}
+
+/* Hora de nascimento: seletor nativo alinhado como os outros campos */
+.birth-time-field .login-input-figma[type='time'] {
+  -webkit-appearance: none;
+  appearance: none;
+  min-height: 48px;
+  text-align: left;
+}
+.birth-time-field .login-input-figma[type='time']::-webkit-date-and-time-value {
+  text-align: left;
+}
+.birth-time-field .login-input-figma:disabled {
+  opacity: 0.6;
+}
+.birth-time-unknown {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 14px;
+  color: hsl(var(--muted-foreground));
+  cursor: pointer;
+}
+.birth-time-unknown input {
+  width: 18px;
+  height: 18px;
+  accent-color: hsl(var(--primary));
+}
+.birth-time-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 12px;
+  color: hsl(var(--muted-foreground));
 }

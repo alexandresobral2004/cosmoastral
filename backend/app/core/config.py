@@ -27,7 +27,8 @@ class Settings(BaseSettings):
     # Generate with: python -c "import secrets; print(secrets.token_urlsafe(32))"
     SECRET_KEY: str = "your-secret-key-change-in-production"
     ALGORITHM: str = "HS256"
-    ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
+    # 30 dias, igual ao cookie de login
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 30 * 24 * 60
 
     # Cookie de login: None = automático (Secure em produção). Defina COOKIE_SECURE=true/false para forçar.
     COOKIE_SECURE: Optional[bool] = None

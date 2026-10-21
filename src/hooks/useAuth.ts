@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { apiService, AUTH_MODE } from '@/services/api';
+import { apiService, AUTH_MODE, isAuthError } from '@/services/api';
 import type { OnboardingData } from '@/components/onboarding';
 import type { GoogleOnboardingData } from '@/components/google-onboarding';
 import type { AuthUserData } from '@/components/auth-portal';
@@ -11,6 +11,18 @@ interface GoogleUserData {
   email: string;
   name: string;
   googleId: string;
+}
+
+/** Repete a chamada em falha de rede ou do servidor (não em 401/403), com espera crescente. */
+async function withRetry<T>(fn: () => Promise<T>, attempts = 3): Promise<T> {
+  for (let i = 1; ; i++) {
+    try {
+      return await fn();
+    } catch (error) {
+      if (i >= attempts || isAuthError(error)) throw error;
+      await new Promise((resolve) => setTimeout(resolve, 800 * i));
+    }
+  }
 }
 
 export function useAuth() {
@@ -33,14 +45,15 @@ export function useAuth() {
           return;
         }
 
-        const userInfo = await apiService.getCurrentUser();
+        // Celular voltando do segundo plano ou API acordando: tenta de novo antes de desistir
+        const userInfo = await withRetry(() => apiService.getCurrentUser());
         if (!userInfo) {
           apiService.logout();
           setIsCheckingAuth(false);
           return;
         }
 
-        const birthChart = await apiService.getUserBirthChart();
+        const birthChart = await withRetry(() => apiService.getUserBirthChart());
 
         if (birthChart && userInfo) {
           setUserData({
@@ -101,7 +114,10 @@ export function useAuth() {
         }
       } catch (error) {
         console.error('Erro ao verificar autenticação:', error);
-        apiService.logout();
+        // Só apaga o login quando o backend diz que a sessão não vale; falha de rede mantém a sessão
+        if (isAuthError(error)) {
+          apiService.logout();
+        }
       } finally {
         setIsCheckingAuth(false);
       }

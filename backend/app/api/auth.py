@@ -5,6 +5,8 @@ from sqlalchemy.orm import Session
 from datetime import datetime, timedelta, timezone
 import bcrypt
 import json
+import logging
+import os
 from typing import Optional
 from app.core.database import get_db
 from app.models.database import User, BirthChart, PendingRegistration
@@ -16,6 +18,8 @@ from app.services.astrology_calculator import calculate_birth_chart
 from app.services.email_service import generate_verification_code, send_verification_email
 from jose import JWTError, jwt
 from app.core.config import settings
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter()
 
@@ -46,8 +50,9 @@ def record_login(db: Session, user: User) -> None:
 
 
 def create_access_token(data: dict):
-    """Create a JWT access token."""
+    """Create a JWT access token (vale o mesmo que o cookie de login)."""
     to_encode = data.copy()
+    to_encode["exp"] = datetime.now(timezone.utc) + timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
     encoded_jwt = jwt.encode(to_encode, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
     return encoded_jwt
 
@@ -614,10 +619,8 @@ class GoogleVerifyResponse(BaseModel):
 
 
 class GoogleAuthRequest(BaseModel):
-    """Request para autenticação via Google"""
-    email: str
-    name: str
-    google_id: str  # Mantido para referência futura, mas não salvo no banco por enquanto
+    """Request para autenticação via Google: só a credencial; e-mail e nome saem dela, validados."""
+    credential: str
 
 
 class GoogleAuthResponse(BaseModel):
@@ -626,110 +629,69 @@ class GoogleAuthResponse(BaseModel):
     token_type: str
     is_new_user: bool
     needs_onboarding: bool
+    email: str = ""
+    name: str = ""
+
+
+def _is_production() -> bool:
+    return bool(os.getenv("RAILWAY_ENVIRONMENT") or os.getenv("PRODUCTION") == "true")
+
+
+def _decode_jwt_payload_unverified(credential: str) -> dict:
+    """Só para desenvolvimento e testes, sem GOOGLE_CLIENT_ID: lê o payload sem checar a assinatura."""
+    import base64
+
+    parts = credential.split('.')
+    if len(parts) != 3:
+        raise HTTPException(status_code=400, detail="Token JWT inválido")
+    payload = parts[1] + '=' * (-len(parts[1]) % 4)
+    try:
+        return json.loads(base64.urlsafe_b64decode(payload))
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Erro ao decodificar token: {str(e)}")
+
+
+def decode_google_credential(credential: str) -> GoogleVerifyResponse:
+    """Valida o ID token do Google e devolve quem é o usuário.
+
+    Com GOOGLE_CLIENT_ID, a assinatura, o emissor, o público e a validade são conferidos pelo Google.
+    Sem ele, só fora de produção o payload é lido sem conferência (dev e testes); em produção, recusa.
+    """
+    if not credential:
+        raise HTTPException(status_code=400, detail="Credencial não fornecida")
+
+    client_id = os.getenv("GOOGLE_CLIENT_ID") or settings.GOOGLE_CLIENT_ID
+    if client_id:
+        from google.auth.transport import requests as google_requests
+        from google.oauth2 import id_token
+        try:
+            idinfo = id_token.verify_oauth2_token(credential, google_requests.Request(), client_id)
+        except ValueError as e:
+            raise HTTPException(status_code=400, detail=f"Token inválido: {str(e)}")
+    elif _is_production():
+        logger.error("[GOOGLE_AUTH] GOOGLE_CLIENT_ID ausente em produção: login com Google recusado")
+        raise HTTPException(status_code=503, detail="Login com Google indisponível no momento")
+    else:
+        idinfo = _decode_jwt_payload_unverified(credential)
+
+    email = (idinfo.get("email") or "").strip().lower()
+    if not email:
+        raise HTTPException(status_code=400, detail="Email não encontrado no token")
+    if idinfo.get("email_verified") is False:
+        raise HTTPException(status_code=400, detail="E-mail do Google não verificado")
+
+    return GoogleVerifyResponse(
+        email=email,
+        name=idinfo.get("name") or email.split('@')[0],
+        picture=idinfo.get("picture"),
+        google_id=idinfo.get("sub") or "",
+    )
 
 
 @router.post("/google/verify", response_model=GoogleVerifyResponse)
 def verify_google_token(request: GoogleVerifyRequest):
-    """
-    Verifica o token JWT do Google e retorna dados do usuário.
-    """
-    try:
-        credential = request.credential
-        if not credential:
-            raise HTTPException(status_code=400, detail="Credencial não fornecido")
-        
-        # Tentar validar token com Google
-        # Se google-auth não estiver instalado, usar decodificação básica do JWT
-        try:
-            from google.auth.transport import requests as google_requests
-            from google.oauth2 import id_token
-            import os
-            
-            CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID") or settings.GOOGLE_CLIENT_ID
-            if not CLIENT_ID:
-                # Se não tiver CLIENT_ID configurado, decodificar JWT manualmente
-                import base64
-                import json
-                
-                # JWT tem 3 partes separadas por ponto
-                parts = credential.split('.')
-                if len(parts) != 3:
-                    raise HTTPException(status_code=400, detail="Token JWT inválido")
-                
-                # Decodificar payload (segunda parte)
-                payload = parts[1]
-                # Adicionar padding se necessário
-                padding = 4 - len(payload) % 4
-                if padding != 4:
-                    payload += '=' * padding
-                
-                decoded = base64.urlsafe_b64decode(payload)
-                idinfo = json.loads(decoded)
-                
-                email = idinfo.get("email")
-                name = idinfo.get("name")
-                picture = idinfo.get("picture")
-                google_id = idinfo.get("sub")
-            else:
-                # Validar token com Google oficialmente
-                idinfo = id_token.verify_oauth2_token(
-                    credential,
-                    google_requests.Request(),
-                    CLIENT_ID
-                )
-                
-                email = idinfo.get("email")
-                name = idinfo.get("name")
-                picture = idinfo.get("picture")
-                google_id = idinfo.get("sub")
-        except ImportError:
-            # Se google-auth não estiver instalado, usar decodificação manual
-            import base64
-            import json
-            
-            parts = credential.split('.')
-            if len(parts) != 3:
-                raise HTTPException(status_code=400, detail="Token JWT inválido")
-            
-            payload = parts[1]
-            padding = 4 - len(payload) % 4
-            if padding != 4:
-                payload += '=' * padding
-            
-            try:
-                decoded = base64.urlsafe_b64decode(payload)
-                idinfo = json.loads(decoded)
-                
-                email = idinfo.get("email")
-                name = idinfo.get("name")
-                picture = idinfo.get("picture")
-                google_id = idinfo.get("sub")
-            except Exception as e:
-                raise HTTPException(status_code=400, detail=f"Erro ao decodificar token: {str(e)}")
-        except ValueError as e:
-            raise HTTPException(status_code=400, detail=f"Token inválido: {str(e)}")
-        
-        if not email:
-            raise HTTPException(status_code=400, detail="Email não encontrado no token")
-        
-        return GoogleVerifyResponse(
-            email=email,
-            name=name or email.split('@')[0],
-            picture=picture,
-            google_id=google_id or credential[:50]  # Fallback se não tiver sub
-        )
-    except HTTPException:
-        raise
-    except Exception as e:
-        import traceback
-        print(f"[ERROR] Erro ao verificar token Google: {str(e)}")
-        print(traceback.format_exc())
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Erro ao verificar token: {str(e)}"
-        )
-
-
+    """Verifica o token JWT do Google e retorna dados do usuário."""
+    return decode_google_credential(request.credential)
 
 
 @router.post("/google", response_model=GoogleAuthResponse)
@@ -741,9 +703,9 @@ def google_auth(request: GoogleAuthRequest, response: Response, db: Session = De
     - Se o usuário já tem mapa astral, retorna needs_onboarding=False
     """
     try:
-        # Normalizar email (lowercase e trim) para garantir busca correta
-        normalized_email = request.email.strip().lower()
-        print(f"[GOOGLE_AUTH] Email recebido: '{request.email}' -> normalizado: '{normalized_email}'")
+        # E-mail e nome vêm da credencial validada, nunca do corpo da requisição
+        google_user = decode_google_credential(request.credential)
+        normalized_email = google_user.email
         
         # Verificar se o usuário já existe pelo email (usando func.lower para case-insensitive)
         from sqlalchemy import func
@@ -767,14 +729,16 @@ def google_auth(request: GoogleAuthRequest, response: Response, db: Session = De
                 access_token=access_token,
                 token_type="bearer",
                 is_new_user=False,
-                needs_onboarding=birth_chart is None
+                needs_onboarding=birth_chart is None,
+                email=normalized_email,
+                name=existing_user.name or google_user.name,
             )
         else:
             # Novo usuário via Google - criar sem senha e SEM verificação de email
             db_user = User(
                 email=normalized_email,  # Usar email normalizado
                 password_hash=None,  # Usuário Google não tem senha
-                name=request.name,
+                name=google_user.name,
                 is_active=True,  # Ativo imediatamente (Google já verifica email)
                 email_verified=True,  # Email já verificado pelo Google
                 verification_code=None,
@@ -794,8 +758,12 @@ def google_auth(request: GoogleAuthRequest, response: Response, db: Session = De
                 access_token=access_token,
                 token_type="bearer",
                 is_new_user=True,
-                needs_onboarding=True  # Novo usuário sempre precisa de onboarding
+                needs_onboarding=True,  # Novo usuário sempre precisa de onboarding
+                email=normalized_email,
+                name=google_user.name,
             )
+    except HTTPException:
+        raise
     except Exception as e:
         import traceback
         print(f"[ERROR] Erro na autenticação Google: {str(e)}")

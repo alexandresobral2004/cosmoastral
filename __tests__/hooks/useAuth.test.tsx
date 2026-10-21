@@ -11,6 +11,7 @@ jest.mock('next/navigation', () => ({
 
 // Mock API service
 jest.mock('@/services/api', () => ({
+  isAuthError: (e: any) => e?.status === 401 || e?.status === 403,
   apiService: {
     getCurrentUser: jest.fn(),
     getUserBirthChart: jest.fn(),
