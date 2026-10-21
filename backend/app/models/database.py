@@ -14,6 +14,7 @@ class PendingRegistration(Base):
     name = Column(String, nullable=True)
     verification_code = Column(String, nullable=False)
     verification_code_expires = Column(DateTime, nullable=False)
+    failed_attempts = Column(Integer, nullable=False, default=0, server_default="0")  # códigos errados seguidos
     
     # Dados do mapa astral (armazenados como JSON string)
     birth_chart_data = Column(Text, nullable=False)  # JSON string com todos os dados

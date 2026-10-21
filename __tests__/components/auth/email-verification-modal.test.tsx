@@ -91,7 +91,7 @@ describe('EmailVerificationModal Component', () => {
       );
 
       // O botão de reenvio só aparece quando o contador chega a zero
-      avancar(60);
+      avancar(300);
       expect(botaoReenviar()).toBeInTheDocument();
     });
 
@@ -229,7 +229,7 @@ describe('EmailVerificationModal Component', () => {
       mockOnResend.mockResolvedValue(undefined);
       renderWithProviders(<EmailVerificationModal {...defaultProps} />);
 
-      avancar(60);
+      avancar(300);
       await user().click(botaoReenviar());
 
       await waitFor(() => expect(mockOnResend).toHaveBeenCalled());
@@ -239,11 +239,11 @@ describe('EmailVerificationModal Component', () => {
       mockOnResend.mockResolvedValue(undefined);
       renderWithProviders(<EmailVerificationModal {...defaultProps} />);
 
-      avancar(60);
+      avancar(300);
       await user().click(botaoReenviar());
 
       await waitFor(() => expect(mockOnResend).toHaveBeenCalled());
-      expect(await screen.findByText(/60s/)).toBeInTheDocument();
+      expect(await screen.findByText(/5:00/)).toBeInTheDocument();
     });
 
     it('should clear code after resending', async () => {
@@ -252,7 +252,7 @@ describe('EmailVerificationModal Component', () => {
 
       const codeInput = screen.getByPlaceholderText(/000000/) as HTMLInputElement;
       await user().type(codeInput, '123456');
-      avancar(60);
+      avancar(300);
       await user().click(botaoReenviar());
 
       await waitFor(() => expect(codeInput.value).toBe(''));
@@ -262,7 +262,7 @@ describe('EmailVerificationModal Component', () => {
       mockOnResend.mockRejectedValue(new Error('Resend failed'));
       renderWithProviders(<EmailVerificationModal {...defaultProps} />);
 
-      avancar(60);
+      avancar(300);
       await user().click(botaoReenviar());
 
       await waitFor(() => expect(mockOnResend).toHaveBeenCalled());
@@ -305,18 +305,18 @@ describe('EmailVerificationModal Component', () => {
   });
 
   describe('Timer', () => {
-    it('should countdown from 60 seconds', () => {
+    it('should countdown from 5 minutes', () => {
       renderWithProviders(<EmailVerificationModal {...defaultProps} />);
 
-      expect(screen.getByText(/60s/)).toBeInTheDocument();
+      expect(screen.getByText(/5:00/)).toBeInTheDocument();
       avancar(1);
-      expect(screen.getByText(/59s/)).toBeInTheDocument();
+      expect(screen.getByText(/4:59/)).toBeInTheDocument();
     });
 
     it('should enable resend button when timer reaches 0', () => {
       renderWithProviders(<EmailVerificationModal {...defaultProps} />);
 
-      avancar(60);
+      avancar(300);
       expect(botaoReenviar()).not.toBeDisabled();
     });
   });

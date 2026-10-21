@@ -382,7 +382,9 @@ export const AuthPortal = ({ onAuthSuccess, onNeedsBirthData, onGoogleNeedsOnboa
       toast.error(
         language === 'pt' ? 'Código inválido' : 'Invalid code',
         {
-          description: errorMessage.includes('expirado') || errorMessage.includes('expired')
+          description: errorMessage.includes('tentativas')
+            ? (language === 'pt' ? 'Muitas tentativas erradas. Peça um novo código.' : 'Too many wrong attempts. Request a new code.')
+            : errorMessage.includes('expirado') || errorMessage.includes('expired')
             ? (language === 'pt' ? 'Código expirado. Solicite um novo.' : 'Code expired. Request a new one.')
             : (language === 'pt' ? 'Verifique o código e tente novamente.' : 'Check the code and try again.'),
           duration: 5000

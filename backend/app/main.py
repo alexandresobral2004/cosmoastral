@@ -121,6 +121,7 @@ try:
                         name VARCHAR,
                         verification_code VARCHAR NOT NULL,
                         verification_code_expires TIMESTAMP NOT NULL,
+                        failed_attempts INTEGER NOT NULL DEFAULT 0,
                         birth_chart_data TEXT NOT NULL,
                         created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
                     )
@@ -132,6 +133,11 @@ try:
                 print("[MIGRATION] ✅ Tabela pending_registrations criada com sucesso!")
         else:
             print("[MIGRATION] ✅ Tabela pending_registrations já existe")
+            if 'failed_attempts' not in [c['name'] for c in inspector.get_columns('pending_registrations')]:
+                print("[MIGRATION] Adicionando pending_registrations.failed_attempts...")
+                with engine.connect() as conn:
+                    conn.execute(text("ALTER TABLE pending_registrations ADD COLUMN failed_attempts INTEGER NOT NULL DEFAULT 0"))
+                    conn.commit()
     except Exception as e:
         print(f"[MIGRATION] Aviso ao verificar tabela pending_registrations: {e}")
         # Tentar criar via SQLAlchemy como fallback

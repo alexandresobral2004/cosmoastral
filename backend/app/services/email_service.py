@@ -12,6 +12,9 @@ RESEND_API_URL = "https://api.resend.com/emails"
 RESEND_TIMEOUT_SECONDS = 15
 
 
+CODE_TTL_MINUTES = 5  # validade do código de confirmação do cadastro
+
+
 def generate_verification_code() -> str:
     """Gera um código de verificação de 6 dígitos."""
     return str(secrets.randbelow(900000) + 100000)
@@ -39,7 +42,7 @@ def _build_html(name: str, code: str) -> str:
             <p>Olá {name},</p>
             <p>Seu código de verificação é:</p>
             <div class="code">{code}</div>
-            <p>Este código expira em <strong>1 minuto</strong>.</p>
+            <p>Este código expira em <strong>{CODE_TTL_MINUTES} minutos</strong>.</p>
             <p>Se você não solicitou este código, ignore este email.</p>
             <div class="footer">
                 <p>Atenciosamente,<br>Equipe CosmoAstral</p>

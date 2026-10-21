@@ -10,6 +10,10 @@ import { useLanguage } from '../i18n';
 import { toast } from 'sonner';
 import '../styles/login-page.css';
 
+/** Validade do código, igual a CODE_TTL_MINUTES do backend (5 minutos). */
+const CODE_TTL_SECONDS = 5 * 60;
+const formatTimeLeft = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+
 interface EmailVerificationModalProps {
   isOpen: boolean;
   email: string;
@@ -27,14 +31,14 @@ export const EmailVerificationModal: React.FC<EmailVerificationModalProps> = ({
 }) => {
   const { language, t } = useLanguage();
   const [code, setCode] = useState('');
-  const [timeLeft, setTimeLeft] = useState(60); // 1 minuto
+  const [timeLeft, setTimeLeft] = useState(CODE_TTL_SECONDS);
   const [isLoading, setIsLoading] = useState(false);
   const [isResending, setIsResending] = useState(false);
 
   useEffect(() => {
     if (!isOpen) {
       setCode('');
-      setTimeLeft(60);
+      setTimeLeft(CODE_TTL_SECONDS);
       return;
     }
 
@@ -72,7 +76,7 @@ export const EmailVerificationModal: React.FC<EmailVerificationModalProps> = ({
     setIsResending(true);
     try {
       await onResend();
-      setTimeLeft(60); // Reiniciar contador
+      setTimeLeft(CODE_TTL_SECONDS); // Reiniciar contador
       setCode('');
       toast.success(
         language === 'pt' ? 'Código reenviado!' : 'Code resent!',
@@ -193,7 +197,7 @@ export const EmailVerificationModal: React.FC<EmailVerificationModalProps> = ({
         }}>
           {timeLeft > 0 ? (
             <p style={{ margin: 0, fontSize: '0.9rem' }}>
-              {texts.timeLeft[language]}: <strong>{timeLeft}s</strong>
+              {texts.timeLeft[language]}: <strong>{formatTimeLeft(timeLeft)}</strong>
             </p>
           ) : (
             <AstroButton

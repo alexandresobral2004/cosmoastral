@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 from datetime import datetime, timedelta, timezone
 import bcrypt
 import json
+import secrets
 import logging
 import os
 from typing import Optional
@@ -15,7 +16,9 @@ from app.models.schemas import (
     UserRegister, UserResponse, BirthChartResponse, Token, UserCreate, UserUpdateRequest, UserLogin, EmailVerificationResponse
 )
 from app.services.astrology_calculator import calculate_birth_chart
-from app.services.email_service import generate_verification_code, send_verification_email
+from app.services.email_service import CODE_TTL_MINUTES, generate_verification_code, send_verification_email
+
+CODE_MAX_ATTEMPTS = 5  # tentativas erradas do código antes de exigir um novo
 from jose import JWTError, jwt
 from app.core.config import settings
 
@@ -106,16 +109,9 @@ def register(user_data: UserRegister, background_tasks: BackgroundTasks, respons
             PendingRegistration.email == user_data.email
         ).first()
         if existing_pending:
-            # Limpar registro pendente expirado
-            if existing_pending.verification_code_expires < datetime.now():
-                db.delete(existing_pending)
-                db.commit()
-            else:
-                db.rollback()
-                raise HTTPException(
-                    status_code=status.HTTP_400_BAD_REQUEST,
-                    detail="Já existe um registro pendente para este email. Verifique seu email ou aguarde a expiração."
-                )
+            # Um novo cadastro substitui o pendente (e-mail errado, código perdido): sai um código novo
+            db.delete(existing_pending)
+            db.commit()
         
         # Hash da senha (se fornecida)
         password_hash = None
@@ -149,7 +145,7 @@ def register(user_data: UserRegister, background_tasks: BackgroundTasks, respons
         
         # Gerar código de verificação
         verification_code = generate_verification_code()
-        expires_at = datetime.now() + timedelta(minutes=1)  # 1 minuto de expiração
+        expires_at = datetime.now() + timedelta(minutes=CODE_TTL_MINUTES)
         
         # Preparar dados do birth chart para armazenar como JSON
         birth_chart_json = {
@@ -241,14 +237,18 @@ def verify_email(
     if not pending_reg:
         raise HTTPException(status_code=404, detail="Registro pendente não encontrado. Por favor, registre-se novamente.")
     
-    # Verificar se o código expirou
+    # Verificar se o código expirou (o registro fica: dá para pedir um novo código)
     if pending_reg.verification_code_expires < datetime.now():
-        db.delete(pending_reg)
-        db.commit()
-        raise HTTPException(status_code=400, detail="Código expirado. Por favor, registre-se novamente.")
+        raise HTTPException(status_code=400, detail="Código expirado. Peça um novo código.")
     
-    # Verificar se o código está correto
-    if pending_reg.verification_code != verification_request.code:
+    # Verificar se o código está correto; errar demais invalida o código (impede adivinhar os 6 dígitos)
+    if not secrets.compare_digest(pending_reg.verification_code, (verification_request.code or "").strip()):
+        pending_reg.failed_attempts = (pending_reg.failed_attempts or 0) + 1
+        if pending_reg.failed_attempts >= CODE_MAX_ATTEMPTS:
+            pending_reg.verification_code_expires = datetime.now()
+            db.commit()
+            raise HTTPException(status_code=400, detail="Muitas tentativas erradas. Peça um novo código.")
+        db.commit()
         raise HTTPException(status_code=400, detail="Código inválido")
     
     try:
@@ -346,10 +346,11 @@ def resend_verification(
     
     # Gerar novo código
     verification_code = generate_verification_code()
-    expires_at = datetime.now() + timedelta(minutes=1)
+    expires_at = datetime.now() + timedelta(minutes=CODE_TTL_MINUTES)
     
     pending_reg.verification_code = verification_code
     pending_reg.verification_code_expires = expires_at
+    pending_reg.failed_attempts = 0
     db.commit()
     
     # Enviar email em background (não bloqueia a resposta)
