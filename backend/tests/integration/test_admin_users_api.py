@@ -160,7 +160,7 @@ def test_admin_fixo_usa_o_plano_mestre(db):
     assert row["plan"] == "mestre" and row["chat_limite"] > 0
 
 
-def test_admin_libera_plano_acima_da_assinatura_e_ele_so_vale_enquanto_ela_esta_paga(db):
+def test_admin_libera_plano_acima_da_assinatura_e_ele_continua_valendo_mesmo_sem_assinatura_paga(db):
     from app.api.billing import recompute_user_plan
     boss = make(db, BOSS)
     cliente = make(db, "assinante@usuarios.example.com", plan="essencial")
@@ -168,14 +168,24 @@ def test_admin_libera_plano_acima_da_assinatura_e_ele_so_vale_enquanto_ela_esta_
     r = c.patch(f"/api/admin/users/{cliente.id}", json={"plan_granted": "mestre"}, headers=h)
     assert r.status_code == 200
     assert r.json()["plan"] == "mestre" and r.json()["plan_paid"] == "essencial" and r.json()["plan_granted"] == "mestre"
-    # sem assinatura paga (cancelou, cartão falhou) o plano liberado deixa de valer, mas fica guardado
+    # cancelou a assinatura, cartão falhou etc.: o plano liberado pelo admin continua valendo
     db.refresh(cliente)
     recompute_user_plan(db, cliente)
     db.commit()
     row = c.get("/api/admin/users?search=assinante", headers=h).json()["users"][0]
-    assert row["plan"] == "free" and row["plan_paid"] == "free" and row["plan_granted"] == "mestre"
+    assert row["plan"] == "mestre" and row["plan_paid"] == "free" and row["plan_granted"] == "mestre"
     # "free" tira o plano liberado; plano desconhecido é recusado
     assert c.patch(f"/api/admin/users/{cliente.id}", json={"plan_granted": "free"}, headers=h).json()["plan_granted"] is None
     assert c.patch(f"/api/admin/users/{cliente.id}", json={"plan_granted": "ouro"}, headers=h).status_code == 400
     # quem não é admin não libera plano
     assert c.patch(f"/api/admin/users/{cliente.id}", json={"plan_granted": "mestre"}, headers=head(cliente)).status_code == 403
+
+
+def test_admin_libera_plano_pra_quem_nunca_assinou_nada(db):
+    """Quem está no Gratuito puro (nunca pagou) também pode ser promovido pelo admin."""
+    boss = make(db, BOSS)
+    gratuito = make(db, "gratuito@usuarios.example.com", plan="free")
+    c, h = TestClient(app), head(boss)
+    r = c.patch(f"/api/admin/users/{gratuito.id}", json={"plan_granted": "mestre"}, headers=h)
+    assert r.status_code == 200
+    assert r.json()["plan"] == "mestre" and r.json()["plan_paid"] == "free" and r.json()["plan_granted"] == "mestre"

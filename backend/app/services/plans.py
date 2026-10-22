@@ -70,17 +70,16 @@ def as_utc(moment: datetime) -> datetime:
 
 
 def plan_of(user) -> Plan:
-    """Plano efetivo: o da assinatura (até `plan_until`, se houver); enquanto ela estiver paga, vale o plano liberado
-    pelo administrador, se for mais alto (cancelou ou o cartão falhou, perde o liberado); quem foi marcado premium vale, no mínimo, Completo; administradores (marcados ou fixos em
-    ADMIN_EMAILS) valem Mestre."""
+    """Plano efetivo: o maior entre o da assinatura (até `plan_until`, se houver) e o liberado pelo administrador
+    (`plan_granted` vale mesmo sem nenhuma assinatura paga); quem foi marcado premium vale, no mínimo, Completo;
+    administradores (marcados ou fixos em ADMIN_EMAILS) valem Mestre."""
     if getattr(user, "is_admin", False) or _is_fixed_admin(user):
         return PLANS["mestre"]
     plan_id = best_plan([getattr(user, "plan", None) or "free"])
     until = getattr(user, "plan_until", None)
     if until and as_utc(until) <= datetime.now(timezone.utc):
         plan_id = "free"
-    if is_paid(plan_id):
-        plan_id = best_plan([plan_id, getattr(user, "plan_granted", None) or "free"])
+    plan_id = best_plan([plan_id, getattr(user, "plan_granted", None) or "free"])
     if getattr(user, "is_premium", False):
         plan_id = best_plan([plan_id, "completo"])
     return PLANS[plan_id]
