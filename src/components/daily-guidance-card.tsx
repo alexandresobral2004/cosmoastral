@@ -140,7 +140,7 @@ export const DailyGuidanceCard: React.FC<DailyGuidanceCardProps> = ({ onMercuryR
         </span>
       </div>
       <p className="dg-disclaimer">
-        Orientação para reflexão e planejamento, baseada em tendências. Não substitui aconselhamento profissional.
+        Orientação para reflexão e planejamento, baseada em tendências. Os astros inclinam, mas não determinam: não substitui aconselhamento profissional. Para questões de saúde, procure sempre um médico.
       </p>
     </section>
   );
