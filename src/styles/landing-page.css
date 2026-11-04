@@ -71,7 +71,7 @@
 }
 
 .landing-logo-text p {
-  font-size: 0.875rem;
+  font-size: 1rem;
   color: hsl(var(--muted-foreground));
   margin: 0;
   line-height: 1.2;
@@ -139,7 +139,7 @@
   border: 1px solid rgba(255, 137, 4, 0.3);
   border-radius: 9999px;
   color: #ffb86a;
-  font-size: 0.875rem;
+  font-size: 1rem;
   margin-bottom: 2rem;
 }
 
@@ -230,7 +230,7 @@
   align-items: center;
   gap: 0.5rem;
   color: #e9d4ff;
-  font-size: 0.875rem;
+  font-size: 1rem;
 }
 
 .landing-hero-trust-item svg {
@@ -286,7 +286,7 @@
 }
 
 .landing-social-proof-label {
-  font-size: 0.875rem;
+  font-size: 1rem;
   color: hsl(var(--muted-foreground));
 }
 
@@ -314,10 +314,14 @@
 
 .landing-section-title {
   font-family: var(--font-sans);
-  font-size: 1rem;
-  font-weight: 400;
+  font-size: 1.75rem; /* 28px no celular (plano de legibilidade) */
+  font-weight: 700;
+  line-height: 1.2;
   color: hsl(var(--foreground));
   margin: 0 0 1rem;
+}
+@media (min-width: 640px) {
+  .landing-section-title { font-size: 2.5rem; } /* 40px no desktop */
 }
 
 .landing-section-description {
@@ -423,7 +427,7 @@
   background: #e9d4ff;
   color: #8200db;
   border-radius: 9999px;
-  font-size: 0.875rem;
+  font-size: 1rem;
   margin-bottom: 1.5rem;
 }
 
@@ -473,7 +477,7 @@
   align-items: center;
   gap: 0.75rem;
   color: hsl(var(--muted-foreground));
-  font-size: 0.875rem;
+  font-size: 1rem;
 }
 
 .landing-features-security svg {
@@ -517,7 +521,7 @@
   background: rgba(255, 255, 255, 0.2);
   color: white;
   border-radius: 9999px;
-  font-size: 0.875rem;
+  font-size: 1rem;
   margin-bottom: 1.5rem;
 }
 
@@ -567,7 +571,7 @@
 
 .landing-features-card-proof-text {
   color: #e9d4ff;
-  font-size: 0.875rem;
+  font-size: 1rem;
   margin: 0 0 1rem;
 }
 
@@ -596,7 +600,7 @@
 }
 
 .landing-features-card-proof-label {
-  font-size: 0.875rem;
+  font-size: 1rem;
   color: #e9d4ff;
 }
 
@@ -619,7 +623,7 @@
   background: #e9d4ff;
   color: #8200db;
   border-radius: 9999px;
-  font-size: 0.875rem;
+  font-size: 1rem;
   margin-bottom: 1.5rem;
 }
 
@@ -690,7 +694,7 @@
 }
 
 .landing-testimonial-role {
-  font-size: 0.875rem;
+  font-size: 1rem;
   color: hsl(var(--muted-foreground));
   margin: 0;
 }
@@ -766,7 +770,7 @@
   }
 
   .landing-logo-text h1 {
-    font-size: 0.875rem;
+    font-size: 1rem;
   }
 
   .landing-logo-text p {
@@ -853,3 +857,29 @@
 .landing-header-link { margin-left: auto; margin-right: 1rem; color: inherit; font-weight: 600; text-decoration: none; padding: 0 4px; min-height: 44px; display: inline-flex; align-items: center; }
 .landing-header-link:hover { text-decoration: underline; }
 .landing-header-link:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 2px; }
+
+/* ============================================================================
+ * SEÇÕES DO SISTEMA (como funciona, exemplo, recursos) - plano docs/PLANO-LANDING-SISTEMA.md
+ * ============================================================================ */
+.landing-passos { list-style: none; padding: 0; margin: 2rem 0 0; display: grid; gap: 1.5rem; }
+@media (min-width: 900px) { .landing-passos { grid-template-columns: repeat(3, 1fr); } }
+.landing-passo { background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 16px; padding: 1.5rem; }
+.landing-passo-numero { display: inline-flex; align-items: center; justify-content: center; width: 2.25rem; height: 2.25rem; border-radius: 999px; background: hsl(var(--accent)); color: hsl(var(--accent-foreground)); font-weight: 700; }
+.landing-passo-titulo { margin: 0.75rem 0 0.5rem; font-size: 1.25rem; font-weight: 700; }
+.landing-passo-texto { margin: 0; font-size: 1rem; line-height: 1.5; }
+
+.landing-demo-card { margin-top: 2rem; background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 16px; padding: 1.5rem; }
+.landing-demo-nome { margin: 0 0 1rem; font-size: 1rem; font-weight: 600; }
+.landing-demo-grid { display: grid; gap: 1.5rem; }
+@media (min-width: 640px) { .landing-demo-grid { grid-template-columns: 1fr 1fr; } }
+.landing-demo-subtitulo { margin: 0 0 0.5rem; font-size: 1.125rem; font-weight: 700; }
+.landing-demo-lista { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.5rem; font-size: 1rem; }
+
+.landing-sistema-grid { margin-top: 2rem; display: grid; gap: 1.25rem; }
+@media (min-width: 900px) { .landing-sistema-grid { grid-template-columns: repeat(3, 1fr); } }
+.landing-sistema-card { background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 16px; padding: 1.5rem; }
+.landing-sistema-titulo { margin: 0 0 0.5rem; font-size: 1.25rem; font-weight: 700; }
+.landing-sistema-texto { margin: 0; font-size: 1rem; line-height: 1.5; }
+
+.landing-footer-links { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: center; margin-bottom: 0.75rem; }
+.landing-footer-links a { min-height: 44px; display: inline-flex; align-items: center; color: inherit; }

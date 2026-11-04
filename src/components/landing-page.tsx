@@ -1,19 +1,18 @@
 'use client';
 
 import { useState } from 'react';
-import { ArrowRight, Mail, Star, Users, FileText, TrendingUp, Zap, Target, Heart, Check, Shield } from 'lucide-react';
+import { ArrowRight, Mail, Star, Zap, Target, Heart, Check } from 'lucide-react';
 import { AstroButton } from './astro-button';
 import { AstroInput } from './astro-input';
+import { COMO_FUNCIONA, EXEMPLO_FICTICIO, RECURSOS_DO_SISTEMA } from '../content/landing-sistema';
 import '../styles/landing-page.css';
 
 interface LandingPageProps {
   onEnter: () => void;
   onGetStarted: () => void;
-  /** Chamada do blog, montada no servidor (app/page.tsx) e encaixada logo abaixo do topo. */
-  blogSlot?: React.ReactNode;
 }
 
-export function LandingPage({ onEnter, onGetStarted, blogSlot }: LandingPageProps) {
+export function LandingPage({ onEnter, onGetStarted }: LandingPageProps) {
   const [email, setEmail] = useState('');
 
   // Debug code removed for production
@@ -90,35 +89,51 @@ export function LandingPage({ onEnter, onGetStarted, blogSlot }: LandingPageProp
         </div>
       </section>
 
-      {/* Chamada do blog (renderizada no servidor) */}
-      {blogSlot}
+      {/* Como funciona */}
+      <section className="landing-como-funciona">
+        <div className="landing-benefits-content">
+          <div className="landing-section-header">
+            <h3 className="landing-section-title">Como funciona</h3>
+          </div>
+          <ol className="landing-passos">
+            {COMO_FUNCIONA.map((item) => (
+              <li key={item.passo} className="landing-passo">
+                <span className="landing-passo-numero">{item.passo}</span>
+                <h4 className="landing-passo-titulo">{item.titulo}</h4>
+                <p className="landing-passo-texto">{item.texto}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
 
-      {/* Social Proof */}
-      <section className="landing-social-proof">
-        <div className="landing-social-proof-grid">
-          <div className="landing-social-proof-item">
-            <div className="landing-social-proof-stars">
-              {Array.from({ length: 5 }).map((_, i) => (
-                <Star key={i} size={20} fill="currentColor" />
-              ))}
+      {/* Demonstração do mapa gratuito (fictícia) */}
+      <section className="landing-demo">
+        <div className="landing-benefits-content">
+          <div className="landing-section-header">
+            <h3 className="landing-section-title">Veja um exemplo</h3>
+            <p className="landing-section-description">Exemplo ilustrativo, com dados fictícios.</p>
+          </div>
+          <div className="landing-demo-card">
+            <p className="landing-demo-nome">{EXEMPLO_FICTICIO.nome} · {EXEMPLO_FICTICIO.nascimento}</p>
+            <div className="landing-demo-grid">
+              <div>
+                <h4 className="landing-demo-subtitulo">Mapa astral</h4>
+                <ul className="landing-demo-lista">
+                  {EXEMPLO_FICTICIO.mapa.map((item) => (
+                    <li key={item.label}><strong>{item.label}:</strong> {item.valor}</li>
+                  ))}
+                </ul>
+              </div>
+              <div>
+                <h4 className="landing-demo-subtitulo">Numerologia</h4>
+                <ul className="landing-demo-lista">
+                  {EXEMPLO_FICTICIO.numerologia.map((item) => (
+                    <li key={item.label}><strong>{item.label}:</strong> {item.valor}</li>
+                  ))}
+                </ul>
+              </div>
             </div>
-            <div className="landing-social-proof-value">4.9/5</div>
-            <div className="landing-social-proof-label">Avaliação média</div>
-          </div>
-          <div className="landing-social-proof-item">
-            <Users size={32} />
-            <div className="landing-social-proof-value">+10.000</div>
-            <div className="landing-social-proof-label">Usuários ativos</div>
-          </div>
-          <div className="landing-social-proof-item">
-            <FileText size={32} />
-            <div className="landing-social-proof-value">+50.000</div>
-            <div className="landing-social-proof-label">Mapas gerados</div>
-          </div>
-          <div className="landing-social-proof-item">
-            <TrendingUp size={32} />
-            <div className="landing-social-proof-value">98%</div>
-            <div className="landing-social-proof-label">Satisfação</div>
           </div>
         </div>
       </section>
@@ -180,133 +195,17 @@ export function LandingPage({ onEnter, onGetStarted, blogSlot }: LandingPageProp
         </div>
       </section>
 
-      {/* Features Section */}
-      <section className="landing-features">
-        <div className="landing-features-content">
-          <div className="landing-features-left">
-            <div className="landing-features-badge">Plataforma Completa</div>
-            <h3 className="landing-features-title">
-              Tudo que você precisa para se conhecer profundamente
-            </h3>
-            <p className="landing-features-description">
-              Acesso completo e ilimitado a todas as ferramentas de astrologia e numerologia. Sem cobranças ocultas, sem surpresas.
-            </p>
-            <ul className="landing-features-list">
-              {[
-                'Mapa Astral completo e personalizado',
-                'Análise numerológica detalhada',
-                'Previsões para o seu ano (Revolução Solar)',
-                'Compatibilidade amorosa e profissional',
-                'Acompanhamento de trânsitos atuais',
-                'Relatórios em PDF para download',
-                'Atualizações diárias personalizadas',
-                'Suporte especializado',
-              ].map((feature, i) => (
-                <li key={i} className="landing-features-item">
-                  <Check size={16} />
-                  <span>{feature}</span>
-                </li>
-              ))}
-            </ul>
-            <div className="landing-features-security">
-              <Shield size={20} />
-              <span>Seus dados estão seguros e protegidos</span>
-            </div>
-          </div>
-          <div className="landing-features-right">
-            <div className="landing-features-card">
-              <div className="landing-features-card-stars">
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <div key={i} className="landing-features-card-star" />
-                ))}
-              </div>
-              <div className="landing-features-card-badge">⚡ Oferta Especial</div>
-              <h4 className="landing-features-card-title">Comece gratuitamente hoje</h4>
-              <p className="landing-features-card-description">
-                Crie sua conta agora e tenha acesso imediato ao seu mapa astral completo. Sem necessidade de cartão de crédito.
-              </p>
-              <form onSubmit={handleSubmit} className="landing-features-card-cta">
-                <div className="landing-hero-input-wrapper">
-                  <Mail className="landing-hero-input-icon" size={20} />
-                  <AstroInput
-                    type="email"
-                    placeholder="Digite seu melhor email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="landing-hero-input"
-                  />
-                </div>
-                <AstroButton type="submit" className="landing-features-card-button">
-                  Começar Grátis
-                  <ArrowRight size={20} />
-                </AstroButton>
-              </form>
-              <div className="landing-features-card-proof">
-                <p className="landing-features-card-proof-text">Junte-se a milhares de usuários satisfeitos:</p>
-                <div className="landing-features-card-proof-stats">
-                  <div className="landing-features-card-proof-stars">
-                    {Array.from({ length: 5 }).map((_, i) => (
-                      <Star key={i} size={20} fill="currentColor" />
-                    ))}
-                  </div>
-                  <div className="landing-features-card-proof-divider" />
-                  <div className="landing-features-card-proof-stat">
-                    <div className="landing-features-card-proof-value">+10.000</div>
-                    <div className="landing-features-card-proof-label">Usuários ativos</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Testimonials */}
-      <section className="landing-testimonials">
-        <div className="landing-testimonials-content">
+      {/* O que o sistema entrega */}
+      <section className="landing-sistema">
+        <div className="landing-benefits-content">
           <div className="landing-section-header">
-            <div className="landing-testimonials-badge">Depoimentos Reais</div>
-            <h3 className="landing-section-title">Veja o que dizem quem já começou</h3>
-            <p className="landing-section-description">
-              Milhares de vidas transformadas através do autoconhecimento
-            </p>
+            <h3 className="landing-section-title">O que você encontra no sistema</h3>
           </div>
-          <div className="landing-testimonials-grid">
-            {[
-              {
-                quote: '"O mapa astral me ajudou a entender meus pontos fortes e usar isso no meu negócio. Resultados incríveis em 3 meses!"',
-                name: 'Maria Silva',
-                role: 'Empresária',
-                emoji: '👩‍💼',
-              },
-              {
-                quote: '"A revolução solar foi exata. Consegui me preparar para mudanças profissionais e hoje estou no emprego dos sonhos."',
-                name: 'João Santos',
-                role: 'Analista de TI',
-                emoji: '👨‍💻',
-              },
-              {
-                quote: '"Uso as análises com meus pacientes. A precisão é impressionante e ajuda muito no processo terapêutico."',
-                name: 'Ana Costa',
-                role: 'Psicóloga',
-                emoji: '👩‍⚕️',
-              },
-            ].map((testimonial, i) => (
-              <div key={i} className="landing-testimonial-card">
-                <div className="landing-testimonial-stars">
-                  {Array.from({ length: 5 }).map((_, j) => (
-                    <Star key={j} size={20} fill="currentColor" />
-                  ))}
-                </div>
-                <p className="landing-testimonial-quote">{testimonial.quote}</p>
-                <div className="landing-testimonial-author">
-                  <div className="landing-testimonial-avatar">{testimonial.emoji}</div>
-                  <div className="landing-testimonial-info">
-                    <div className="landing-testimonial-name">{testimonial.name}</div>
-                    <div className="landing-testimonial-role">{testimonial.role}</div>
-                  </div>
-                </div>
-                <div className="landing-testimonial-quote-icon">"</div>
+          <div className="landing-sistema-grid">
+            {RECURSOS_DO_SISTEMA.map((recurso) => (
+              <div key={recurso.titulo} className="landing-sistema-card">
+                <h4 className="landing-sistema-titulo">{recurso.titulo}</h4>
+                <p className="landing-sistema-texto">{recurso.texto}</p>
               </div>
             ))}
           </div>
@@ -355,6 +254,11 @@ export function LandingPage({ onEnter, onGetStarted, blogSlot }: LandingPageProp
 
       {/* Footer */}
       <footer className="landing-footer">
+        <nav className="landing-footer-links" aria-label="Links do site">
+          <a href="/guia-astrologia">Guia de astrologia</a>
+          <a href="/blog">Blog</a>
+          <a href="/ceu-de-hoje">Céu de hoje</a>
+        </nav>
         <p>© 2025 CosmoAstral. Desbloqueie os mistérios das suas estrelas.</p>
       </footer>
     </div>

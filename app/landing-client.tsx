@@ -1,10 +1,9 @@
 'use client';
 
-import type { ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { LandingPage } from '@/components/landing-page';
 
-export function LandingPageClient({ blogSlot }: { blogSlot?: ReactNode }) {
+export function LandingPageClient() {
   const router = useRouter();
 
   const handleEnter = () => {
@@ -19,7 +18,6 @@ export function LandingPageClient({ blogSlot }: { blogSlot?: ReactNode }) {
     <LandingPage
       onEnter={handleEnter}
       onGetStarted={handleGetStarted}
-      blogSlot={blogSlot}
     />
   );
 }

@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { BlogHighlight } from '@/components/blog-highlight';
 import { LandingPageClient } from './landing-client';
 import { DEFAULT_OG_IMAGES } from '@/lib/seo';
 
@@ -19,5 +18,5 @@ export const metadata: Metadata = {
 };
 
 export default function HomePage() {
-  return <LandingPageClient blogSlot={<BlogHighlight />} />;
+  return <LandingPageClient />;
 }
