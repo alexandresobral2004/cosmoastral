@@ -1,0 +1,275 @@
+# Manifesto do índice RAG (fonte da verdade). Aplicar: python scripts/add_book_to_index.py --manifesto rag_sources.yaml --sync
+#
+# Campos de cada obra:
+#   id          identificador curto, vira fonte_id nos trechos
+#   fonte       nome exato como aparece na citação (é a chave de ligação com o índice)
+#   arquivo     nome do PDF em docs/livros/ (para .md, nome do arquivo em docs/)
+#   categoria   astrology | numerology | saude
+#   idioma      pt | en
+#   deslocamento  páginas do PDF antes da página 1 impressa (0 se a numeração bate)
+#   licenca     proprio | dominio_publico | licenciado | uso_interno
+#   ativo       todas as obras estão ativas por decisão do usuário
+#
+# Fora do manifesto = removido no --sync. Já removidos: SWISS_EPHEMERIS_MIGRATION.md, RAG_METADADOS_ESTRUTURA.md,
+# APLICACAO_METADADOS_STATUS.md, RAG_ESTRUTURA_REORGANIZADA.md, num.pdf, Exemplo_de_Mapa_Online (1).pdf.
+# Licenças dos livros em inglês marcadas como "licenciado": confirmar com o usuário.
+
+obras:
+  # --- Conteúdo próprio do site (extraído por backend/scripts/extrai_conteudo_site.py, antes do --sync) ---
+  - id: conteudo_cosmoastral_astrologia
+    fonte: Conteúdo CosmoAstral
+    arquivo: "src/content (guia-astrologia, lua.ts, ceu-de-hoje.ts)"
+    categoria: astrology
+    idioma: pt
+    deslocamento: 0
+    licenca: proprio
+    ativo: true
+  - id: conteudo_cosmoastral_numerologia
+    fonte: Conteúdo CosmoAstral - Numerologia
+    arquivo: "src/content (numero-do-dia.ts, numerologia/losango.json) e backend/docs/numerologia"
+    categoria: numerology
+    idioma: pt
+    deslocamento: 0
+    licenca: proprio
+    ativo: true
+  # --- Documentos próprios do projeto (guias de astrologia) ---
+  - id: base_conhecimento_hierarquica
+    fonte: BASE_CONHECIMENTO_HIERARQUICA.md
+    arquivo: BASE_CONHECIMENTO_HIERARQUICA.md
+    categoria: astrology
+    idioma: pt
+    deslocamento: 0
+    licenca: proprio
+    ativo: true
+  - id: analise_setorial_casas
+    fonte: ANALISE_SETORIAL_AVANCADA_CASAS.md
+    arquivo: ANALISE_SETORIAL_AVANCADA_CASAS.md
+    categoria: astrology
+    idioma: pt
+    deslocamento: 0
+    licenca: proprio
+    ativo: true
+  - id: nodos_lunares
+    fonte: NODOS_LUNARES_GUIA_COMPLETO.md
+    arquivo: NODOS_LUNARES_GUIA_COMPLETO.md
+    categoria: astrology
+    idioma: pt
+    deslocamento: 0
+    licenca: proprio
+    ativo: true
+  - id: combinatoria_interpretativa
+    fonte: COMBINATORIA_INTERPRETATIVA.md
+    arquivo: COMBINATORIA_INTERPRETATIVA.md
+    categoria: astrology
+    idioma: pt
+    deslocamento: 0
+    licenca: proprio
+    ativo: true
+  - id: revolucao_solar
+    fonte: REVOLUCAO_SOLAR_GUIA_COMPLETO.md
+    arquivo: REVOLUCAO_SOLAR_GUIA_COMPLETO.md
+    categoria: astrology
+    idioma: pt
+    deslocamento: 0
+    licenca: proprio
+    ativo: true
+  - id: aspectos_e_conexoes
+    fonte: ASPECTOS_E_CONEXOES.md
+    arquivo: ASPECTOS_E_CONEXOES.md
+    categoria: astrology
+    idioma: pt
+    deslocamento: 0
+    licenca: proprio
+    ativo: true
+  - id: entidades_fundamentais
+    fonte: ENTIDADES_FUNDAMENTAIS_ASTROLOGIA.md
+    arquivo: ENTIDADES_FUNDAMENTAIS_ASTROLOGIA.md
+    categoria: astrology
+    idioma: pt
+    deslocamento: 0
+    licenca: proprio
+    ativo: true
+  - id: pontos_karmicos
+    fonte: PONTOS_KARMICOS_EVOLUTIVOS.md
+    arquivo: PONTOS_KARMICOS_EVOLUTIVOS.md
+    categoria: astrology
+    idioma: pt
+    deslocamento: 0
+    licenca: proprio
+    ativo: true
+  - id: ciclos_criticos
+    fonte: CICLOS_CRITICOS.md
+    arquivo: CICLOS_CRITICOS.md
+    categoria: astrology
+    idioma: pt
+    deslocamento: 0
+    licenca: proprio
+    ativo: true
+  - id: dignidades_debilidades
+    fonte: DIGNIDADES_DEBILIDADES_FORCA_PLANETARIA.md
+    arquivo: DIGNIDADES_DEBILIDADES_FORCA_PLANETARIA.md
+    categoria: astrology
+    idioma: pt
+    deslocamento: 0
+    licenca: proprio
+    ativo: true
+
+  # --- Livros de astrologia (em inglês) ---
+  - id: woolfolk
+    fonte: "Woolfolk - The Only Astrology Book You'll Ever Need"
+    arquivo: theonlyastrologybookyouwilleverneed.pdf  # índice antigo registrava astro1.pdf
+    categoria: astrology
+    idioma: en
+    deslocamento: 15
+    licenca: licenciado
+    ativo: true
+  - id: page_birth_chart
+    fonte: "James Lynn Page - You and Your Birth Chart: What Astrology Says About You, Your Life and Where It's Going"
+    arquivo: 02.-You-and-Your-Birth-Chart.-What-Astrology-Says-About-You-Your-Life-and-Where-It-s-Going-author-James-Lynn-Page.pdf
+    categoria: astrology
+    idioma: en
+    deslocamento: 0
+    licenca: licenciado
+    ativo: true
+  - id: writer_signos
+    fonte: "Anthony S. Writer (Jyotisha Bharati) - Notes on the Signs of the Zodiac, the Elements, Triplicities, Quadruplicities, the Planets - Their Aspects and Decanates"
+    arquivo: 03.-Notes-On-The-Signs-Of-The-Zodiac-The-Elements-Triplicities-Quadruplicities-The-planets-their-aspects-and-Decanates-With-reference-to-the-Sayana-or-Tropical-System-author-Jyotisha-Bharati-and-Bhar.pdf
+    categoria: astrology
+    idioma: en
+    deslocamento: 0
+    licenca: licenciado
+    ativo: true
+  - id: astrotwins_scorpio
+    fonte: "Tali Edut e Ophira Edut (The AstroTwins) - The Complete Book of Scorpio"
+    arquivo: 06.-The-Complete-Book-of-Scorpio-author-Tali-Ophira-Edut.pdf
+    categoria: astrology
+    idioma: en
+    deslocamento: 1
+    licenca: licenciado
+    ativo: true
+  - id: heng_casas
+    fonte: "Kevin Heng Ser Guan - The Mathematics of Astrology: Does House Division Make Sense?"
+    arquivo: 07.-The-Mathematics-of-Astrology.-Does-House-Division-Make-Sense-author-Kevin-Heng-Ser-Guan.pdf
+    categoria: astrology
+    idioma: en
+    deslocamento: 1
+    licenca: licenciado
+    ativo: true
+  - id: tojo_mithra
+    fonte: "Masato Tojo - An Introduction to Mithra's Esoteric Astrology"
+    arquivo: 08.-An-introduction-to-Mithra-s-Esoteric-Astrology-author-Masato-Tojo.pdf
+    categoria: astrology
+    idioma: en
+    deslocamento: 0
+    licenca: licenciado
+    ativo: true
+  - id: hellnotes
+    fonte: "HellNotesforBeauty.com - A Beginner's Guide to Interpreting Your Astrological Birth Chart"
+    arquivo: A-Beginner-s-Guide-to-Interpreting-Your-Astrological-Birth-Chart-Hell-Notes-for-Beauty.pdf
+    categoria: astrology
+    idioma: en
+    deslocamento: 0
+    licenca: licenciado
+    ativo: true
+  - id: herring_essential
+    fonte: "Amy Herring - Essential Astrology: Everything You Need to Know to Interpret Your Natal Chart"
+    arquivo: Essential_Astrology_-_Amy_Herring.pdf
+    categoria: astrology
+    idioma: en
+    deslocamento: 0
+    licenca: licenciado
+    ativo: true
+  - id: astrotwins_como_ler
+    fonte: "Tali Edut e Ophira Edut (The AstroTwins) - How to Read Your Astrology Chart"
+    arquivo: how-to-read-your-astrology-chart-the-astrotwins-2064.pdf
+    categoria: astrology
+    idioma: en
+    deslocamento: 0
+    licenca: licenciado
+    ativo: true
+  - id: nauman_medical
+    fonte: "Eileen Nauman - Medical Astrology"
+    arquivo: medical-astrology-eileen-nauman-2059.pdf
+    categoria: saude  # decisão do usuário: astrologia médica sai da categoria astrologia (saúde)
+    idioma: en
+    deslocamento: 11
+    licenca: licenciado
+    ativo: true
+  - id: wen_casas
+    fonte: "Benebell Wen - Understanding the Twelve Astrological Houses"
+    arquivo: Understanding-the-Twelve-Astrological-Houses-Benebell-Wen.pdf
+    categoria: astrology
+    idioma: en
+    deslocamento: 0
+    licenca: licenciado
+    ativo: true
+
+  # --- Numerologia: origem não confirmada; confirmação de uso veio do usuário ---
+  - id: grade_numeologica
+    fonte: grade_numeologica.pdf
+    arquivo: grade_numeologica.pdf
+    categoria: numerology
+    idioma: pt
+    deslocamento: 0
+    licenca: uso_interno  # origem não confirmada; confirmação de uso veio do usuário
+    ativo: true
+
+  # --- Numerologia de sites de PDF: confirmação de uso veio do usuário ---
+  - id: pirata_numerology_complete_guide
+    fonte: num_numerology-a-complete-guide-to-understanding-2002-9780399527326-0895295660_compress.pdf
+    arquivo: num_numerology-a-complete-guide-to-understanding-2002-9780399527326-0895295660_compress.pdf
+    categoria: numerology
+    idioma: en
+    deslocamento: 0
+    licenca: uso_interno  # sem licença comprovada; confirmação de uso veio do usuário
+    ativo: true
+  - id: pirata_personality_reading
+    fonte: "num_Numerology the Complete Guide, Volume 1-The Personality Reading.pdf"
+    arquivo: "num_Numerology the Complete Guide, Volume 1-The Personality Reading.pdf"
+    categoria: numerology
+    idioma: en
+    deslocamento: 0
+    licenca: uso_interno  # sem licença comprovada; confirmação de uso veio do usuário
+    ativo: true
+  - id: pirata_phillips_complete_book
+    fonte: num_pdfcoffee.com_david-phillips-the-complete-book-of-numerologybookfi-pdf-free.pdf
+    arquivo: num_pdfcoffee.com_david-phillips-the-complete-book-of-numerologybookfi-pdf-free.pdf
+    categoria: numerology
+    idioma: en
+    deslocamento: 0
+    licenca: uso_interno  # sem licença comprovada; confirmação de uso veio do usuário
+    ativo: true
+  - id: pirata_abran_pitagorica
+    fonte: num_pdfcoffee.com_abran-numerologia-pitagorica-pdf-free.pdf
+    arquivo: num_pdfcoffee.com_abran-numerologia-pitagorica-pdf-free.pdf
+    categoria: numerology
+    idioma: pt
+    deslocamento: 0
+    licenca: uso_interno  # sem licença comprovada; confirmação de uso veio do usuário
+    ativo: true
+  - id: pirata_pilares
+    fonte: num_numerologia-os-4-pilares-do-autoconhecim.pdf
+    arquivo: num_numerologia-os-4-pilares-do-autoconhecim.pdf
+    categoria: numerology
+    idioma: pt
+    deslocamento: 0
+    licenca: uso_interno  # sem licença comprovada; confirmação de uso veio do usuário
+    ativo: true
+
+  # --- Tarô: confirmação de uso veio do usuário ---
+  - id: tarot_arcanos_eden_faria
+    fonte: arcanos-na-numerologia-e-tarot-eden-faria.pdf
+    arquivo: arcanos-na-numerologia-e-tarot-eden-faria.pdf
+    categoria: numerology
+    idioma: pt
+    deslocamento: 0
+    licenca: uso_interno  # sem licença comprovada; confirmação de uso veio do usuário
+    ativo: true
+  - id: tarot_moderno
+    fonte: tarot-moderno.pdf
+    arquivo: tarot-moderno.pdf
+    categoria: numerology
+    idioma: pt
+    deslocamento: 0
+    licenca: uso_interno  # sem licença comprovada; confirmação de uso veio do usuário
+    ativo: true

@@ -245,10 +245,10 @@ app.add_middleware(
 @app.exception_handler(StarletteHTTPException)
 async def http_exception_handler(request: Request, exc: StarletteHTTPException):
     """Garante que headers CORS sejam adicionados mesmo em erros HTTP"""
-    response = JSONResponse(
-        status_code=exc.status_code,
-        content={"detail": exc.detail}
-    )
+    # Dicionário com "detail" (ex.: {"detail": ..., "code": ...}) é achatado; o resto vai embrulhado em "detail"
+    detalhe = exc.detail
+    content = detalhe if isinstance(detalhe, dict) and "detail" in detalhe else {"detail": detalhe}
+    response = JSONResponse(status_code=exc.status_code, content=content, headers=exc.headers)
     # Adicionar headers CORS manualmente
     origin = request.headers.get("origin")
     if origin and origin in cors_origins:
@@ -328,6 +328,15 @@ print("[STARTUP] ✅ Todos os routers registrados com sucesso")
 def root():
     return {"message": "Astrologia API"}
 
+def _estado_do_rag() -> dict:
+    """Trechos e versão do índice RAG. Sem o serviço carregado, lê só o metadata.json (não carrega o modelo)."""
+    from app.services.rag_service_fastembed import get_rag_service_carregado, ler_resumo_do_indice
+    servico = get_rag_service_carregado()
+    if servico is not None:
+        return {"rag_docs": len(servico.documents), "index_version": servico.index_version, "rag_carregado": True}
+    return {**ler_resumo_do_indice(), "rag_carregado": False}
+
+
 @app.get("/health")
 def health_check():
     """Health check endpoint para monitoramento e Docker health checks"""
@@ -340,7 +349,8 @@ def health_check():
         return {
             "status": "healthy",
             "database": "connected",
-            "service": "astrologia-api"
+            "service": "astrologia-api",
+            **_estado_do_rag(),
         }
     except Exception as e:
         return JSONResponse(

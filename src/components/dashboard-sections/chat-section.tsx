@@ -9,17 +9,49 @@ const SUGGESTIONS = [
   'O que o meu Caminho do Destino quer dizer?',
   'Como está o meu ano pessoal?',
   'O que o meu Ascendente mostra de mim?',
+  'O que é a Casa 8?',
+  'Como se calcula o número de expressão?',
+  'O que significa Lua minguante?',
 ];
+
+/** Mesma recusa do backend (motivo `fora_do_tema`): a pergunta não é de astrologia nem de numerologia. */
+const FORA_DO_TEMA = 'Só respondo sobre astrologia e numerologia, e sobre o seu mapa. Tente perguntar, por exemplo, sobre a Casa 8 ou o seu Sol.';
+const FORA_DO_TEMA_NAO_CONTADA = 'Essa pergunta não é sobre astrologia ou numerologia, então não entrou na sua cota.';
 
 const MAX_LENGTH = 500;
 
-/** A IA marca de onde tirou cada frase com [F1]; o usuário não vê as obras, então os marcadores saem do texto. */
-const withoutRefs = (text: string) => text.replace(/\s*\[F\d+\]/g, '');
+/** Código de erro que o backend envia junto com a mensagem (ex.: `chat_quota_exhausted`). */
+const codigoDoErro = (e: unknown): string | undefined =>
+  typeof e === 'object' && e !== null && 'code' in e && typeof (e as { code: unknown }).code === 'string'
+    ? (e as { code: string }).code
+    : undefined;
 
-const Bubble = ({ message }: { message: ChatMessage }) => (
+/** Frase para a tela: a cota e o plano já vêm com texto do backend; o resto ganha frase clara de nova tentativa. */
+const mensagemDoErro = (code: string | undefined, e: unknown): string => {
+  if (code === 'chat_rate_limited') return 'Aguarde alguns segundos antes de enviar outra pergunta.';
+  if (code === 'chat_ai_unavailable') return 'A IA não respondeu agora. Tente de novo em instantes.';
+  return e instanceof Error && e.message ? e.message : 'Não foi possível enviar agora. Tente de novo.';
+};
+
+/** Dia da renovação em dd/mm. Lido do texto ISO (vem em UTC, dia 1 às 00:00), para não voltar um dia no Brasil. */
+const diaDaRenovacao = (renovaEm: string) => {
+  const [, mes, dia] = renovaEm.slice(0, 10).split('-');
+  return `${dia}/${mes}`;
+};
+
+/** A IA marca de onde tirou cada frase com [F1]; o usuário não vê as obras, então os marcadores saem do texto. */
+const withoutRefs = (text: string) => text.replace(/[ \t]*\[F\d+(?:\s*[,;\-–]\s*F?\d+)*\]/g, '');
+
+/** Mensagem na tela; `naoContada` marca a resposta que não entrou na cota do mês (`foraDoTema` diz por quê). */
+type Mensagem = ChatMessage & { naoContada?: boolean; foraDoTema?: boolean };
+
+const Bubble = ({ message }: { message: Mensagem }) => (
   <li className={`chat-row chat-row-${message.role}`}>
     <div className={`chat-bubble chat-bubble-${message.role}`}>
       <p className="chat-text">{message.role === 'assistant' ? withoutRefs(message.content) : message.content}</p>
+      {message.naoContada && (
+        <p className="chat-note">{message.foraDoTema ? FORA_DO_TEMA_NAO_CONTADA : 'Esta resposta não foi contada na sua cota.'}</p>
+      )}
     </div>
   </li>
 );
@@ -28,7 +60,7 @@ const Bubble = ({ message }: { message: ChatMessage }) => (
 export const ChatSection = ({ onBack }: { onBack: () => void }) => {
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const [limits, setLimits] = useState<ChatLimits | null>(null);
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [messages, setMessages] = useState<Mensagem[]>([]);
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
@@ -71,12 +103,19 @@ export const ChatSection = ({ onBack }: { onBack: () => void }) => {
     setSending(true);
     try {
       const r = await apiService.sendChatMessage(q);
-      setMessages(prev => [...prev, { role: 'assistant', content: r.answer, fontes: r.fontes }]);
+      const foraDoTema = r.motivo === 'fora_do_tema';
+      setMessages(prev => [...prev, {
+        role: 'assistant', content: foraDoTema ? FORA_DO_TEMA : r.answer, fontes: r.fontes,
+        naoContada: !r.contada, foraDoTema,
+      }]);
       setLimits(r);
     } catch (e) {
       setMessages(prev => prev.slice(0, -1)); // a pergunta volta para a caixa, para tentar de novo sem digitar tudo
       setText(q);
-      setError(e instanceof Error && e.message ? e.message : 'Não foi possível enviar agora. Tente de novo.');
+      const code = codigoDoErro(e);
+      if (code === 'chat_quota_exhausted') setLimits(l => (l ? { ...l, usadas: l.limite ?? l.usadas, restantes: 0 } : l));
+      if (code === 'chat_plan_required') setLimits(l => (l ? { ...l, habilitado: false } : l));
+      setError(mensagemDoErro(code, e));
     } finally {
       setSending(false);
     }
@@ -144,14 +183,17 @@ export const ChatSection = ({ onBack }: { onBack: () => void }) => {
     );
   }
 
-  const out = limits.restantes <= 0;
-  const left = limits.restantes;
+  const semLimite = limits.limite === null;
+  const left = limits.restantes ?? 0;
+  const out = !semLimite && left <= 0;
   return (
     <section className="chat">
       {header}
       <div className="chat-top">
-        <p className={`chat-quota${left <= 10 ? ' chat-quota-low' : ''}`}>
-          {out ? 'Você usou todas as perguntas deste mês.' : `Restam ${left} ${left === 1 ? 'pergunta' : 'perguntas'} este mês.`}
+        <p className={`chat-quota${!semLimite && left <= 10 ? ' chat-quota-low' : ''}`}>
+          {semLimite
+            ? 'Sem limite de perguntas este mês.'
+            : out ? 'Você usou todas as perguntas deste mês.' : `Restam ${left} ${left === 1 ? 'pergunta' : 'perguntas'} este mês.`}
         </p>
         {messages.length > 0 && (
           <button type="button" className="chat-link" onClick={() => void clear()}>
@@ -159,6 +201,7 @@ export const ChatSection = ({ onBack }: { onBack: () => void }) => {
           </button>
         )}
       </div>
+      {out && <p className="chat-note">Elas voltam em {diaDaRenovacao(limits.renova_em)}.</p>}
       <p className="chat-note">Respostas feitas por IA, a partir dos seus dados e de livros. Não substituem orientação profissional.</p>
 
       {messages.length === 0 && !sending ? (

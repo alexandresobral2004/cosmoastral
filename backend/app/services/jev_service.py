@@ -5,7 +5,7 @@ validação por marcadores de fonte continua valendo sozinha.
 """
 import logging
 from concurrent.futures import ThreadPoolExecutor
-from typing import List, Optional
+from typing import Dict, List, Optional
 
 import httpx
 
@@ -142,6 +142,52 @@ def check_chat_answer(answer: str, facts: str) -> Optional[bool]:
         return not (probs.get("inventa", 0) + probs.get("fatalista", 0) >= MIN_CONFIDENCE)
     except Exception as e:  # falha aberta: as regras do prompt seguem valendo
         logger.warning("Jev indisponível, resposta do chat não conferida: %s", e)
+        return None
+
+
+TOPIC_QUESTION = {
+    "type": "choice",
+    "instructions": (
+        "A PERGUNTA é de uma pessoa num app de astrologia e numerologia. Sobre o que ela pergunta?"
+    ),
+    "criteria": {
+        "astrologia": "Fala de mapa astral, signos, casas, planetas, aspectos, trânsitos ou pontos do mapa.",
+        "numerologia": "Fala de números, mapa numerológico, número de expressão, caminho de vida, ano pessoal, pináculos ou desafios.",
+        "ambos": "Fala de astrologia e de numerologia ao mesmo tempo.",
+        "fora_do_tema": "Não é sobre astrologia nem numerologia (ex.: culinária, esportes, política, programação, saúde médica).",
+    },
+}
+
+SCOPE_QUESTION = {
+    "type": "choice",
+    "instructions": (
+        "A PERGUNTA é de uma pessoa num app de astrologia e numerologia. Ela pergunta sobre o próprio mapa "
+        "ou sobre um número ou signo da própria vida, ou faz uma dúvida geral sobre o assunto?"
+    ),
+    "criteria": {
+        "pessoal": "Usa 'meu', 'minha', 'eu' ou pede a leitura do próprio mapa ou dos próprios números.",
+        "geral": "Pergunta o significado de um conceito ou de uma parte do mapa, sem falar da própria pessoa.",
+    },
+}
+
+
+def classify_chat_topic(question: str) -> Optional[Dict[str, str]]:
+    """{"tema": ..., "escopo": ...} pelo Jev; None quando não há chave ou a chamada falha (quem chama segue a pergunta)."""
+    if not enabled():
+        return None
+    body = {
+        "state": {"pergunta": question[:500]},
+        "model": "jev-latest",
+        "questions": {"tema": TOPIC_QUESTION, "escopo": SCOPE_QUESTION},
+    }
+    try:
+        resp = httpx.post(URL, json=body, timeout=5.0,
+                          headers={"Authorization": f"Bearer {settings.TYPESAFE_API_KEY}"})
+        resp.raise_for_status()
+        answers = resp.json()["answers"]
+        return {"tema": answers["tema"]["choice"], "escopo": answers["escopo"]["choice"]}
+    except Exception as e:  # falha aberta: a pergunta segue sem recusa
+        logger.warning("Jev indisponível, tema do chat não classificado: %s", e)
         return None
 
 
