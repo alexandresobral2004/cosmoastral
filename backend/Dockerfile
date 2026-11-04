@@ -49,8 +49,8 @@ COPY app/ ./app/
 # Prompt mestre lido em tempo de execução (sem ele cai num prompt simplificado)
 COPY docs/PROMPT_MASTER_LITERAL_PT.txt ./docs/PROMPT_MASTER_LITERAL_PT.txt
 
-# Índice do RAG (embeddings + documentos); sem ele toda interpretação cai em "base indisponível".
-# Localmente o docker-compose monta como volume, mas em produção precisa estar na imagem.
+# Índice do RAG não vai na imagem: o app baixa do bucket S3 na subida (app/services/rag_index_bucket.py).
+# A pasta fica só com o .keep versionado para este COPY continuar válido.
 COPY rag_index_fastembed/ ./rag_index_fastembed/
 
 # Sínteses da numerologia (relatório numerológico lê estes JSON em tempo de execução)

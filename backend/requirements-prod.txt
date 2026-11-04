@@ -46,3 +46,6 @@ openai>=1.40.0  # Provedor OpenAI (e DeepSeek, API compatível)
 lxml>=5.0
 Pillow>=10.0
 pywebpush>=2.0
+
+# Índice do RAG baixado do bucket S3 na subida (app/services/rag_index_bucket.py)
+boto3==1.43.123

@@ -70,3 +70,7 @@ tsconfig.tsbuildinfo
 
 # Saída do eval_rag.py (medições locais)
 .eval_out/
+
+# Índice do RAG: vem do bucket S3 (app/services/rag_index_bucket.py); só o .keep fica versionado
+backend/rag_index_fastembed/*.json
+backend/rag_index_fastembed/*.npy

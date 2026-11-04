@@ -125,6 +125,10 @@ def ler_arquivos_indice(pasta: Path, modelo_esperado: Optional[str] = None):
     matriz = np.load(pasta / "embeddings.npy")
     if matriz.ndim != 2 or matriz.shape[0] != len(documentos):
         raise ValueError(f"índice inconsistente: {len(documentos)} documentos e {matriz.shape} vetores")
+    if metadados.get("num_documents") is not None and metadados["num_documents"] != len(documentos):
+        raise ValueError(
+            f"índice inconsistente: metadata diz {metadados['num_documents']} documentos e há {len(documentos)}"
+        )
     return documentos, _normalizar(matriz), metadados
 
 
@@ -1155,7 +1159,14 @@ def get_rag_service() -> Optional[RAGServiceFastEmbed]:
         groq_api_key = settings.GROQ_API_KEY if settings.GROQ_API_KEY else None
         
         bge_model_name = getattr(settings, 'BGE_MODEL_NAME', 'BAAI/bge-small-en-v1.5')
-        
+
+        # Produção: o índice vem do bucket S3. Falha do bucket não derruba a requisição; cai em "índice não encontrado".
+        from app.services.rag_index_bucket import RagIndexBucketError, ensure_index_local
+        try:
+            ensure_index_local(str(index_path))
+        except RagIndexBucketError as e:
+            print(f"[RAG-Service] {e}")
+
         _rag_service_instance = RAGServiceFastEmbed(
             docs_path=str(docs_path),
             index_path=str(index_path),
