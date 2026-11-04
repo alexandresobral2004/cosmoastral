@@ -252,6 +252,17 @@ export function LandingPage({ onEnter, onGetStarted }: LandingPageProps) {
         </div>
       </section>
 
+      {/* Convite para o blog (sem artigos na landing) */}
+      <section className="landing-blog-cta">
+        <div className="landing-blog-cta-content">
+          <h3 className="landing-blog-cta-title">Quer aprender astrologia com calma?</h3>
+          <p className="landing-blog-cta-text">
+            No blog do CosmoAstral, você encontra textos sobre o céu da semana, signos e relacionamentos.
+          </p>
+          <a href="/blog" className="landing-blog-cta-link">Ler o blog</a>
+        </div>
+      </section>
+
       {/* Footer */}
       <footer className="landing-footer">
         <nav className="landing-footer-links" aria-label="Links do site">

@@ -883,3 +883,12 @@
 
 .landing-footer-links { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: center; margin-bottom: 0.75rem; }
 .landing-footer-links a { min-height: 44px; display: inline-flex; align-items: center; color: inherit; }
+
+/* Convite para o blog: texto, sem artigos */
+.landing-blog-cta { padding: 3rem 1.25rem; text-align: center; }
+.landing-blog-cta-content { max-width: 40rem; margin: 0 auto; }
+.landing-blog-cta-title { margin: 0 0 0.75rem; font-size: 1.75rem; font-weight: 700; line-height: 1.2; }
+@media (min-width: 640px) { .landing-blog-cta-title { font-size: 2.5rem; } }
+.landing-blog-cta-text { margin: 0 0 1.5rem; font-size: 1rem; line-height: 1.5; }
+.landing-blog-cta-link { display: inline-flex; align-items: center; min-height: 48px; padding: 0 1.5rem; border-radius: 12px; background: hsl(var(--accent)); color: hsl(var(--accent-foreground)); font-weight: 700; text-decoration: none; }
+.landing-blog-cta-link:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 2px; }

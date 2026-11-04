@@ -39,6 +39,14 @@ describe('landing page', () => {
     expect(screen.getByText(/exemplo ilustrativo/i)).toBeInTheDocument();
   });
 
+  it('tem um convite para o blog que leva a /blog, sem mostrar artigos', () => {
+    const { container } = render(<HomePage />);
+    const convite = container.querySelector('.landing-blog-cta') as HTMLElement;
+    expect(convite).not.toBeNull();
+    expect(within(convite).getByText('Quer aprender astrologia com calma?')).toBeInTheDocument();
+    expect(within(convite).getByRole('link', { name: 'Ler o blog' })).toHaveAttribute('href', '/blog');
+  });
+
   it('não promete acesso ilimitado', () => {
     render(<HomePage />);
     expect(screen.queryByText(/ilimitado/i)).not.toBeInTheDocument();
