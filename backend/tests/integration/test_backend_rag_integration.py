@@ -6,8 +6,11 @@ from fastapi.testclient import TestClient
 from app.main import app
 import os
 
-# Configurar RAG_SERVICE_URL para testes
-os.environ["RAG_SERVICE_URL"] = "http://localhost:8001"
+# Estes testes só valem com um RAG service separado em RAG_SERVICE_URL; sem ela, são pulados.
+# Não forçar uma URL aqui: localhost:8001 é de outro projeto nesta máquina.
+pytestmark = pytest.mark.skipif(
+    not os.getenv("RAG_SERVICE_URL"), reason="RAG_SERVICE_URL não definida: RAG consolidado no backend, sem serviço separado"
+)
 
 client = TestClient(app)
 

@@ -1,14 +1,20 @@
 """
 Testes de integração para o RAG Service (microsserviço).
 """
+import os
+
 import pytest
 import httpx
 from fastapi.testclient import TestClient
 from app.main import app
 from app.core.config import settings
 
-# Configurar URL do RAG service para testes
-RAG_SERVICE_URL = "http://localhost:8001"
+# O RAG foi consolidado no backend: estes testes só valem se houver um RAG service separado
+# apontado por RAG_SERVICE_URL. Sem ela, são pulados (não falham).
+RAG_SERVICE_URL = os.getenv("RAG_SERVICE_URL", "")
+pytestmark = pytest.mark.skipif(
+    not RAG_SERVICE_URL, reason="RAG_SERVICE_URL não definida: RAG consolidado no backend, sem serviço separado"
+)
 
 
 @pytest.fixture
