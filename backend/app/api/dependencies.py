@@ -37,16 +37,25 @@ def require_user(user: User = Depends(require_account)) -> User:
     return user
 
 
-def llm_rate_limit(user: User = Depends(require_user)) -> None:
-    """Limita chamadas a rotas que consomem LLM, por usuário."""
+def _limita_por_minuto(user: User, code: str) -> None:
     try:
         _llm_limiter.check(str(user.id))
     except RateLimitExceeded as exc:
         raise HTTPException(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-            detail="Muitas requisições. Aguarde um instante e tente novamente.",
+            detail={"detail": "Muitas requisições. Aguarde um instante e tente novamente.", "code": code},
             headers={"Retry-After": str(exc.retry_after)},
         )
+
+
+def llm_rate_limit(user: User = Depends(require_user)) -> None:
+    """Limita chamadas a rotas que consomem LLM, por usuário."""
+    _limita_por_minuto(user, "llm_rate_limited")
+
+
+def chat_rate_limit(user: User = Depends(require_user)) -> None:
+    """Mesmo limite por minuto, com código próprio para o chat (a tela pede para aguardar alguns segundos)."""
+    _limita_por_minuto(user, "chat_rate_limited")
 
 
 def llm_access(min_plan: str = "free", check_quota: bool = True):

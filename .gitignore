@@ -67,3 +67,6 @@ next-env.d.ts
 coverage.xml
 backend/test_birth_chart_*.json
 tsconfig.tsbuildinfo
+
+# Saída do eval_rag.py (medições locais)
+.eval_out/

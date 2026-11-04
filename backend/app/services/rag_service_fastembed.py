@@ -9,6 +9,8 @@ import pickle
 from pathlib import Path
 from typing import List, Dict, Optional, Any
 import re
+from datetime import date
+
 import numpy as np
 
 try:
@@ -76,6 +78,83 @@ def _chunk_text(text: str, chunk_size: int = 1000, chunk_overlap: int = 200) -> 
 
 from app.services.ai_provider_service import get_ai_provider
 
+def _normalizar(matriz: np.ndarray) -> np.ndarray:
+    """Linhas com norma 1 (float32): assim o cosseno vira produto escalar."""
+    matriz = np.asarray(matriz, dtype=np.float32)
+    normas = np.linalg.norm(matriz, axis=1, keepdims=True)
+    normas[normas == 0] = 1.0
+    return matriz / normas
+
+
+def _embed_em_lotes(modelo, textos: List[str]) -> np.ndarray:
+    """Embeda em lotes de 50 trechos com batch_size=8 (lote grande estoura a memória do container)."""
+    return np.vstack([
+        np.array(list(modelo.embed(textos[i:i + 50], batch_size=8)), dtype=np.float32)
+        for i in range(0, len(textos), 50)
+    ])
+
+
+def _gravar_atomico(destino: Path, escrever, binario: bool) -> None:
+    """Grava num temporário e troca no lugar: queda no meio não deixa arquivo pela metade."""
+    temporario = destino.with_name(destino.name + ".tmp")
+    if binario:
+        with open(temporario, "wb") as f:
+            escrever(f)
+    else:
+        with open(temporario, "w", encoding="utf-8") as f:
+            escrever(f)
+    os.replace(temporario, destino)
+
+
+def ler_arquivos_indice(pasta: Path, modelo_esperado: Optional[str] = None):
+    """Lê metadata.json, documents.json e embeddings.npy.
+
+    Devolve (documentos, matriz normalizada, metadados). Levanta ValueError se faltar arquivo,
+    se o modelo do índice for outro ou se a quantidade de documentos não bater com a de vetores.
+    """
+    pasta = Path(pasta)
+    for nome in ("metadata.json", "documents.json", "embeddings.npy"):
+        if not (pasta / nome).exists():
+            raise ValueError(f"arquivo do índice ausente: {nome}")
+    with open(pasta / "metadata.json", "r", encoding="utf-8") as f:
+        metadados = json.load(f)
+    if modelo_esperado is not None and metadados.get("model_name") != modelo_esperado:
+        raise ValueError(f"modelo do índice ({metadados.get('model_name')}) diferente do configurado ({modelo_esperado})")
+    with open(pasta / "documents.json", "r", encoding="utf-8") as f:
+        documentos = json.load(f)
+    matriz = np.load(pasta / "embeddings.npy")
+    if matriz.ndim != 2 or matriz.shape[0] != len(documentos):
+        raise ValueError(f"índice inconsistente: {len(documentos)} documentos e {matriz.shape} vetores")
+    return documentos, _normalizar(matriz), metadados
+
+
+def gravar_arquivos_indice(pasta: Path, documentos: List[Dict[str, Any]], matriz: np.ndarray,
+                           metadados: Dict[str, Any]) -> None:
+    """Grava o índice: vetores, documentos e, por último, metadados (com contagens recalculadas)."""
+    pasta = Path(pasta)
+    pasta.mkdir(parents=True, exist_ok=True)
+    limpos = [{k: v for k, v in doc.items() if k != "embedding"} for doc in documentos]
+    contagem: Dict[str, int] = {}
+    for doc in limpos:
+        contagem[doc.get("source", "")] = contagem.get(doc.get("source", ""), 0) + 1
+    metadados = {**metadados, "num_documents": len(limpos), "chunks_por_fonte": contagem}
+    matriz = np.asarray(matriz, dtype=np.float32)
+    _gravar_atomico(pasta / "embeddings.npy", lambda f: np.save(f, matriz), binario=True)
+    _gravar_atomico(pasta / "documents.json", lambda f: json.dump(limpos, f, ensure_ascii=False, indent=2), binario=False)
+    _gravar_atomico(pasta / "metadata.json", lambda f: json.dump(metadados, f, ensure_ascii=False, indent=2), binario=False)
+
+
+def _top_k_posicoes(escores: np.ndarray, k: int) -> np.ndarray:
+    """Posições dos k maiores escores, em ordem decrescente. Empate mantém a ordem original (como sort estável)."""
+    n = len(escores)
+    k = min(k, n)
+    if k <= 0:
+        return np.zeros(0, dtype=np.int64)
+    # Ordena o vetor inteiro: argpartition escolhe arbitrariamente entre empatados na fronteira do k.
+    ordem = np.lexsort((np.arange(n), -escores))
+    return ordem[:k]
+
+
 class RAGServiceFastEmbed:
     """Serviço RAG usando FastEmbed e modelo BGE do Hugging Face."""
     
@@ -108,6 +187,7 @@ class RAGServiceFastEmbed:
         # Dados de aprendizado contínuo
         self.learned_documents: List[Dict[str, Any]] = []  # Documentos aprendidos
         self.learned_embeddings_matrix: Optional[np.ndarray] = None  # Embeddings dos aprendidos
+        self.index_version: Optional[str] = None  # versão do índice carregado (metadata.json)
         
         if not HAS_FASTEMBED:
             print("[WARNING] FastEmbed não instalado. Instale com: pip install fastembed")
@@ -145,7 +225,8 @@ class RAGServiceFastEmbed:
                 print("[WARNING] GROQ_API_KEY não configurada. Funcionalidades com Groq estarão desabilitadas.")
                 self.groq_client = None
     
-    def _clean_text(self, text: str) -> str:
+    @staticmethod
+    def _clean_text(text: str) -> str:
         """Remove ruído comum de PDFs."""
         if not text:
             return ""
@@ -256,7 +337,9 @@ class RAGServiceFastEmbed:
                                 'metadata': {
                                     'source': pdf_path.name,
                                     'file_type': 'pdf',
-                                    'category': category
+                                    'category': category,
+                                    'idioma': 'pt', 'licenca': 'uso_interno', 'fonte_id': pdf_path.stem,
+                                    'pagina_pdf': None, 'ativo': True
                                 }
                             })
                     
@@ -291,7 +374,9 @@ class RAGServiceFastEmbed:
                                 'metadata': {
                                     'source': md_path.name,
                                     'file_type': 'markdown',
-                                    'category': category
+                                    'category': category,
+                                    'idioma': 'pt', 'licenca': 'uso_interno', 'fonte_id': md_path.stem,
+                                    'pagina_pdf': None, 'ativo': True
                                 }
                             })
                     
@@ -357,17 +442,10 @@ class RAGServiceFastEmbed:
         
         print(f"[RAG-FastEmbed] Gerando embeddings com FastEmbed...")
         
-        # Gerar embeddings para todos os documentos
+        # Gerar embeddings para todos os documentos (matriz normalizada: a busca é um produto de matriz)
         texts = [doc['text'] for doc in documents]
-        embeddings_list = list(self.embedding_model.embed(texts))
-        
-        # Converter para numpy array
-        self.embeddings_matrix = np.array(embeddings_list)
-        
-        # Adicionar embeddings aos documentos
-        for i, doc in enumerate(documents):
-            doc['embedding'] = embeddings_list[i]
-        
+        self.embeddings_matrix = _normalizar(np.array(list(self.embedding_model.embed(texts))))
+
         self.documents = documents
         
         print(f"[RAG-FastEmbed] Índice criado com sucesso!")
@@ -376,39 +454,17 @@ class RAGServiceFastEmbed:
         
         return len(documents)
     
-    def save_index(self):
-        """Salva o índice em disco."""
+    def save_index(self, index_version: Optional[str] = None):
+        """Salva o índice em disco (documentos, vetores e metadados)."""
         if not self.documents or self.embeddings_matrix is None:
             raise ValueError("Nenhum índice para salvar. Execute process_all_documents() primeiro.")
-        
-        # Criar diretório se não existir
-        self.index_path.mkdir(parents=True, exist_ok=True)
-        
-        # Salvar documentos (sem embeddings para economizar espaço)
-        documents_to_save = []
-        for doc in self.documents:
-            doc_copy = doc.copy()
-            doc_copy.pop('embedding', None)  # Remover embedding (será recalculado se necessário)
-            documents_to_save.append(doc_copy)
-        
-        # Salvar documentos
-        with open(self.index_path / "documents.json", 'w', encoding='utf-8') as f:
-            json.dump(documents_to_save, f, ensure_ascii=False, indent=2)
-        
-        # Salvar embeddings como numpy array (mais eficiente)
-        np.save(self.index_path / "embeddings.npy", self.embeddings_matrix)
-        
-        # Salvar metadados
-        metadata = {
+        gravar_arquivos_indice(self.index_path, self.documents, self.embeddings_matrix, {
             'model_name': self.bge_model_name,
-            'num_documents': len(self.documents),
-            'embedding_dim': self.embeddings_matrix.shape[1]
-        }
-        with open(self.index_path / "metadata.json", 'w', encoding='utf-8') as f:
-            json.dump(metadata, f, indent=2)
-        
+            'embedding_dim': int(self.embeddings_matrix.shape[1]),
+            'index_version': index_version or f"rebuild-{date.today().isoformat()}",
+        })
         print(f"[RAG-FastEmbed] Índice salvo em {self.index_path}")
-    
+
     def _search_recovering_index(self, query: str, top_k: int, category: Optional[str]) -> List[Dict[str, Any]]:
         """Busca; se o índice não estiver carregado (singleton que falhou ao subir), recarrega uma vez e repete."""
         if HAS_FASTEMBED and self.embedding_model is not None and (not self.documents or self.embeddings_matrix is None):
@@ -420,8 +476,6 @@ class RAGServiceFastEmbed:
 
     def _add_english_results(self, query: str, results: List[Dict[str, Any]], top_k: int, category: Optional[str]):
         """Livros em inglês só aparecem em buscas em inglês: repete a busca com os termos em inglês e junta."""
-        if category == 'numerology':
-            return results
         from app.services.query_translation import to_english_query
         english = to_english_query(query)
         if not english:
@@ -445,67 +499,31 @@ class RAGServiceFastEmbed:
         return sorted(escolhidos, key=lambda x: x.get('score', 0), reverse=True)
 
     def load_index(self) -> bool:
-        """Carrega o índice do disco."""
+        """Carrega o índice do disco. Os vetores ficam numa matriz só, sem lista Python por trecho."""
         if not HAS_FASTEMBED:
             return False
-        
+
         if not self.index_path.exists():
             return False
-        
+
         try:
-            # Carregar metadados
-            metadata_path = self.index_path / "metadata.json"
-            if not metadata_path.exists():
-                return False
-            
-            with open(metadata_path, 'r', encoding='utf-8') as f:
-                metadata = json.load(f)
-            
-            # Verificar se o modelo é compatível
-            if metadata.get('model_name') != self.bge_model_name:
-                print(f"[WARNING] Modelo do índice ({metadata.get('model_name')}) diferente do configurado ({self.bge_model_name})")
-                print("[WARNING] Reconstruindo índice...")
-                return False
-            
-            # Carregar documentos
-            documents_path = self.index_path / "documents.json"
-            if not documents_path.exists():
-                return False
-            
-            with open(documents_path, 'r', encoding='utf-8') as f:
-                documents = json.load(f)
-            
-            # Carregar embeddings
-            embeddings_path = self.index_path / "embeddings.npy"
-            if not embeddings_path.exists():
-                return False
-            
-            self.embeddings_matrix = np.load(embeddings_path)
-            
-            # Reconstruir documentos com embeddings
-            self.documents = []
-            for i, doc in enumerate(documents):
-                doc['embedding'] = self.embeddings_matrix[i].tolist()
-                self.documents.append(doc)
-            
-            print(f"[RAG-FastEmbed] Índice carregado de {self.index_path}")
-            print(f"  → {len(self.documents)} documentos carregados")
-            return True
+            documentos, matriz, metadados = ler_arquivos_indice(self.index_path, self.bge_model_name)
+        except ValueError as e:
+            print(f"[WARNING] Índice não carregado: {e}")
+            return False
         except Exception as e:
             print(f"[ERROR] Erro ao carregar índice: {e}")
             import traceback
             traceback.print_exc()
             return False
-    
-    def _cosine_similarity(self, vec1: np.ndarray, vec2: np.ndarray) -> float:
-        """Calcula similaridade cosseno entre dois vetores."""
-        dot_product = np.dot(vec1, vec2)
-        norm1 = np.linalg.norm(vec1)
-        norm2 = np.linalg.norm(vec2)
-        if norm1 == 0 or norm2 == 0:
-            return 0.0
-        return float(dot_product / (norm1 * norm2))
-    
+
+        self.documents = documentos
+        self.embeddings_matrix = matriz
+        self.index_version = metadados.get('index_version')
+        print(f"[RAG-FastEmbed] Índice carregado de {self.index_path}")
+        print(f"  → {len(self.documents)} documentos carregados")
+        return True
+
     def search(
         self, 
         query: str, 
@@ -582,81 +600,53 @@ class RAGServiceFastEmbed:
         
         if not self.documents or self.embeddings_matrix is None:
             raise ValueError("Índice não carregado. Execute load_index() ou process_all_documents() primeiro.")
-        
+
         try:
-            # Gerar embedding da query
-            query_embedding = np.array(list(self.embedding_model.embed([query]))[0])
-            
+            # Embedding da query normalizado: com a matriz normalizada, o cosseno é um produto de matriz
+            consulta = _normalizar(np.array(list(self.embedding_model.embed([query])), dtype=np.float32))[0]
+
             # Buscar mais resultados se houver filtro de categoria (otimizado: reduzido de *3 para *1.5)
             search_top_k = int(top_k * 1.5) if category else (int(top_k * 1.2) if expand_query else top_k)
-            
-            # Calcular similaridade com todos os documentos (base + aprendidos)
-            similarities = []
-            
-            # Buscar em documentos base
-            for i, doc in enumerate(self.documents):
-                # Filtrar por categoria se especificada
-                if category and doc.get('category') != category:
-                    continue
-                
-                doc_embedding = np.array(doc.get('embedding', []))
-                if len(doc_embedding) == 0:
-                    continue
-                
-                similarity = self._cosine_similarity(query_embedding, doc_embedding)
-                similarities.append((similarity, i, 'base'))
-            
-            # Buscar em documentos aprendidos (se houver)
+
+            n_base = len(self.documents)
+            pontuacoes = [self.embeddings_matrix @ consulta]
+            categorias = [doc.get('category') for doc in self.documents]
             if self.learned_documents and self.learned_embeddings_matrix is not None:
-                for i, doc in enumerate(self.learned_documents):
-                    # Filtrar por categoria se especificada
-                    if category and doc.get('category') != category:
-                        continue
-                    
-                    doc_embedding = self.learned_embeddings_matrix[i]
-                    if len(doc_embedding) == 0:
-                        continue
-                    
-                    similarity = self._cosine_similarity(query_embedding, doc_embedding)
-                    # Dar um pequeno boost para documentos aprendidos (mais recentes)
-                    adjusted_similarity = similarity * 1.05  # 5% boost
-                    similarities.append((adjusted_similarity, i, 'learned'))
-            
-            # Ordenar por similaridade e pegar top_k
-            similarities.sort(reverse=True, key=lambda x: x[0])
-            top_results = similarities[:search_top_k]
-            
-            # Converter para formato esperado
+                # Documentos aprendidos (mais recentes) entram no mesmo ranking, com boost de 5%
+                pontuacoes.append((self.learned_embeddings_matrix @ consulta) * 1.05)
+                categorias += [doc.get('category') for doc in self.learned_documents]
+
+            escores = np.concatenate(pontuacoes)
+            posicoes = np.arange(len(escores))
+            if category:
+                mascara = np.array([c == category for c in categorias], dtype=bool)
+                escores, posicoes = escores[mascara], posicoes[mascara]
+
             results = []
-            for similarity_score, idx, source_type in top_results:
-                if source_type == 'base':
-                    doc = self.documents[idx]
-                else:  # learned
-                    doc = self.learned_documents[idx]
-                
+            for pos in _top_k_posicoes(escores, search_top_k)[:top_k]:
+                global_pos = int(posicoes[pos])
+                eh_aprendido = global_pos >= n_base
+                doc = self.learned_documents[global_pos - n_base] if eh_aprendido else self.documents[global_pos]
                 results.append({
                     'text': doc.get('text', ''),
-                    'score': float(similarity_score),
-                    'source': doc.get('source', 'learned' if source_type == 'learned' else 'unknown'),
+                    'score': float(escores[pos]),
+                    'source': doc.get('source', 'learned' if eh_aprendido else 'unknown'),
                     'page': doc.get('page', 1),
                     'category': doc.get('category', 'astrology'),
                     'metadata': doc.get('metadata', {}),
-                    'is_learned': source_type == 'learned'
+                    'is_learned': eh_aprendido,
                 })
-                
-                if len(results) >= top_k:
-                    break
-            
+
             if category:
                 print(f"[RAG-FastEmbed] Busca filtrada por categoria '{category}': {len(results)} resultados")
-            
+
             return results
         except Exception as e:
             print(f"[RAG-FastEmbed] Erro ao buscar: {e}")
             import traceback
             traceback.print_exc()
             return []
-    
+
     def llm_available(self) -> bool:
         """Há algum provedor de IA configurado (Groq, OpenAI, DeepSeek...)?"""
         return get_ai_provider() is not None
@@ -1068,92 +1058,79 @@ INSTRUÇÕES:
             'generated_by': 'rag_only'
         }
     
+    def add_learned_documents(self, itens) -> int:
+        """Adiciona trechos aprendidos em lote (um embed por lote, uma montagem da matriz).
+
+        itens: lista de (texto, metadados, categoria). Textos com menos de 50 caracteres são descartados.
+        Devolve quantos entraram.
+        """
+        if not HAS_FASTEMBED or self.embedding_model is None:
+            print("[RAG-FastEmbed] FastEmbed não disponível para adicionar documento aprendido")
+            return 0
+
+        validos = [(texto.strip(), metadados, categoria) for texto, metadados, categoria in itens
+                   if texto and len(texto.strip()) >= 50]
+        if not validos:
+            return 0
+
+        try:
+            vetores = _normalizar(_embed_em_lotes(self.embedding_model, [t for t, _, _ in validos]))
+        except Exception as e:
+            print(f"[RAG-FastEmbed] Erro ao adicionar documentos aprendidos: {e}")
+            import traceback
+            traceback.print_exc()
+            return 0
+
+        for texto, metadados, categoria in validos:
+            self.learned_documents.append({
+                'text': texto,
+                'source': 'learned',
+                'file_type': 'learned',
+                'category': categoria,
+                'page': 1,
+                'metadata': {'fonte_id': 'aprendido', 'idioma': 'pt', 'licenca': 'uso_interno',
+                             'pagina_pdf': None, 'ativo': True, **(metadados or {})},
+            })
+        if self.learned_embeddings_matrix is None:
+            self.learned_embeddings_matrix = vetores
+        else:
+            self.learned_embeddings_matrix = np.vstack([self.learned_embeddings_matrix, vetores])
+
+        print(f"[RAG-FastEmbed] ✅ {len(validos)} documento(s) aprendido(s) adicionado(s) "
+              f"(total aprendidos: {len(self.learned_documents)})")
+        return len(validos)
+
     def add_learned_document(
         self,
         text: str,
         metadata: Optional[Dict[str, Any]] = None,
         category: str = 'astrology'
     ) -> bool:
-        """
-        Adiciona um documento aprendido ao índice de forma incremental.
-        
-        Args:
-            text: Texto do documento aprendido
-            metadata: Metadados do documento
-            category: Categoria ('astrology' ou 'numerology')
-        
-        Returns:
-            True se foi adicionado com sucesso
-        """
-        if not HAS_FASTEMBED or self.embedding_model is None:
-            print("[RAG-FastEmbed] FastEmbed não disponível para adicionar documento aprendido")
-            return False
-        
+        """Adiciona um documento aprendido ao índice de forma incremental."""
         if not text or len(text.strip()) < 50:
             print("[RAG-FastEmbed] Texto muito curto para adicionar como documento aprendido")
             return False
-        
-        try:
-            # Criar documento aprendido
-            learned_doc = {
-                'text': text.strip(),
-                'source': 'learned',
-                'file_type': 'learned',
-                'category': category,
-                'page': 1,
-                'metadata': metadata or {}
-            }
-            
-            # Gerar embedding
-            embedding = np.array(list(self.embedding_model.embed([text]))[0])
-            learned_doc['embedding'] = embedding.tolist()
-            
-            # Adicionar à lista de aprendidos
-            self.learned_documents.append(learned_doc)
-            
-            # Atualizar matriz de embeddings aprendidos
-            if self.learned_embeddings_matrix is None:
-                self.learned_embeddings_matrix = np.array([embedding])
-            else:
-                self.learned_embeddings_matrix = np.vstack([
-                    self.learned_embeddings_matrix,
-                    embedding
-                ])
-            
-            print(f"[RAG-FastEmbed] ✅ Documento aprendido adicionado (total aprendidos: {len(self.learned_documents)})")
-            return True
-            
-        except Exception as e:
-            print(f"[RAG-FastEmbed] Erro ao adicionar documento aprendido: {e}")
-            import traceback
-            traceback.print_exc()
-            return False
-    
+        return self.add_learned_documents([(text, metadata, category)]) == 1
+
     def load_learned_documents(self):
-        """Carrega documentos aprendidos do serviço de aprendizado."""
+        """Carrega documentos aprendidos do serviço de aprendizado, em lote."""
         try:
             from app.services.rag_learning_service import get_learning_service
-            
+
             learning_service = get_learning_service()
             learned_interpretations = learning_service.get_learned_interpretations()
-            
+
             if not learned_interpretations:
                 print("[RAG-FastEmbed] Nenhum documento aprendido para carregar")
                 return
-            
+
             print(f"[RAG-FastEmbed] Carregando {len(learned_interpretations)} documentos aprendidos...")
-            
-            loaded_count = 0
-            for learned in learned_interpretations:
-                text = learned.get('text', '')
-                metadata = learned.get('metadata', {})
-                category = learned.get('category', 'astrology')
-                
-                if self.add_learned_document(text, metadata, category):
-                    loaded_count += 1
-            
-            print(f"[RAG-FastEmbed] ✅ {loaded_count} documentos aprendidos carregados com sucesso")
-            
+            carregados = self.add_learned_documents([
+                (item.get('text', ''), item.get('metadata', {}), item.get('category', 'astrology'))
+                for item in learned_interpretations
+            ])
+            print(f"[RAG-FastEmbed] ✅ {carregados} documentos aprendidos carregados com sucesso")
+
         except Exception as e:
             print(f"[RAG-FastEmbed] Erro ao carregar documentos aprendidos: {e}")
             import traceback
@@ -1192,6 +1169,24 @@ def get_rag_service() -> Optional[RAGServiceFastEmbed]:
         else:
             # Carregar documentos aprendidos após carregar índice base
             _rag_service_instance.load_learned_documents()
-    
+
     return _rag_service_instance
+
+
+def get_rag_service_carregado() -> Optional[RAGServiceFastEmbed]:
+    """Singleton já criado, sem criar. Usado pelo /health para não carregar o modelo na requisição."""
+    return _rag_service_instance
+
+
+def ler_resumo_do_indice() -> Dict[str, Any]:
+    """Lê só o metadata.json do índice, sem modelo nem vetores. Se falhar, conta como índice vazio."""
+    from app.core.config import settings
+
+    pasta = Path(__file__).parent.parent.parent / getattr(settings, 'INDEX_PATH', 'rag_index_fastembed')
+    try:
+        with open(pasta / "metadata.json", "r", encoding="utf-8") as f:
+            metadados = json.load(f)
+        return {"rag_docs": int(metadados.get("num_documents", 0)), "index_version": metadados.get("index_version")}
+    except (OSError, ValueError):
+        return {"rag_docs": 0, "index_version": None}
 

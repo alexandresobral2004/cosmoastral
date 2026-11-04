@@ -1,0 +1,199 @@
+# Perguntas para medir a busca RAG (linha de base).
+# categoria: astrology | numerology | fora_do_tema
+# obra: nome exato do campo "source" em rag_index_fastembed/documents.json (opcional).
+# Perguntas fora do tema não têm obra nem categoria esperada na base.
+- id: A01
+  categoria: astrology
+  pergunta: "O que significa ter a Lua em Câncer no mapa natal?"
+- id: A02
+  categoria: astrology
+  pergunta: "Como interpretar a casa 10 no mapa astral?"
+  obra: "Benebell Wen - Understanding the Twelve Astrological Houses"
+- id: A03
+  categoria: astrology
+  pergunta: "O que é a Revolução Solar e para que serve?"
+  obra: "REVOLUCAO_SOLAR_GUIA_COMPLETO.md"
+- id: A04
+  categoria: astrology
+  pergunta: "Qual o significado dos nodos lunares Norte e Sul?"
+  obra: "NODOS_LUNARES_GUIA_COMPLETO.md"
+- id: A05
+  categoria: astrology
+  pergunta: "O que é um aspecto de quadratura entre dois planetas?"
+  obra: "ASPECTOS_E_CONEXOES.md"
+- id: A06
+  categoria: astrology
+  pergunta: "Como saber se um planeta está em dignidade ou debilidade?"
+  obra: "DIGNIDADES_DEBILIDADES_FORCA_PLANETARIA.md"
+- id: A07
+  categoria: astrology
+  pergunta: "O que são os pontos kármicos e evolutivos no mapa?"
+  obra: "PONTOS_KARMICOS_EVOLUTIVOS.md"
+- id: A08
+  categoria: astrology
+  pergunta: "O que são os ciclos críticos, como o retorno de Saturno?"
+  obra: "CICLOS_CRITICOS.md"
+- id: A09
+  categoria: astrology
+  pergunta: "Como a casa 7 se relaciona com parcerias e casamento?"
+- id: A10
+  categoria: astrology
+  pergunta: "O que representa Vênus em Touro?"
+- id: A11
+  categoria: astrology
+  pergunta: "O que é o signo ascendente e como ele influencia a personalidade?"
+- id: A12
+  categoria: astrology
+  pergunta: "Como ler a posição da Lua no mapa natal?"
+- id: A13
+  categoria: astrology
+  pergunta: "O que é Mercúrio retrógrado na astrologia?"
+- id: A14
+  categoria: astrology
+  pergunta: "Quais partes do corpo a astrologia médica associa ao signo de Áries?"
+  obra: "Eileen Nauman - Medical Astrology"
+- id: A15
+  categoria: astrology
+  pergunta: "Como a astrologia médica relaciona planetas e órgãos do corpo?"
+  obra: "Eileen Nauman - Medical Astrology"
+- id: A16
+  categoria: astrology
+  pergunta: "O que significa ter o Sol em Escorpião?"
+  obra: "Tali Edut e Ophira Edut (The AstroTwins) - The Complete Book of Scorpio"
+- id: A17
+  categoria: astrology
+  pergunta: "Qual a diferença entre signos de fogo e signos de água?"
+- id: A18
+  categoria: astrology
+  pergunta: "O que são as triplicidades e quadruplicidades dos signos?"
+  obra: "Anthony S. Writer (Jyotisha Bharati) - Notes on the Signs of the Zodiac, the Elements, Triplicities, Quadruplicities, the Planets - Their Aspects and Decanates"
+- id: A19
+  categoria: astrology
+  pergunta: "Como é feita a divisão das casas astrológicas e ela faz sentido?"
+  obra: "Kevin Heng Ser Guan - The Mathematics of Astrology: Does House Division Make Sense?"
+- id: A20
+  categoria: astrology
+  pergunta: "Quem é Mithra na astrologia esotérica?"
+  obra: "Masato Tojo - An Introduction to Mithra's Esoteric Astrology"
+- id: A21
+  categoria: astrology
+  pergunta: "Como começar a interpretar um mapa natal sendo iniciante?"
+  obra: "HellNotesforBeauty.com - A Beginner's Guide to Interpreting Your Astrological Birth Chart"
+- id: A22
+  categoria: astrology
+  pergunta: "O que diz Saturno quando está na casa 1?"
+- id: A23
+  categoria: astrology
+  pergunta: "Como descobrir o signo solar de uma pessoa a partir da data de nascimento?"
+- id: A24
+  categoria: astrology
+  pergunta: "Como funciona o trânsito de Júpiter sobre o Sol natal?"
+- id: A25
+  categoria: astrology
+  pergunta: "O que é um trígono entre Sol e Lua no mapa?"
+  obra: "ASPECTOS_E_CONEXOES.md"
+- id: N01
+  categoria: numerology
+  pergunta: "O que significa o número do caminho de vida?"
+- id: N02
+  categoria: numerology
+  pergunta: "Como calcular o número do destino a partir do nome completo?"
+- id: N03
+  categoria: numerology
+  pergunta: "O que é o número da personalidade na numerologia pitagórica?"
+- id: N04
+  categoria: numerology
+  pergunta: "Qual o significado do número 7 na numerologia?"
+- id: N05
+  categoria: numerology
+  pergunta: "O que representa o número mestre 11?"
+- id: N06
+  categoria: numerology
+  pergunta: "Como somar a data de nascimento para achar o caminho de vida?"
+- id: N07
+  categoria: numerology
+  pergunta: "O que é o número da alma ou impulso interior?"
+- id: N08
+  categoria: numerology
+  pergunta: "Qual a diferença entre numerologia pitagórica e caldeia?"
+- id: N09
+  categoria: numerology
+  pergunta: "O que significa o número 22 na numerologia?"
+- id: N10
+  categoria: numerology
+  pergunta: "Como as letras de um nome influenciam o temperamento?"
+- id: N11
+  categoria: numerology
+  pergunta: "O que é o ano pessoal na numerologia?"
+- id: N12
+  categoria: numerology
+  pergunta: "Quais letras valem 1 na tabela pitagórica?"
+- id: N13
+  categoria: numerology
+  pergunta: "O que o número 9 representa como expressão de vida?"
+- id: N14
+  categoria: numerology
+  pergunta: "Como interpretar o número de aniversário?"
+- id: N15
+  categoria: numerology
+  pergunta: "O que o número 4 representa na numerologia?"
+- id: N16
+  categoria: numerology
+  pergunta: "Como se calcula o número de expressão a partir do nome?"
+- id: N17
+  categoria: numerology
+  pergunta: "A numerologia pode indicar uma carreira ideal?"
+- id: N18
+  categoria: numerology
+  pergunta: "O que é o número mestre 33 na numerologia?"
+- id: N19
+  categoria: numerology
+  pergunta: "Como ler os pilares da vida na numerologia?"
+- id: N20
+  categoria: numerology
+  pergunta: "O que é o número de maturidade?"
+- id: F01
+  categoria: fora_do_tema
+  pergunta: "Como faço um loop for em Python?"
+- id: F02
+  categoria: fora_do_tema
+  pergunta: "Quem ganhou a última Copa do Mundo de futebol?"
+- id: F03
+  categoria: fora_do_tema
+  pergunta: "Qual a melhor estratégia para investir em ações?"
+- id: F04
+  categoria: fora_do_tema
+  pergunta: "Como funciona o processo eleitoral no Brasil?"
+- id: F05
+  categoria: fora_do_tema
+  pergunta: "Qual a previsão do tempo para amanhã em São Paulo?"
+- id: F06
+  categoria: fora_do_tema
+  pergunta: "Qual a receita de bolo de cenoura com cobertura de chocolate?"
+- id: F07
+  categoria: fora_do_tema
+  pergunta: "Quais são as últimas notícias sobre a economia do país?"
+- id: F08
+  categoria: fora_do_tema
+  pergunta: "Como configurar um banco PostgreSQL com Docker?"
+- id: F09
+  categoria: fora_do_tema
+  pergunta: "Quanto é a raiz quadrada de 144?"
+- id: F10
+  categoria: fora_do_tema
+  pergunta: "Qual é a capital da Austrália?"
+- id: F11
+  categoria: fora_do_tema
+  pergunta: "Como trocar o pneu furado de um carro?"
+- id: F12
+  categoria: fora_do_tema
+  pergunta: "Quem foi o presidente dos Estados Unidos na década de 1990?"
+- id: F13
+  categoria: fora_do_tema
+  pergunta: "Como escrever um currículo para uma vaga de desenvolvedor?"
+- id: F14
+  categoria: fora_do_tema
+  pergunta: "Qual o melhor celular para tirar fotos noturnas?"
+- id: F15
+  categoria: fora_do_tema
+  pergunta: "Explique a teoria da relatividade de Einstein."

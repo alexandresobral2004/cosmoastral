@@ -73,7 +73,7 @@ def plan_of(user) -> Plan:
     """Plano efetivo: o maior entre o da assinatura (até `plan_until`, se houver) e o liberado pelo administrador
     (`plan_granted` vale mesmo sem nenhuma assinatura paga); quem foi marcado premium vale, no mínimo, Completo;
     administradores (marcados ou fixos em ADMIN_EMAILS) valem Mestre."""
-    if getattr(user, "is_admin", False) or _is_fixed_admin(user):
+    if is_admin(user):
         return PLANS["mestre"]
     plan_id = best_plan([getattr(user, "plan", None) or "free"])
     until = getattr(user, "plan_until", None)
@@ -83,6 +83,11 @@ def plan_of(user) -> Plan:
     if getattr(user, "is_premium", False):
         plan_id = best_plan([plan_id, "completo"])
     return PLANS[plan_id]
+
+
+def is_admin(user) -> bool:
+    """Administrador: marcado no cadastro ou listado em ADMIN_EMAILS."""
+    return bool(getattr(user, "is_admin", False)) or _is_fixed_admin(user)
 
 
 def _is_fixed_admin(user) -> bool:

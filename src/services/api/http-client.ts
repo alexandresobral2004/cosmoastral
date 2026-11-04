@@ -42,9 +42,10 @@ export const API_BASE_URL = getApiBaseUrl();
  */
 export const AUTH_MODE: 'cookie' | 'token' = process.env.NEXT_PUBLIC_AUTH_MODE === 'cookie' ? 'cookie' : 'token';
 
-/** Erro de uma resposta HTTP do backend; `status` separa "sessão inválida" (401) de falha de rede ou servidor. */
+/** Erro de uma resposta HTTP do backend; `status` separa "sessão inválida" (401) de falha de rede ou servidor.
+ * `code` (quando o backend envia) diz o motivo específico, ex.: `chat_quota_exhausted`. */
 export class ApiError extends Error {
-  constructor(message: string, public readonly status: number) {
+  constructor(message: string, public readonly status: number, public readonly code?: string) {
     super(message);
     this.name = 'ApiError';
   }
@@ -161,15 +162,18 @@ export class HttpClient {
 
     if (!response.ok) {
       let errorMessage = `Erro ${response.status}`;
+      let errorCode: string | undefined;
 
       if (data && typeof data === 'object') {
         const errorData = data as Record<string, unknown>;
         errorMessage = (errorData.detail as string) || (errorData.message as string) || errorMessage;
+        errorCode = typeof errorData.code === 'string' ? errorData.code : undefined;
       } else if (errorText) {
         // Tentar parsear o texto como JSON
         try {
           const parsed = JSON.parse(errorText);
           errorMessage = parsed.detail || parsed.message || errorText;
+          errorCode = typeof parsed.code === 'string' ? parsed.code : undefined;
         } catch {
           errorMessage = errorText || errorMessage;
         }
@@ -179,7 +183,7 @@ export class HttpClient {
       if (process.env.NODE_ENV === 'development') {
         console.error('[API] Erro:', errorMessage);
       }
-      throw new ApiError(errorMessage, response.status);
+      throw new ApiError(errorMessage, response.status, errorCode);
     }
 
     if (data !== null) {
