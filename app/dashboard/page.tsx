@@ -12,6 +12,7 @@ export default function DashboardPage() {
     userData,
     isCheckingAuth,
     needsBirthData,
+    sessaoEncerrada,
     handleViewInterpretation,
     handleLogout,
     setUserData,
@@ -19,10 +20,15 @@ export default function DashboardPage() {
 
   useEffect(() => {
     if (!isCheckingAuth && !userData) {
+      // Saiu do sistema: a landing é o destino. Sem isso, o redirecionamento para o login sobrescreve o de saída.
+      if (sessaoEncerrada) {
+        router.push('/');
+        return;
+      }
       // Logado sem mapa: o cadastro dos dados é obrigatório antes de usar o sistema
       router.push(needsBirthData ? '/onboarding/google' : '/login');
     }
-  }, [userData, isCheckingAuth, needsBirthData, router]);
+  }, [userData, isCheckingAuth, needsBirthData, sessaoEncerrada, router]);
 
   if (isCheckingAuth) {
     return (

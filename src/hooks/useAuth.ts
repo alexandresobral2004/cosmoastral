@@ -33,6 +33,8 @@ export function useAuth() {
   const [selectedTopic, setSelectedTopic] = useState<string>('');
   const [tempPassword, setTempPassword] = useState<string | null>(null);
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
+  // Sessão que existia e foi encerrada (saiu ou o backend recusou): o destino é a landing, não o login
+  const [sessaoEncerrada, setSessaoEncerrada] = useState(false);
 
   // Verificar autenticação ao carregar
   useEffect(() => {
@@ -117,6 +119,7 @@ export function useAuth() {
         // Só apaga o login quando o backend diz que a sessão não vale; falha de rede mantém a sessão
         if (isAuthError(error)) {
           apiService.logout();
+          setSessaoEncerrada(true);
         }
       } finally {
         setIsCheckingAuth(false);
@@ -272,6 +275,7 @@ export function useAuth() {
 
   const handleLogout = () => {
     apiService.logout();
+    setSessaoEncerrada(true);
     setUserData(null);
     setAuthData(null);
     setGoogleData(null);
@@ -283,6 +287,7 @@ export function useAuth() {
   const needsBirthData = !userData && !!authData && !authData.hasCompletedOnboarding;
 
   return {
+    sessaoEncerrada,
     userData,
     authData,
     needsBirthData,

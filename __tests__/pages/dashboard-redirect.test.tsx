@@ -27,6 +27,13 @@ it('quem não está logado vai para o login', () => {
   expect(push).toHaveBeenCalledWith('/login');
 });
 
+it('quem saiu do sistema (ou teve a sessão encerrada) vai para a landing, não para o login', () => {
+  (useAuth as jest.Mock).mockReturnValue(auth({ sessaoEncerrada: true }));
+  render(<DashboardPage />);
+  expect(push).toHaveBeenCalledWith('/');
+  expect(push).not.toHaveBeenCalledWith('/login');
+});
+
 it('com os dados cadastrados abre o painel e não redireciona', () => {
   (useAuth as jest.Mock).mockReturnValue(auth({ userData: { name: 'Ana' } }));
   const { getByText } = render(<DashboardPage />);
