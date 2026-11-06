@@ -21,6 +21,22 @@ export interface DailyGuidance {
     gerado_por: 'ia' | 'modelo';
   };
   helpful: boolean | null;
+  dashboard: GuidanceDashboard;
+}
+
+/** Notas e rótulos do painel: energia e áreas de 0 a 10; Lua e planetas do próprio dia. */
+export interface GuidanceDashboard {
+  energy: { score: number; label: string };
+  moon: {
+    sign: string | null;
+    phase: string | null;
+    element: 'fogo' | 'terra' | 'ar' | 'agua' | null;
+    ruler: string | null;
+    element_themes: string[];
+    void_of_course: { active: boolean; ends_at: string | null };
+  };
+  areas: Record<'amor' | 'carreira' | 'saude' | 'familia', { score: number; label: string }>;
+  planets: Array<{ planet: string; sign: string; degree: number; retrograde: boolean }>;
 }
 
 export interface GuidanceWeekDay {

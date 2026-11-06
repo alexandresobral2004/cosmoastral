@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { apiService } from '../services/api';
 import type { DailyGuidance, GuidanceTheme } from '../services/api';
+import { useDayKey } from '../hooks/useDayKey';
 import '../styles/daily-guidance.css';
 
 const THEME_META: Record<GuidanceTheme, { nome: string; icone: string }> = {
@@ -20,32 +21,40 @@ const tone = (v: number) => (v >= 0.2 ? 'good' : v > -0.2 ? 'neutral' : 'bad');
 const barWidth = (v: number) => `${Math.round(((v + 1) / 2) * 100)}%`;
 
 interface DailyGuidanceCardProps {
-  /** Avisa o painel quando a leitura chega, para outros avisos usarem o mesmo dado real. */
-  onMercuryRetrograde?: (retrograde: boolean) => void;
+  /** Entrega a leitura ao painel quando ela chega (null se não houver mapa ou rede). */
+  onGuidance?: (guidance: DailyGuidance | null) => void;
 }
 
-export const DailyGuidanceCard: React.FC<DailyGuidanceCardProps> = ({ onMercuryRetrograde }) => {
+export const DailyGuidanceCard: React.FC<DailyGuidanceCardProps> = ({ onGuidance }) => {
   const [data, setData] = useState<DailyGuidance | null>(null);
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
   const [helpful, setHelpful] = useState<boolean | null>(null);
+  const dayKey = useDayKey();
 
   useEffect(() => {
     let alive = true;
+    setState('loading');
+    setHelpful(null);
     apiService
       .getDailyGuidance()
       .then((d) => {
         if (!alive) return;
         setData(d);
         setHelpful(d.helpful);
-        onMercuryRetrograde?.(d.sky.mercury_retrograde);
+        onGuidance?.(d);
         setState('ready');
       })
-      .catch(() => alive && setState('error'));
+      .catch(() => {
+        if (!alive) return;
+        onGuidance?.(null);
+        setState('error');
+      });
     return () => {
       alive = false;
     };
+  // Refaz a busca quando o dia de Brasília muda. onGuidance fica de fora: o pai troca a função a cada render.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [dayKey]);
 
   const rate = async (value: boolean) => {
     if (!data) return;

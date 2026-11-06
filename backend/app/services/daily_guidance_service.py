@@ -10,7 +10,7 @@ from typing import Any, Callable, Dict, List, Optional
 from zoneinfo import ZoneInfo
 
 from app.services import daily_guidance_text as gtext
-from app.services import daily_scoring, numerology_cycles
+from app.services import daily_dashboard, daily_scoring, numerology_cycles
 
 logger = logging.getLogger(__name__)
 
@@ -73,14 +73,16 @@ def collect_sky(birth_chart, target: date) -> Dict[str, Any]:
     from app.services.daily_info_calculator import get_daily_info
     from app.services.moon_void_calculator import calculate_moon_void_of_course
 
-    noon = datetime.combine(target, time(12, 0))
-    info = get_daily_info(latitude=birth_chart.latitude, longitude=birth_chart.longitude)
+    from app.services.fast_transits import NOON_UTC_HOUR
+    from app.services.retrograde import is_retrograde
+
+    noon = datetime.combine(target, time(12, 0))  # hora local do mapa
+    info = get_daily_info(latitude=birth_chart.latitude, longitude=birth_chart.longitude, target_date=noon)
     void = calculate_moon_void_of_course(check_date=noon, latitude=birth_chart.latitude,
                                          longitude=birth_chart.longitude)
     ends = void.get("void_end")
-    from app.services.retrograde import is_retrograde
     try:
-        mercury_retro = is_retrograde("mercury", noon)
+        mercury_retro = is_retrograde("mercury", datetime.combine(target, time(NOON_UTC_HOUR, 0)))
     except Exception as e:  # sem efemérides: segue como direto, sem derrubar a leitura
         logger.warning("Não foi possível calcular Mercúrio retrógrado: %s", e)
         mercury_retro = False
@@ -156,11 +158,13 @@ def get_guidance(db, user_id: int, birth_chart, target: date,
     sky = collect_sky(birth_chart, target)
     transits = collect_transits(birth_chart, target)
     payload = assemble_payload(_parse_day(birth_chart.birth_date), target, sky, transits)
+    # Painel: fica fora do payload e do hash, para não regenerar o texto da IA a cada variação de grau
+    block = daily_dashboard.dashboard_block(payload["themes"], payload["sky"], daily_dashboard.collect_planets(target))
     h = input_hash(payload)
 
     row = db.query(DailyGuidance).filter_by(user_id=user_id, date=payload["date"]).first()
     if row and row.input_hash == h:
-        return {**payload, "texto": json.loads(row.texto), "helpful": row.helpful}
+        return {**payload, "texto": json.loads(row.texto), "helpful": row.helpful, "dashboard": block}
 
     texto = write_text(payload, generate, verify)
     if row:
@@ -172,4 +176,4 @@ def get_guidance(db, user_id: int, birth_chart, target: date,
                             texto=json.dumps(texto, ensure_ascii=False))
         db.add(row)
     db.commit()
-    return {**payload, "texto": texto, "helpful": row.helpful}
+    return {**payload, "texto": texto, "helpful": row.helpful, "dashboard": block}

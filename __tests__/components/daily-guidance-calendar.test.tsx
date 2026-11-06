@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, waitFor, fireEvent } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent, act } from '@testing-library/react';
 
 const getDailyGuidanceCalendar = jest.fn();
 jest.mock('@/services/api', () => ({ apiService: { getDailyGuidanceCalendar: (...a: unknown[]) => getDailyGuidanceCalendar(...a) } }));
@@ -51,5 +51,25 @@ describe('DailyGuidanceCalendar', () => {
     const { container } = render(<DailyGuidanceCalendar />);
     await waitFor(() => expect(getDailyGuidanceCalendar).toHaveBeenCalled());
     expect(container).toBeEmptyDOMElement();
+  });
+});
+
+describe('DailyGuidanceCalendar: troca de dia (America/Sao_Paulo)', () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+    jest.setSystemTime(new Date('2026-11-06T15:00:00Z'));
+  });
+  afterEach(() => jest.useRealTimers());
+
+  it('busca de novo quando vira o dia', async () => {
+    getDailyGuidanceCalendar.mockResolvedValue({ start: '2026-11-06', days: [day('2026-11-06')] });
+    render(<DailyGuidanceCalendar />);
+    await waitFor(() => expect(getDailyGuidanceCalendar).toHaveBeenCalledTimes(1));
+
+    act(() => {
+      jest.setSystemTime(new Date('2026-11-07T03:05:00Z'));
+      jest.advanceTimersByTime(5 * 60 * 1000);
+    });
+    await waitFor(() => expect(getDailyGuidanceCalendar).toHaveBeenCalledTimes(2));
   });
 });

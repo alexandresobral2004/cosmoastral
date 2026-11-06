@@ -2,6 +2,7 @@
 Teste de cima para baixo: rota HTTP -> serviço -> efemérides reais -> banco -> resposta.
 Precisa das dependências do app (ephem/swisseph); fica de fora onde elas não existem.
 """
+import json
 from datetime import datetime
 
 import pytest
@@ -15,6 +16,9 @@ from app.api.dependencies import require_user  # noqa: E402
 from app.core.database import Base, SessionLocal, engine, get_db  # noqa: E402
 from app.main import app  # noqa: E402
 from app.models.database import BirthChart, DailyGuidance, User  # noqa: E402
+from app.services.astrology_calculator import ZODIAC_SIGNS  # noqa: E402
+from app.services.daily_dashboard import to_ten  # noqa: E402
+from app.services.daily_scoring import ELEMENT_BY_SIGN  # noqa: E402
 
 THEMES = {"amor", "trabalho", "dinheiro", "emocao", "comunicacao", "energia"}
 
@@ -53,13 +57,36 @@ def test_leitura_do_dia_completa(client_user):
     assert all(-1 <= v <= 1 for v in body["themes"].values())
     assert body["texto"]["clima"] and body["texto"]["acoes"]
     assert body["texto"]["gerado_por"] in ("ia", "modelo")
+    _confere_bloco_dashboard(body)
+
+
+def _confere_bloco_dashboard(body):
+    dash = body["dashboard"]
+    moon = dash["moon"]
+    assert moon["sign"] == body["sky"]["moon_sign"]
+    assert moon["phase"] == body["sky"]["moon_phase"]
+    assert moon["element"] == ELEMENT_BY_SIGN.get(body["sky"]["moon_sign"])
+    assert 0 <= dash["energy"]["score"] <= 10 and dash["energy"]["label"]
+    assert set(dash["areas"]) == {"amor", "carreira", "saude", "familia"}
+    assert all(0 <= a["score"] <= 10 and a["label"] for a in dash["areas"].values())
+    assert dash["areas"]["amor"]["score"] == to_ten(body["themes"]["amor"])
+    assert dash["areas"]["carreira"]["score"] == to_ten((body["themes"]["trabalho"] + body["themes"]["dinheiro"]) / 2)
+    assert [p["planet"] for p in dash["planets"]] == ["Mercúrio", "Vênus", "Marte", "Júpiter"]
+    assert all(p["sign"] in ZODIAC_SIGNS and isinstance(p["retrograde"], bool) for p in dash["planets"])
+    assert dash["planets"][0]["retrograde"] == body["sky"]["mercury_retrograde"]
 
 
 def test_segunda_chamada_vem_do_cache_e_nao_duplica(client_user):
     client, user, db = client_user
     first = client.get("/api/daily-guidance", params={"date": "2026-10-16"}).json()
+    row = db.query(DailyGuidance).filter_by(user_id=user.id).one()
+    hash_gravado = row.input_hash
     second = client.get("/api/daily-guidance", params={"date": "2026-10-16"}).json()
     assert first["texto"] == second["texto"]
+    assert "dashboard" in second and second["dashboard"] == first["dashboard"]
+    db.refresh(row)
+    assert row.input_hash == hash_gravado
+    assert "dashboard" not in json.loads(row.payload)
     assert db.query(DailyGuidance).filter_by(user_id=user.id).count() == 1
 
 

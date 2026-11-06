@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { apiService } from '../services/api';
 import type { GuidanceWeekDay } from '../services/api';
+import { useDayKey } from '../hooks/useDayKey';
 import {
   THEME_NAMES, attentionDays, bestDays, dayScore, parseISODate, toneOf, weekdayName, weekdayShort,
 } from '../utils/guidance-week';
@@ -13,6 +14,7 @@ const dayNumber = (iso: string) => parseISODate(iso).getDate();
 
 export const DailyGuidanceWeek: React.FC = () => {
   const [days, setDays] = useState<GuidanceWeekDay[] | null>(null);
+  const dayKey = useDayKey();
 
   useEffect(() => {
     let alive = true;
@@ -23,7 +25,7 @@ export const DailyGuidanceWeek: React.FC = () => {
     return () => {
       alive = false;
     };
-  }, []);
+  }, [dayKey]);
 
   if (!days || days.length === 0) return null;
   const best = bestDays(days);

@@ -13,6 +13,8 @@ import { InactivityWarningModal } from './inactivity-warning-modal';
 import { MobileBottomNav } from './mobile-bottom-nav';
 import { PwaPrompts } from './pwa/pwa-prompts';
 import { apiService } from '../services/api';
+import type { DailyGuidance, GuidanceDashboard } from '../services/api';
+import { useDayKey } from '../hooks/useDayKey';
 import { BestTimingSection } from './best-timing-section';
 import { DailyGuidanceCard } from './daily-guidance-card';
 import { DailyGuidanceWeek } from './daily-guidance-week';
@@ -132,6 +134,25 @@ interface CosmosDashboardProps {
   onUserUpdate?: (data: OnboardingData) => void;
 }
 
+// Frase do hero vinda da leitura do dia (sem signo, planeta ou fase fixos)
+const heroDoDia = (guidance: DailyGuidance | null | undefined, language: string): string => {
+  const pt = language === 'pt';
+  if (guidance === undefined) return pt ? 'Carregando sua leitura do dia…' : "Loading today's reading…";
+  if (guidance === null) return pt ? 'Disponível depois de cadastrar seu mapa.' : 'Available after you add your chart.';
+
+  const { energy, moon } = guidance.dashboard;
+  const partes = [pt ? `Energia ${energy.label.toLowerCase()} hoje.` : `Energy ${energy.label} today.`];
+  if (moon.sign) {
+    const foraDeCurso = moon.void_of_course.active;
+    const fim = moon.void_of_course.ends_at;
+    const lua = pt
+      ? `${moon.phase ?? 'Lua'} em ${moon.sign}${foraDeCurso ? `, fora de curso${fim ? ` até ${fim}` : ''}` : ''}`
+      : `Moon in ${moon.sign}${foraDeCurso ? `, void of course${fim ? ` until ${fim}` : ''}` : ''}`;
+    partes.push(`${lua}.`);
+  }
+  return partes.join(' ');
+};
+
 export const CosmosDashboard = ({ userData, onViewInterpretation, onLogout }: CosmosDashboardProps) => {
   const [activeSection, setActiveSection] = useState('inicio');
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -163,9 +184,11 @@ export const CosmosDashboard = ({ userData, onViewInterpretation, onLogout }: Co
     moon_sign: string;
     moon_phase_description: string;
   } | null>(null);
-  const [isLoadingDailyInfo, setIsLoadingDailyInfo] = useState(false);
+  // Leitura do dia que alimenta o painel: undefined = carregando, null = sem leitura (sem mapa ou sem rede)
+  const [guidance, setGuidance] = useState<DailyGuidance | null | undefined>(undefined);
+  const dayKey = useDayKey();
   // Só mostra o alerta quando a leitura diária confirma que Mercúrio está retrógrado.
-  const [mercuryRetrograde, setMercuryRetrograde] = useState(false);
+  const mercuryRetrograde = guidance?.sky.mercury_retrograde ?? false;
 
   // Sistema de timeout de inatividade
   // Timeout de 10 minutos de inatividade com aviso de 1 minuto antes
@@ -216,7 +239,6 @@ export const CosmosDashboard = ({ userData, onViewInterpretation, onLogout }: Co
   useEffect(() => {
     const fetchDailyInfo = async () => {
       try {
-        setIsLoadingDailyInfo(true);
         const info = await apiService.getDailyInfo({
           latitude: userData.coordinates?.latitude,
           longitude: userData.coordinates?.longitude
@@ -236,31 +258,16 @@ export const CosmosDashboard = ({ userData, onViewInterpretation, onLogout }: Co
           day: now.getDate(),
           month: months[now.getMonth()],
           year: now.getFullYear(),
-          moon_phase: 'N/A',
-          moon_sign: 'N/A',
-          moon_phase_description: 'N/A'
+          moon_phase: '—',
+          moon_sign: '—',
+          moon_phase_description: '—'
         });
-      } finally {
-        setIsLoadingDailyInfo(false);
       }
     };
     
     fetchDailyInfo();
-    
-    // Atualizar a cada dia (verificar a cada hora se mudou o dia)
-    const interval = setInterval(() => {
-      const now = new Date();
-      const lastUpdate = localStorage.getItem('daily_info_last_update');
-      const today = now.toDateString();
-      
-      if (lastUpdate !== today) {
-        localStorage.setItem('daily_info_last_update', today);
-        fetchDailyInfo();
-      }
-    }, 60 * 60 * 1000); // Verificar a cada hora
-    
-    return () => clearInterval(interval);
-  }, [userData.coordinates]);
+  // Refaz ao virar o dia de Brasília (dayKey), no lugar do intervalo com localStorage
+  }, [userData.coordinates, dayKey]);
 
   // Handler para notificações
   const handleNotificationsClick = () => {
@@ -351,14 +358,25 @@ export const CosmosDashboard = ({ userData, onViewInterpretation, onLogout }: Co
     .map((id) => menuItems.find((m) => m.id === id))
     .filter((m): m is (typeof menuItems)[number] => Boolean(m));
 
-  // Dados mockados para previsões com traduções
+  // Dados do painel vêm da leitura do dia (guidance.dashboard). Enquanto carrega mostra "—";
+  // sem leitura (null) as seções de insights, áreas e planetas nem aparecem.
+  const dash = guidance?.dashboard;
+  const aguarde = guidance === undefined ? 'Carregando…' : '—';
+  const ELEMENTO_KEY = { fogo: 'fire', terra: 'earth', ar: 'air', agua: 'water' } as const;
+  const descreveFase = (lua: GuidanceDashboard['moon']) => {
+    if (lua.void_of_course.active) {
+      return `Fora de curso${lua.void_of_course.ends_at ? ` até ${lua.void_of_course.ends_at}` : ''}`;
+    }
+    return lua.sign ? `em ${lua.sign}` : '—';
+  };
+
   // isDark: true = fundo escuro (texto branco), false = fundo claro (texto preto)
   const insights = [
     {
       id: 'energia',
       title: t('insights', 'dayEnergy'),
-      value: '8.5/10',
-      description: t('insights', 'favorableMoment'),
+      value: dash ? `${dash.energy.score}/10` : '—',
+      description: dash ? dash.energy.label : aguarde,
       icon: UIIcons.Zap,
       bgColor: 'bg-orange-50 dark:bg-orange-950/50 border-orange-200 dark:border-orange-800',
       accentColor: '#EA580C', // orange-600
@@ -367,9 +385,9 @@ export const CosmosDashboard = ({ userData, onViewInterpretation, onLogout }: Co
     {
       id: 'signo',
       title: t('insights', 'daySign'),
-      value: language === 'pt' ? 'Touro' : 'Taurus',
-      description: t('insights', 'focusStability'),
-      icon: zodiacSigns[1].icon,
+      value: dash?.moon.sign ?? '—',
+      description: dash ? (dash.moon.ruler ? `Regência de ${dash.moon.ruler}` : '—') : aguarde,
+      icon: zodiacSigns.find((z) => z.name === dash?.moon.sign)?.icon ?? UIIcons.Moon,
       bgColor: 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800',
       accentColor: '#059669', // emerald-600
       iconBg: 'bg-emerald-100 dark:bg-emerald-900/50',
@@ -377,8 +395,8 @@ export const CosmosDashboard = ({ userData, onViewInterpretation, onLogout }: Co
     {
       id: 'fase-lunar',
       title: t('insights', 'lunarPhase'),
-      value: language === 'pt' ? 'Crescente' : 'Waxing',
-      description: t('insights', 'expansionGrowth'),
+      value: dash?.moon.phase ?? '—',
+      description: dash ? descreveFase(dash.moon) : aguarde,
       icon: UIIcons.Moon,
       bgColor: 'bg-indigo-50 dark:bg-indigo-950/50 border-indigo-200 dark:border-indigo-800',
       accentColor: '#4F46E5', // indigo-600
@@ -387,8 +405,8 @@ export const CosmosDashboard = ({ userData, onViewInterpretation, onLogout }: Co
     {
       id: 'elemento',
       title: t('insights', 'element'),
-      value: t('elements', 'earth'),
-      description: t('insights', 'practicalityRealization'),
+      value: dash?.moon.element ? t('elements', ELEMENTO_KEY[dash.moon.element]) : '—',
+      description: dash ? (dash.moon.element ? `Favorece ${dash.moon.element_themes.join(' e ')}` : '—') : aguarde,
       icon: UIIcons.Globe,
       bgColor: 'bg-teal-50 dark:bg-teal-950/50 border-teal-200 dark:border-teal-800',
       accentColor: '#0D9488', // teal-600
@@ -401,8 +419,8 @@ export const CosmosDashboard = ({ userData, onViewInterpretation, onLogout }: Co
     {
       id: 'amor',
       title: t('areas', 'loveRelationships'),
-      intensity: 9,
-      description: t('areas', 'venusHarmony'),
+      intensity: dash?.areas.amor.score ?? 0,
+      description: dash ? dash.areas.amor.label : aguarde,
       icon: UIIcons.Heart,
       color: 'bg-red-500',
       accentColor: '#DC2626', // red-600
@@ -412,8 +430,8 @@ export const CosmosDashboard = ({ userData, onViewInterpretation, onLogout }: Co
     {
       id: 'carreira',
       title: t('areas', 'careerFinances'),
-      intensity: 7,
-      description: t('areas', 'jupiterOpportunities'),
+      intensity: dash?.areas.carreira.score ?? 0,
+      description: dash ? dash.areas.carreira.label : aguarde,
       icon: UIIcons.Briefcase,
       color: 'bg-amber-500',
       accentColor: '#D97706', // amber-600
@@ -423,8 +441,8 @@ export const CosmosDashboard = ({ userData, onViewInterpretation, onLogout }: Co
     {
       id: 'saude',
       title: t('areas', 'healthWellbeing'),
-      intensity: 6,
-      description: t('areas', 'marsEnergy'),
+      intensity: dash?.areas.saude.score ?? 0,
+      description: dash ? dash.areas.saude.label : aguarde,
       icon: UIIcons.Activity,
       color: 'bg-emerald-500',
       accentColor: '#059669', // emerald-600
@@ -434,8 +452,8 @@ export const CosmosDashboard = ({ userData, onViewInterpretation, onLogout }: Co
     {
       id: 'familia',
       title: t('areas', 'familyFriends'),
-      intensity: 8,
-      description: t('areas', 'moonRelations'),
+      intensity: dash?.areas.familia.score ?? 0,
+      description: dash ? dash.areas.familia.label : aguarde,
       icon: UIIcons.Users,
       color: 'bg-purple-500',
       accentColor: '#9333EA', // purple-600
@@ -444,42 +462,12 @@ export const CosmosDashboard = ({ userData, onViewInterpretation, onLogout }: Co
     },
   ];
 
-  const planetaryPositions = [
-    { 
-      planet: t('planets', 'mercury'), 
-      sign: language === 'pt' ? 'Capricórnio' : 'Capricorn', 
-      status: t('planets', 'retrograde'), 
-      icon: planets[2].icon, 
-      statusColor: 'bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-300' 
-    },
-    { 
-      planet: t('planets', 'venus'), 
-      sign: language === 'pt' ? 'Escorpião' : 'Scorpio', 
-      status: t('planets', 'direct'), 
-      icon: planets[3].icon, 
-      statusColor: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300' 
-    },
-    { 
-      planet: t('planets', 'mars'), 
-      sign: language === 'pt' ? 'Leão' : 'Leo', 
-      status: t('planets', 'direct'), 
-      icon: planets[4].icon, 
-      statusColor: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300' 
-    },
-    { 
-      planet: t('planets', 'jupiter'), 
-      sign: language === 'pt' ? 'Gêmeos' : 'Gemini', 
-      status: t('planets', 'direct'), 
-      icon: planets[5].icon, 
-      statusColor: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300' 
-    },
-  ];
-
-  const compatibility = [
-    { name: 'João Pedro', sign: language === 'pt' ? 'Leão' : 'Leo', compatibility: 85, avatar: 'JP', color: 'bg-orange-500' },
-    { name: 'Ana Costa', sign: 'Libra', compatibility: 92, avatar: 'AC', color: 'bg-pink-500' },
-    { name: 'Carlos Mendes', sign: language === 'pt' ? 'Sagitário' : 'Sagittarius', compatibility: 78, avatar: 'CM', color: 'bg-purple-500' },
-  ];
+  const planetaryPositions = (dash?.planets ?? []).map((p) => ({
+    planet: p.planet,
+    sign: p.sign,
+    status: t('planets', p.retrograde ? 'retrograde' : 'direct'),
+    icon: planets.find((x) => x.name === p.planet)?.icon ?? UIIcons.Star,
+  }));
 
   // Dados do calendário (mini calendário novembro 2025)
   const calendarDays = [
@@ -542,11 +530,7 @@ export const CosmosDashboard = ({ userData, onViewInterpretation, onLogout }: Co
     viewAll: t('compatibilitySection', 'viewAll'),
     footer: t('footer', 'copyright'),
     // Usar dados dinâmicos do dia atual (ou fallback se não carregado)
-    monday: dailyInfo?.day_name || (language === 'pt' ? 'Segunda' : 'Monday'),
-    heroText: language === 'pt' 
-      ? 'Hoje os astros alinham-se para trazer clareza aos seus caminhos. Mercúrio retrógrado em Capricórnio convida à reflexão profunda sobre suas metas e ambições.'
-      : 'Today the stars align to bring clarity to your paths. Mercury retrograde in Capricorn invites deep reflection on your goals and ambitions.',
-    waxingMoonIn: dailyInfo?.moon_phase_description || (language === 'pt' ? 'Lua Crescente em Aquário' : 'Waxing Moon in Aquarius'),
+    heroText: heroDoDia(guidance, language),
   };
 
   return (
@@ -780,13 +764,15 @@ export const CosmosDashboard = ({ userData, onViewInterpretation, onLogout }: Co
                 <div className="dashboard-hero-tag">
                   <UIIcons.Calendar size={16} className="dashboard-hero-tag-icon" />
                   <span className="dashboard-hero-tag-text">
-                    {dailyInfo ? dailyInfo.date : (isLoadingDailyInfo ? 'Carregando...' : `${texts.monday}, ${new Date().getDate()} ${texts.of} ${texts.november}`)}
+                    {dailyInfo ? dailyInfo.date : 'Carregando…'}
                   </span>
                 </div>
                 <div className="dashboard-hero-tag">
                   <UIIcons.Moon size={16} className="dashboard-hero-tag-icon" />
                   <span className="dashboard-hero-tag-text dashboard-hero-tag-text-yellow">
-                    {dailyInfo ? dailyInfo.moon_phase_description : (isLoadingDailyInfo ? 'Carregando...' : texts.waxingMoonIn)}
+                    {guidance?.sky.moon_phase && guidance.sky.moon_sign
+                      ? `${guidance.sky.moon_phase} em ${guidance.sky.moon_sign}`
+                      : (dailyInfo ? dailyInfo.moon_phase_description : 'Carregando…')}
                   </span>
                 </div>
               </div>
@@ -794,15 +780,16 @@ export const CosmosDashboard = ({ userData, onViewInterpretation, onLogout }: Co
           </div>
 
           {/* ===== ORIENTAÇÃO DO DIA (astrologia + numerologia) ===== */}
-          <DailyGuidanceCard onMercuryRetrograde={setMercuryRetrograde} />
+          <DailyGuidanceCard onGuidance={setGuidance} />
           <DailyGuidanceWeek />
           <DailyGuidanceCalendar />
           <DailyEmailToggle />
 
           {/* ===== INSIGHTS DE HOJE (GRID 4 CARDS) ===== */}
-          <div className="dashboard-section">
+          {guidance === null && <p className="dashboard-section-title">Disponível depois de cadastrar seu mapa</p>}
+          {guidance !== null && <div className="dashboard-section">
             <h3 className="dashboard-section-title">{texts.todayInsights}</h3>
-            <div className="dashboard-insights-grid">
+            <div className="dashboard-insights-grid" aria-busy={guidance === undefined}>
               {insights.map((insight) => (
                 <div
                   key={insight.id}
@@ -825,12 +812,12 @@ export const CosmosDashboard = ({ userData, onViewInterpretation, onLogout }: Co
                 </div>
               ))}
             </div>
-          </div>
+          </div>}
 
           {/* ===== PREVISÕES POR ÁREA ===== */}
-          <div className="dashboard-section">
+          {guidance !== null && <div className="dashboard-section">
             <h3 className="dashboard-section-title">{texts.forecastByArea}</h3>
-            <div className="dashboard-areas-grid">
+            <div className="dashboard-areas-grid" aria-busy={guidance === undefined}>
               {areas.map((area) => (
                 <div
                   key={area.id}
@@ -855,7 +842,7 @@ export const CosmosDashboard = ({ userData, onViewInterpretation, onLogout }: Co
                         className="dashboard-area-intensity-value"
                         style={{ color: area.accentColor }}
                       >
-                        {area.intensity}/10
+                        {dash ? `${area.intensity}/10` : '—'}
                       </p>
                     </div>
                   </div>
@@ -872,14 +859,15 @@ export const CosmosDashboard = ({ userData, onViewInterpretation, onLogout }: Co
                 </div>
               ))}
             </div>
-          </div>
+          </div>}
 
           {/* ===== GRID INFERIOR: POSIÇÕES PLANETÁRIAS + COMPATIBILIDADE ===== */}
           <div className="dashboard-bottom-grid">
             {/* Posições Planetárias */}
-            <div className="dashboard-bottom-card">
+            {guidance !== null && <div className="dashboard-bottom-card">
               <h3 className="dashboard-bottom-card-title">{texts.planetaryPositions}</h3>
               <div className="dashboard-planetary-list">
+                {guidance === undefined && <p className="dashboard-planetary-sign">Carregando…</p>}
                 {planetaryPositions.map((position, i) => (
                   <div key={i} className="dashboard-planetary-item">
                     <div className="dashboard-planetary-icon-container">
@@ -905,7 +893,7 @@ export const CosmosDashboard = ({ userData, onViewInterpretation, onLogout }: Co
                     </p>
               </div>
               )}
-            </div>
+            </div>}
 
             {/* Agenda de Melhores Momentos */}
             <div className="dashboard-bottom-card">

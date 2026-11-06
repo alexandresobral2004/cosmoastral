@@ -63,8 +63,11 @@ jest.mock('@/components/dashboard-sections/lazy', () => ({
 
 // Mock dos cartões de orientação diária (têm testes próprios em daily-guidance.test.tsx)
 jest.mock('@/components/daily-guidance-card', () => ({
-  DailyGuidanceCard: ({ onMercuryRetrograde }: any) => (
-    <button data-testid="daily-guidance-card" onClick={() => onMercuryRetrograde?.(true)} />
+  DailyGuidanceCard: ({ onGuidance }: any) => (
+    <>
+      <button data-testid="daily-guidance-card" onClick={() => onGuidance?.(mockGuidanceFixture)} />
+      <button data-testid="daily-guidance-card-sem-mapa" onClick={() => onGuidance?.(null)} />
+    </>
   ),
 }));
 jest.mock('@/components/daily-guidance-calendar', () => ({
@@ -126,6 +129,41 @@ const mockDailyInfo = {
   moon_phase_description: 'Lua Crescente em Aquário',
 };
 
+// Leitura do dia (formato do GET /api/daily-guidance): o painel mostra só o que vem daqui
+const mockGuidanceFixture = {
+  date: '2026-10-16',
+  personal: { year: 4, month: 5, day: 3, universal_day: 9 },
+  sky: {
+    moon_sign: 'Câncer', moon_phase: 'Lua Minguante',
+    void_of_course: { active: false, ends_at: null }, mercury_retrograde: true,
+  },
+  themes: { amor: 0.66, trabalho: 0.2, dinheiro: -0.1, emocao: 0, comunicacao: 0, energia: 0.5 },
+  labels: { amor: 'Muito favorável', trabalho: 'Neutro', dinheiro: 'Neutro', emocao: 'Neutro', comunicacao: 'Neutro', energia: 'Favorável' },
+  convergences: [],
+  tensions: [],
+  texto: { clima: 'Dia de cuidado.', acoes: [], gerado_por: 'modelo' },
+  helpful: null,
+  dashboard: {
+    energy: { score: 7.5, label: 'Favorável' },
+    moon: {
+      sign: 'Câncer', phase: 'Lua Minguante', element: 'agua', ruler: 'Lua',
+      element_themes: ['emoções', 'amor'], void_of_course: { active: false, ends_at: null },
+    },
+    areas: {
+      amor: { score: 8.3, label: 'Muito favorável' },
+      carreira: { score: 6.2, label: 'Neutro' },
+      saude: { score: 4.4, label: 'Cautela' },
+      familia: { score: 5.9, label: 'Neutro' },
+    },
+    planets: [
+      { planet: 'Mercúrio', sign: 'Libra', degree: 3, retrograde: true },
+      { planet: 'Vênus', sign: 'Escorpião', degree: 12, retrograde: false },
+      { planet: 'Marte', sign: 'Leão', degree: 1, retrograde: false },
+      { planet: 'Júpiter', sign: 'Gêmeos', degree: 20, retrograde: false },
+    ],
+  },
+};
+
 describe('CosmosDashboard', () => {
   const mockOnViewInterpretation = jest.fn();
   const mockOnLogout = jest.fn();
@@ -154,6 +192,100 @@ describe('CosmosDashboard', () => {
     expect(container.querySelector('.dashboard-planetary-alert')).toBeNull();
     fireEvent.click(screen.getByTestId('daily-guidance-card'));
     expect(container.querySelector('.dashboard-planetary-alert')).not.toBeNull();
+  });
+
+  it('mostra energia, Lua, áreas e planetas vindos da leitura do dia, sem valores fixos', () => {
+    renderWithProviders(
+      <CosmosDashboard userData={mockUserData} onViewInterpretation={mockOnViewInterpretation} onLogout={mockOnLogout} />
+    );
+    fireEvent.click(screen.getByTestId('daily-guidance-card'));
+    expect(screen.getByText('7.5/10')).toBeInTheDocument();
+    expect(screen.getByText('Favorável')).toBeInTheDocument();
+    expect(screen.getByText('Câncer')).toBeInTheDocument();
+    expect(screen.getByText('Regência de Lua')).toBeInTheDocument();
+    expect(screen.getByText('Lua Minguante')).toBeInTheDocument();
+    expect(screen.getByText('em Câncer')).toBeInTheDocument();
+    expect(screen.getByText('Favorece emoções e amor')).toBeInTheDocument();
+    expect(screen.getByText('8.3/10')).toBeInTheDocument();
+    expect(screen.getByText('6.2/10')).toBeInTheDocument();
+    expect(screen.getByText('4.4/10')).toBeInTheDocument();
+    expect(screen.getByText('5.9/10')).toBeInTheDocument();
+    expect(screen.getByText(/Escorpião/)).toBeInTheDocument();
+    expect(screen.getByText('Lua Minguante em Câncer')).toBeInTheDocument();
+    expect(screen.queryByText('8.5/10')).toBeNull();
+    expect(screen.queryByText('Touro')).toBeNull();
+    expect(screen.queryByText('Crescente')).toBeNull();
+  });
+
+  it('marca Mercúrio retrógrado da lista a partir da leitura', () => {
+    const { container } = renderWithProviders(
+      <CosmosDashboard userData={mockUserData} onViewInterpretation={mockOnViewInterpretation} onLogout={mockOnLogout} />
+    );
+    fireEvent.click(screen.getByTestId('daily-guidance-card'));
+    expect(container.querySelectorAll('.dashboard-planetary-status-retrograde')).toHaveLength(1);
+    expect(container.querySelectorAll('.dashboard-planetary-status-direct')).toHaveLength(3);
+  });
+
+  it('enquanto a leitura não chega, mostra "—" e marca as seções como ocupadas', () => {
+    const { container } = renderWithProviders(
+      <CosmosDashboard userData={mockUserData} onViewInterpretation={mockOnViewInterpretation} onLogout={mockOnLogout} />
+    );
+    expect(container.querySelector('.dashboard-insights-grid')).toHaveAttribute('aria-busy', 'true');
+    expect(container.querySelector('.dashboard-areas-grid')).toHaveAttribute('aria-busy', 'true');
+    expect(screen.getAllByText('—').length).toBeGreaterThanOrEqual(4);
+    expect(screen.queryByText('7.5/10')).toBeNull();
+    expect(screen.queryByText('Câncer')).toBeNull();
+  });
+
+  it('sem leitura (sem mapa) esconde números, áreas e planetas e avisa', () => {
+    const { container } = renderWithProviders(
+      <CosmosDashboard userData={mockUserData} onViewInterpretation={mockOnViewInterpretation} onLogout={mockOnLogout} />
+    );
+    fireEvent.click(screen.getByTestId('daily-guidance-card-sem-mapa'));
+    expect(screen.getByText('Disponível depois de cadastrar seu mapa')).toBeInTheDocument();
+    expect(container.querySelector('.dashboard-insights-grid')).toBeNull();
+    expect(container.querySelector('.dashboard-areas-grid')).toBeNull();
+    expect(container.querySelector('.dashboard-planetary-list')).toBeNull();
+    expect(container.querySelector('.dashboard-planetary-alert')).toBeNull();
+  });
+
+  describe('texto do hero derivado da leitura do dia', () => {
+    const heroDe = (container: HTMLElement) => container.querySelector('.dashboard-hero-text') as HTMLElement;
+
+    it('com leitura, mostra a energia e a Lua do dia', () => {
+      const { container } = renderWithProviders(
+        <CosmosDashboard userData={mockUserData} onViewInterpretation={mockOnViewInterpretation} onLogout={mockOnLogout} />
+      );
+      fireEvent.click(screen.getByTestId('daily-guidance-card'));
+      expect(heroDe(container).textContent).toContain('Energia favorável hoje');
+      expect(heroDe(container).textContent).toContain('Lua Minguante em Câncer');
+    });
+
+    it('sem leitura ainda (carregando), mostra o texto de carregamento', () => {
+      const { container } = renderWithProviders(
+        <CosmosDashboard userData={mockUserData} onViewInterpretation={mockOnViewInterpretation} onLogout={mockOnLogout} />
+      );
+      expect(heroDe(container).textContent).toBe('Carregando sua leitura do dia…');
+    });
+
+    it('sem mapa (leitura null), mostra o texto de indisponível', () => {
+      const { container } = renderWithProviders(
+        <CosmosDashboard userData={mockUserData} onViewInterpretation={mockOnViewInterpretation} onLogout={mockOnLogout} />
+      );
+      fireEvent.click(screen.getByTestId('daily-guidance-card-sem-mapa'));
+      expect(heroDe(container).textContent).toBe('Disponível depois de cadastrar seu mapa.');
+    });
+
+    it('o texto antigo sobre Capricórnio não aparece em nenhum estado', () => {
+      const { container } = renderWithProviders(
+        <CosmosDashboard userData={mockUserData} onViewInterpretation={mockOnViewInterpretation} onLogout={mockOnLogout} />
+      );
+      expect(heroDe(container).textContent).not.toMatch(/Capric/);
+      fireEvent.click(screen.getByTestId('daily-guidance-card'));
+      expect(heroDe(container).textContent).not.toMatch(/Capric/);
+      fireEvent.click(screen.getByTestId('daily-guidance-card-sem-mapa'));
+      expect(heroDe(container).textContent).not.toMatch(/Capric/);
+    });
   });
 
   it('mostra os menus de administração só para administrador e abre a seção dentro do dashboard', async () => {

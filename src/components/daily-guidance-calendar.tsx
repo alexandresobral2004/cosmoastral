@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { apiService } from '../services/api';
 import type { GuidanceTheme, GuidanceWeekDay } from '../services/api';
+import { useDayKey } from '../hooks/useDayKey';
 import { THEME_NAMES, buildMonthGrids, dayScore, parseISODate, toneOf } from '../utils/guidance-week';
 import '../styles/daily-guidance.css';
 
@@ -13,9 +14,13 @@ export const DailyGuidanceCalendar: React.FC = () => {
   const [days, setDays] = useState<GuidanceWeekDay[] | null>(null);
   const [monthIdx, setMonthIdx] = useState(0);
   const [selected, setSelected] = useState<string | null>(null);
+  const dayKey = useDayKey();
 
   useEffect(() => {
     let alive = true;
+    // Na virada do dia, volta ao mês atual e fecha o detalhe aberto
+    setMonthIdx(0);
+    setSelected(null);
     apiService
       .getDailyGuidanceCalendar(60)
       .then((r) => alive && setDays(r.days))
@@ -23,7 +28,7 @@ export const DailyGuidanceCalendar: React.FC = () => {
     return () => {
       alive = false;
     };
-  }, []);
+  }, [dayKey]);
 
   const grids = useMemo(() => (days ? buildMonthGrids(days) : []), [days]);
   if (!days || grids.length === 0) return null;

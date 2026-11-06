@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, waitFor, fireEvent } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent, act } from '@testing-library/react';
 
 const getDailyGuidance = jest.fn();
 const getDailyGuidanceWeek = jest.fn();
@@ -41,6 +41,20 @@ const guidance = {
     gerado_por: 'modelo',
   },
   helpful: null,
+  dashboard: {
+    energy: { score: 7.5, label: 'Favorável' },
+    moon: {
+      sign: 'Capricórnio', phase: 'Lua Nova', element: 'terra', ruler: 'Saturno',
+      element_themes: ['trabalho', 'dinheiro'], void_of_course: { active: true, ends_at: '16:30' },
+    },
+    areas: {
+      amor: { score: 5, label: 'Neutro' },
+      carreira: { score: 8, label: 'Muito favorável' },
+      saude: { score: 6, label: 'Favorável' },
+      familia: { score: 5, label: 'Neutro' },
+    },
+    planets: [{ planet: 'Mercúrio', sign: 'Libra', degree: 3, retrograde: false }],
+  },
 };
 
 beforeEach(() => jest.clearAllMocks());
@@ -55,24 +69,32 @@ describe('DailyGuidanceCard', () => {
     expect(screen.getByText('Escreva as mensagens pendentes.')).toBeInTheDocument();
     expect(screen.getByText('Cautela')).toBeInTheDocument(); // cor nunca vai sozinha
     expect(screen.getByText(/Convergência: comunicação/)).toBeInTheDocument();
-    expect(screen.getByText(/Não substitui aconselhamento profissional/)).toBeInTheDocument();
+    expect(screen.getByText(/não substitui aconselhamento profissional/)).toBeInTheDocument();
   });
 
-  it('avisa o painel se Mercúrio está retrógrado e mostra o aviso', async () => {
-    const onRetro = jest.fn();
-    getDailyGuidance.mockResolvedValue({ ...guidance, sky: { ...guidance.sky, mercury_retrograde: true } });
-    render(<DailyGuidanceCard onMercuryRetrograde={onRetro} />);
+  it('entrega a leitura ao painel e mostra o aviso se Mercúrio está retrógrado', async () => {
+    const onGuidance = jest.fn();
+    const retro = { ...guidance, sky: { ...guidance.sky, mercury_retrograde: true } };
+    getDailyGuidance.mockResolvedValue(retro);
+    render(<DailyGuidanceCard onGuidance={onGuidance} />);
     expect(await screen.findByText(/Mercúrio retrógrado/)).toBeInTheDocument();
-    expect(onRetro).toHaveBeenCalledWith(true);
+    expect(onGuidance).toHaveBeenCalledWith(retro);
   });
 
-  it('com Mercúrio direto avisa false e não mostra o aviso', async () => {
-    const onRetro = jest.fn();
+  it('com Mercúrio direto não mostra o aviso', async () => {
+    const onGuidance = jest.fn();
     getDailyGuidance.mockResolvedValue(guidance);
-    render(<DailyGuidanceCard onMercuryRetrograde={onRetro} />);
+    render(<DailyGuidanceCard onGuidance={onGuidance} />);
     await screen.findByText('Dia bom para conversar.');
-    expect(onRetro).toHaveBeenCalledWith(false);
+    expect(onGuidance).toHaveBeenCalledWith(guidance);
     expect(screen.queryByText(/Mercúrio retrógrado/)).toBeNull();
+  });
+
+  it('avisa o painel com null quando não há leitura (sem mapa)', async () => {
+    const onGuidance = jest.fn();
+    getDailyGuidance.mockRejectedValue(new Error('404'));
+    render(<DailyGuidanceCard onGuidance={onGuidance} />);
+    await waitFor(() => expect(onGuidance).toHaveBeenCalledWith(null));
   });
 
   it('envia a avaliação e marca o botão', async () => {
@@ -122,5 +144,48 @@ describe('DailyGuidanceWeek', () => {
     const { container } = render(<DailyGuidanceWeek />);
     await waitFor(() => expect(getDailyGuidanceWeek).toHaveBeenCalled());
     expect(container).toBeEmptyDOMElement();
+  });
+});
+
+describe('troca de dia (America/Sao_Paulo)', () => {
+  const CINCO_MIN = 5 * 60 * 1000;
+
+  beforeEach(() => {
+    jest.useFakeTimers();
+    jest.setSystemTime(new Date('2026-11-06T15:00:00Z')); // 12h de 6/11 em Brasília
+  });
+  afterEach(() => jest.useRealTimers());
+
+  const virarParaODiaSeguinte = () =>
+    act(() => {
+      jest.setSystemTime(new Date('2026-11-07T03:05:00Z')); // 00:05 de 7/11 em Brasília
+      jest.advanceTimersByTime(CINCO_MIN);
+    });
+
+  it('o card busca de novo quando vira o dia', async () => {
+    getDailyGuidance.mockResolvedValue(guidance);
+    render(<DailyGuidanceCard />);
+    await screen.findByText('Dia bom para conversar.');
+    expect(getDailyGuidance).toHaveBeenCalledTimes(1);
+
+    virarParaODiaSeguinte();
+    await waitFor(() => expect(getDailyGuidance).toHaveBeenCalledTimes(2));
+  });
+
+  it('o card não busca de novo enquanto o dia é o mesmo', async () => {
+    getDailyGuidance.mockResolvedValue(guidance);
+    render(<DailyGuidanceCard />);
+    await screen.findByText('Dia bom para conversar.');
+    act(() => jest.advanceTimersByTime(CINCO_MIN));
+    expect(getDailyGuidance).toHaveBeenCalledTimes(1);
+  });
+
+  it('a semana busca de novo quando vira o dia', async () => {
+    getDailyGuidanceWeek.mockResolvedValue({ days: [] });
+    render(<DailyGuidanceWeek />);
+    await waitFor(() => expect(getDailyGuidanceWeek).toHaveBeenCalledTimes(1));
+
+    virarParaODiaSeguinte();
+    await waitFor(() => expect(getDailyGuidanceWeek).toHaveBeenCalledTimes(2));
   });
 });
