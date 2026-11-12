@@ -300,6 +300,38 @@
   margin: 0;
 }
 
+.best-timing-moment-mood {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  font-style: italic;
+}
+
+.best-timing-moment-mood-dot {
+  flex-shrink: 0;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 9999px;
+  background-color: currentColor;
+  animation: best-timing-mood-pulse 2.4s ease-in-out infinite;
+}
+
+.best-timing-moment-mood-high { color: hsl(var(--accent)); }
+.best-timing-moment-mood-medium { color: hsl(var(--accent) / 0.8); }
+.best-timing-moment-mood-low { color: hsl(var(--muted-foreground)); }
+
+@keyframes best-timing-mood-pulse {
+  0%, 100% { opacity: 0.45; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .best-timing-moment-mood-dot { animation: none; }
+}
+
 .best-timing-moment-score-explanation-text strong {
   color: hsl(var(--foreground));
   font-weight: 600;

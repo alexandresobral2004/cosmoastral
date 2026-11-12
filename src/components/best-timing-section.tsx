@@ -289,6 +289,12 @@ export const BestTimingSection: React.FC<BestTimingSectionProps> = ({ userData }
     return 'Moderado';
   };
 
+  const getScoreMensagem = (score: number): string => {
+    if (score >= 15) return 'Céu em alta: vários aspectos favoráveis se somam hoje.';
+    if (score >= 10) return 'Clima fluido: boa janela para avançar com confiança.';
+    return 'Energia suave: avance com calma e atenção.';
+  };
+
   return (
     <div className="best-timing-section">
       <div className="best-timing-header">
@@ -736,12 +742,9 @@ export const BestTimingSection: React.FC<BestTimingSectionProps> = ({ userData }
                     </div>
                     
                     <div className="best-timing-moment-score-explanation">
-                      <p className="best-timing-moment-score-explanation-text">
-                        <strong>O que significa este score?</strong> Este é o score máximo do dia, calculado baseado nos aspectos planetários favoráveis encontrados. 
-                        Quanto maior o score, mais planetas benéficos estão formando aspectos harmoniosos (trígono, sextil, conjunção) com as casas astrológicas relevantes para esta ação.
-                        {maxScore >= 15 && ' Este dia tem múltiplos aspectos favoráveis simultâneos, tornando-o especialmente propício.'}
-                        {maxScore >= 10 && maxScore < 15 && ' Este dia tem aspectos favoráveis que indicam um bom momento para esta ação.'}
-                        {maxScore < 10 && ' Este dia tem aspectos moderadamente favoráveis.'}
+                      <p className={`best-timing-moment-mood best-timing-moment-mood-${getScoreColor(maxScore)}`}>
+                        <span className="best-timing-moment-mood-dot" aria-hidden="true" />
+                        {getScoreMensagem(maxScore)}
                       </p>
                       <details className="best-timing-moment-score-details">
                         <summary className="best-timing-moment-score-details-summary">
