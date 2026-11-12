@@ -8,6 +8,7 @@ de novo. Se o RAG não responder, usa-se uma explicação fixa de apoio.
 """
 import asyncio
 import logging
+import re
 from typing import Dict, List, Optional, Tuple
 
 logger = logging.getLogger(__name__)
@@ -16,6 +17,7 @@ logger = logging.getLogger(__name__)
 _NAO_GERADO = {"rag_only", "local_kb", "fallback", "none", "error", "unknown"}
 
 _CACHE: Dict[str, str] = {}
+_PADRAO_ATENCAO = re.compile(r"⚠️\s*(.+?) em (.+?) com Casa (\d+)")
 _MAX_CONCURRENT = 8
 _TIMEOUT_SEGUNDOS = 20.0
 
@@ -68,6 +70,20 @@ def _itens_do_momento(moment: Dict) -> List[Tuple[str, str, Dict]]:
             "em duas frases curtas, pensando em uma ação ou decisão do dia."
         )
         itens.append((chave, rotulo, {"tipo": tipo.lower(), "planeta": planeta.lower(), "consulta": consulta}))
+    # Atenções (aspectos tensos) só chegam como texto em "reasons": "⚠️ Saturno em oposição com Casa 10"
+    for texto in moment.get("reasons") or []:
+        m = _PADRAO_ATENCAO.search(texto or "")
+        if not m:
+            continue
+        planeta, tipo, casa = m.group(1).strip(), m.group(2).strip().lower(), m.group(3)
+        chave = f"{tipo}|{planeta.lower()}|{casa}"
+        rotulo = f"{planeta} em {tipo} com a Casa {casa}"
+        consulta = (
+            f"Significado astrológico de {planeta} em {tipo} com a casa {casa}, "
+            "explicado de forma simples para uma pessoa leiga que não conhece astrologia, "
+            "em duas frases curtas, pensando em uma ação ou decisão do dia."
+        )
+        itens.append((chave, rotulo, {"tipo": tipo, "planeta": planeta.lower(), "consulta": consulta}))
     if moment.get("is_moon_void"):
         itens.append((
             "lua_fora_de_curso",
