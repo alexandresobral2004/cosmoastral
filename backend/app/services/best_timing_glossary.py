@@ -118,7 +118,37 @@ def _consultar_rag(consulta: str) -> Optional[str]:
     texto = resp.get("interpretation")
     if not isinstance(texto, str) or len(texto.strip()) < 30:
         return None
-    return texto.strip()
+    return _resumir(texto.strip())
+
+
+_PROMPT_RESUMO = (
+    "Resuma o texto em no máximo duas frases curtas, em português simples, para uma pessoa "
+    "leiga que não conhece astrologia. Diga o que significa e o que isso pode pedir na vida "
+    "prática. Não use títulos, asteriscos, listas nem seções de passado, presente ou futuro."
+)
+
+
+def _resumir(texto: str) -> Optional[str]:
+    """Resume o texto da base em duas frases simples, usando o provedor de IA."""
+    from app.services.ai_provider_service import get_ai_provider
+
+    provider = get_ai_provider()
+    if provider is None:
+        return None
+    try:
+        resumo = provider.generate_text(
+            system_prompt=_PROMPT_RESUMO,
+            user_prompt=texto,
+            temperature=0.3,
+            max_tokens=160,
+        )
+    except Exception as e:
+        logger.warning("Melhores momentos: falha ao resumir texto do RAG: %s", e)
+        return None
+    if not isinstance(resumo, str):
+        return None
+    limpo = resumo.replace("**", "").replace("#", "").strip()
+    return limpo or None
 
 
 async def _explicar(chave: str, dados: Dict) -> Optional[str]:
@@ -154,10 +184,15 @@ async def attach_explanations(moments: List[Dict]) -> None:
 
         await asyncio.gather(*(_buscar(c, d) for c, d in pendentes.items()))
 
+    # Cada explicação aparece só na primeira vez em que o termo surge (ordem cronológica)
+    ja_mostrados = set()
     for moment, itens in zip(moments, itens_por_momento):
         explicacoes = []
         for chave, rotulo, dados in itens:
+            if chave in ja_mostrados:
+                continue
             texto = _CACHE.get(chave) or _fallback(chave, dados)
             if texto:
                 explicacoes.append({"term": rotulo, "text": texto})
+                ja_mostrados.add(chave)
         moment["explanations"] = explicacoes
