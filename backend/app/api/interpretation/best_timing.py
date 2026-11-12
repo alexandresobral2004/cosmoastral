@@ -102,6 +102,10 @@ async def calculate_best_timing(
                 len(moment.get('aspects', [])) > 0):
                 validated_moments.append(moment)
         
+        # Explicações em linguagem simples (base do RAG), para leigos
+        from app.services.best_timing_glossary import attach_explanations
+        await attach_explanations(validated_moments)
+
         result['best_moments'] = validated_moments
         result['total_valid'] = len(validated_moments)
         

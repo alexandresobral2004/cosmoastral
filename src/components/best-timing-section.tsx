@@ -30,6 +30,7 @@ interface BestMoment {
   reasons: string[];
   warnings?: string[];
   is_moon_void: boolean;
+  explanations?: Array<{ term: string; text: string }>;
 }
 
 const ACTION_OPTIONS = [
@@ -746,22 +747,24 @@ export const BestTimingSection: React.FC<BestTimingSectionProps> = ({ userData }
                         <span className="best-timing-moment-mood-dot" aria-hidden="true" />
                         {getScoreMensagem(maxScore)}
                       </p>
-                      <details className="best-timing-moment-score-details">
-                        <summary className="best-timing-moment-score-details-summary">
-                          Como o score é calculado?
-                        </summary>
-                        <div className="best-timing-moment-score-details-content">
-                          <p>O score é calculado somando pontos baseados em:</p>
-                          <ul>
-                            <li><strong>Trígono</strong> em casa primária: +10 pontos</li>
-                            <li><strong>Sextil</strong> em casa primária: +7 pontos</li>
-                            <li><strong>Conjunção</strong> em casa primária: +8 pontos</li>
-                            <li>Aspectos em casas secundárias: pontos reduzidos (5, 3, 4 respectivamente)</li>
-                            <li>Penalizações: aspectos tensos de planetas desfavoráveis (-5 pontos) e Lua Fora de Curso (-3 pontos)</li>
-                          </ul>
-                          <p>O score máximo do dia é o maior valor encontrado entre todos os horários verificados (a cada 6 horas).</p>
-                        </div>
-                      </details>
+                      {index === 0 && (
+                        <details className="best-timing-moment-score-details">
+                          <summary className="best-timing-moment-score-details-summary">
+                            Como o score é calculado?
+                          </summary>
+                          <div className="best-timing-moment-score-details-content">
+                            <p>O score é calculado somando pontos baseados em:</p>
+                            <ul>
+                              <li><strong>Trígono</strong> em casa primária: +10 pontos</li>
+                              <li><strong>Sextil</strong> em casa primária: +7 pontos</li>
+                              <li><strong>Conjunção</strong> em casa primária: +8 pontos</li>
+                              <li>Aspectos em casas secundárias: pontos reduzidos (5, 3, 4 respectivamente)</li>
+                              <li>Penalizações: aspectos tensos de planetas desfavoráveis (-5 pontos) e Lua Fora de Curso (-3 pontos)</li>
+                            </ul>
+                            <p>O score máximo do dia é o maior valor encontrado entre todos os horários verificados (a cada 6 horas).</p>
+                          </div>
+                        </details>
+                      )}
                     </div>
 
                     {hasMoonVoid && (
@@ -797,6 +800,28 @@ export const BestTimingSection: React.FC<BestTimingSectionProps> = ({ userData }
                         });
                       }
                       return null;
+                    })()}
+
+                    {(() => {
+                      const vistos = new Set<string>();
+                      const explicacoes = group.moments
+                        .flatMap(m => m.explanations || [])
+                        .filter(e => {
+                          if (vistos.has(e.term)) return false;
+                          vistos.add(e.term);
+                          return true;
+                        });
+                      if (explicacoes.length === 0) return null;
+                      return (
+                        <div className="best-timing-moment-glossary">
+                          <strong>Para entender:</strong>
+                          <ul>
+                            {explicacoes.map((e, idx) => (
+                              <li key={idx}><strong>{e.term}:</strong> {e.text}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      );
                     })()}
 
                     {allWarnings.size > 0 && (

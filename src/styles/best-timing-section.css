@@ -247,6 +247,24 @@
   margin-top: 0.75rem;
 }
 
+.best-timing-moment-glossary {
+  margin-top: 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.best-timing-moment-glossary strong {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+.best-timing-moment-glossary ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
 .best-timing-moment-aspects strong,
 .best-timing-moment-warnings strong {
   display: block;
