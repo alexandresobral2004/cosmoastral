@@ -14,6 +14,35 @@ logger = logging.getLogger(__name__)
 _CACHE: Dict[str, str] = {}
 _MAX_CONCURRENT = 4
 
+# Explicações fixas para os termos que geram "Atenções". Usadas quando o RAG
+# não responde (ex.: RAG não configurado em produção).
+_FALLBACK: Dict[str, str] = {
+    "aspecto:oposição": (
+        "Aspecto tenso: as energias desses dois pontos entram em atrito. Não impede a ação, "
+        "mas pede mais cuidado, paciência e revisão antes de decidir."
+    ),
+    "aspecto:quadratura": (
+        "Aspecto tenso: as energias desses dois pontos entram em atrito. Não impede a ação, "
+        "mas pede mais cuidado, paciência e revisão antes de decidir."
+    ),
+    "planeta:saturno": (
+        "Saturno representa limites, responsabilidade e prazos. Quando forma aspecto tenso, "
+        "pode trazer cobranças ou obstáculos na área da vida indicada pela casa."
+    ),
+    "planeta:marte": (
+        "Marte representa impulso, conflito e ação. Em aspecto tenso, pede cuidado com pressa, "
+        "discussões e decisões tomadas no calor do momento."
+    ),
+    "planeta:plutão": (
+        "Plutão representa transformações profundas e disputas de poder. Em aspecto tenso, "
+        "pode trazer pressões ou situações difíceis de controlar na área indicada."
+    ),
+    "lua_fora_de_curso": (
+        "A Lua está sem aspectos até mudar de signo. Decisões tomadas nesse período costumam "
+        "ser revistas depois, então vale confirmar antes de agir."
+    ),
+}
+
 _QUERY = (
     "Explique em linguagem simples, para uma pessoa leiga que não conhece astrologia, "
     "o que significa {label} na astrologia. Responda em no máximo duas frases curtas."
@@ -88,8 +117,9 @@ async def attach_explanations(moments: List[Dict]) -> None:
             await asyncio.gather(*(_buscar(c, r) for c, r in pendentes.items()))
 
     for moment, termos in zip(moments, termos_por_momento):
-        moment["explanations"] = [
-            {"term": rotulo, "text": _CACHE[chave]}
-            for chave, rotulo in termos
-            if chave in _CACHE
-        ]
+        explicacoes = []
+        for chave, rotulo in termos:
+            texto = _CACHE.get(chave) or _FALLBACK.get(chave)
+            if texto:
+                explicacoes.append({"term": rotulo, "text": texto})
+        moment["explanations"] = explicacoes
