@@ -185,11 +185,17 @@ async def attach_explanations(moments: List[Dict]) -> None:
         await asyncio.gather(*(_buscar(c, d) for c, d in pendentes.items()))
 
     # Cada explicação aparece só na primeira vez em que o termo surge (ordem cronológica)
+    # Atenções (aspectos tensos, planetas difíceis, Lua fora de curso) sempre têm explicação em cada card
     ja_mostrados = set()
     for moment, itens in zip(moments, itens_por_momento):
         explicacoes = []
         for chave, rotulo, dados in itens:
-            if chave in ja_mostrados:
+            e_atencao = (
+                chave == "lua_fora_de_curso"
+                or dados.get("tipo") in _FALLBACK_ASPECTO
+                or dados.get("planeta") in _FALLBACK_PLANETA
+            )
+            if chave in ja_mostrados and not e_atencao:
                 continue
             texto = _CACHE.get(chave) or _fallback(chave, dados)
             if texto:
