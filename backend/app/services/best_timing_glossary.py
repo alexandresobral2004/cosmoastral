@@ -1,9 +1,10 @@
 """
-Explicações em linguagem simples para os termos dos Melhores Momentos.
+Explicações em linguagem simples para cada momento dos Melhores Momentos.
 
-Cada termo (tipo de aspecto, planeta, casa, Lua fora de curso) é explicado uma
-vez pela base do RAG e guardado em memória. Falhas do RAG não quebram a agenda:
-o momento simplesmente sai sem explicação.
+Para cada combinação real do dia (planeta + aspecto + casa, e Lua fora de curso)
+a explicação é consultada na base do RAG (get_interpretation com Groq). O
+resultado fica em cache de memória, então a mesma combinação não é consultada
+de novo. Se o RAG não responder, usa-se uma explicação fixa de apoio.
 """
 import asyncio
 import logging
@@ -11,115 +12,152 @@ from typing import Dict, List, Optional, Tuple
 
 logger = logging.getLogger(__name__)
 
-_CACHE: Dict[str, str] = {}
-_MAX_CONCURRENT = 4
+# Textos sem geração pelo LLM (trechos brutos ou erro) não servem para leigos.
+_NAO_GERADO = {"rag_only", "local_kb", "fallback", "none", "error", "unknown"}
 
-# Explicações fixas para os termos que geram "Atenções". Usadas quando o RAG
-# não responde (ex.: RAG não configurado em produção).
-_FALLBACK: Dict[str, str] = {
-    "aspecto:oposição": (
+_CACHE: Dict[str, str] = {}
+_MAX_CONCURRENT = 8
+_TIMEOUT_SEGUNDOS = 20.0
+
+_FALLBACK_ASPECTO = {
+    "oposição": (
         "Aspecto tenso: as energias desses dois pontos entram em atrito. Não impede a ação, "
         "mas pede mais cuidado, paciência e revisão antes de decidir."
     ),
-    "aspecto:quadratura": (
+    "quadratura": (
         "Aspecto tenso: as energias desses dois pontos entram em atrito. Não impede a ação, "
         "mas pede mais cuidado, paciência e revisão antes de decidir."
     ),
-    "planeta:saturno": (
+}
+_FALLBACK_PLANETA = {
+    "saturno": (
         "Saturno representa limites, responsabilidade e prazos. Quando forma aspecto tenso, "
         "pode trazer cobranças ou obstáculos na área da vida indicada pela casa."
     ),
-    "planeta:marte": (
+    "marte": (
         "Marte representa impulso, conflito e ação. Em aspecto tenso, pede cuidado com pressa, "
         "discussões e decisões tomadas no calor do momento."
     ),
-    "planeta:plutão": (
+    "plutão": (
         "Plutão representa transformações profundas e disputas de poder. Em aspecto tenso, "
         "pode trazer pressões ou situações difíceis de controlar na área indicada."
     ),
-    "lua_fora_de_curso": (
-        "A Lua está sem aspectos até mudar de signo. Decisões tomadas nesse período costumam "
-        "ser revistas depois, então vale confirmar antes de agir."
-    ),
 }
-
-_QUERY = (
-    "Explique em linguagem simples, para uma pessoa leiga que não conhece astrologia, "
-    "o que significa {label} na astrologia. Responda em no máximo duas frases curtas."
+_FALLBACK_LUA = (
+    "A Lua está sem aspectos até mudar de signo. Decisões tomadas nesse período costumam "
+    "ser revistas depois, então vale confirmar antes de agir."
 )
 
 
-def _terms_of(moment: Dict) -> List[Tuple[str, str]]:
-    """Retorna (chave_de_cache, rótulo) dos termos presentes no momento."""
-    terms: List[Tuple[str, str]] = []
+def _itens_do_momento(moment: Dict) -> List[Tuple[str, str, Dict]]:
+    """Retorna (chave_de_cache, rótulo, dados_para_consulta) de cada combinação do momento."""
+    itens: List[Tuple[str, str, Dict]] = []
     for aspect in moment.get("aspects") or []:
         if not isinstance(aspect, dict):
             continue
-        aspect_type = (aspect.get("aspect_type") or "").strip()
-        planet = (aspect.get("planet") or "").strip()
-        house = aspect.get("house")
-        if aspect_type:
-            terms.append((f"aspecto:{aspect_type.lower()}", aspect_type.capitalize()))
-        if planet:
-            terms.append((f"planeta:{planet.lower()}", planet))
-        if house is not None:
-            terms.append((f"casa:{house}", f"Casa {house}"))
+        planeta = (aspect.get("planet") or "").strip()
+        tipo = (aspect.get("aspect_type") or "").strip()
+        casa = aspect.get("house")
+        if not planeta or not tipo or casa is None:
+            continue
+        chave = f"{tipo.lower()}|{planeta.lower()}|{casa}"
+        rotulo = f"{planeta} em {tipo.lower()} com a Casa {casa}"
+        consulta = (
+            f"Significado astrológico de {planeta} em {tipo.lower()} com a casa {casa}, "
+            "explicado de forma simples para uma pessoa leiga que não conhece astrologia, "
+            "em duas frases curtas, pensando em uma ação ou decisão do dia."
+        )
+        itens.append((chave, rotulo, {"tipo": tipo.lower(), "planeta": planeta.lower(), "consulta": consulta}))
     if moment.get("is_moon_void"):
-        terms.append(("lua_fora_de_curso", "Lua fora de curso"))
-    # Remove repetidos mantendo a ordem
+        itens.append((
+            "lua_fora_de_curso",
+            "Lua fora de curso",
+            {
+                "tipo": None,
+                "planeta": "lua",
+                "consulta": (
+                    "O que significa a Lua fora de curso na astrologia, explicado de forma simples "
+                    "para uma pessoa leiga, em duas frases curtas, pensando em decisões do dia."
+                ),
+            },
+        ))
     vistos = set()
     unicos = []
-    for chave, rotulo in terms:
-        if chave not in vistos:
-            vistos.add(chave)
-            unicos.append((chave, rotulo))
+    for item in itens:
+        if item[0] not in vistos:
+            vistos.add(item[0])
+            unicos.append(item)
     return unicos
 
 
-async def _explicar(client, label: str) -> Optional[str]:
-    try:
-        resp = await client.get_interpretation(
-            custom_query=_QUERY.format(label=label),
-            use_groq=True,
-            top_k=5,
-        )
-    except Exception as e:  # RAG indisponível ou erro de rede
-        logger.warning("Glossário de melhores momentos: falha ao consultar RAG para %s: %s", label, e)
+def _fallback(chave: str, dados: Dict) -> Optional[str]:
+    if chave == "lua_fora_de_curso":
+        return _FALLBACK_LUA
+    if dados.get("tipo") in _FALLBACK_ASPECTO:
+        return _FALLBACK_ASPECTO[dados["tipo"]]
+    if dados.get("planeta") in _FALLBACK_PLANETA:
+        return _FALLBACK_PLANETA[dados["planeta"]]
+    return None
+
+
+def _consultar_rag(consulta: str) -> Optional[str]:
+    """Consulta síncrona na base do RAG. Só aceita texto gerado pelo LLM."""
+    from app.services.rag_service_fastembed import get_rag_service
+
+    rag = get_rag_service()
+    if rag is None:
         return None
-    texto = (resp or {}).get("interpretation")
-    if not isinstance(texto, str) or not texto.strip():
+    resp = rag.get_interpretation(
+        custom_query=consulta,
+        use_groq=True,
+        top_k=5,
+        category="astrology",
+    )
+    if not resp or resp.get("generated_by") in _NAO_GERADO:
+        return None
+    texto = resp.get("interpretation")
+    if not isinstance(texto, str) or len(texto.strip()) < 30:
         return None
     return texto.strip()
 
 
-async def attach_explanations(moments: List[Dict]) -> None:
-    """Acrescenta em cada momento a lista `explanations` [{term, text}]."""
-    from app.services.rag_client import get_rag_client
+async def _explicar(chave: str, dados: Dict) -> Optional[str]:
+    try:
+        texto = await asyncio.wait_for(
+            asyncio.to_thread(_consultar_rag, dados["consulta"]),
+            timeout=_TIMEOUT_SEGUNDOS,
+        )
+    except Exception as e:  # timeout, índice indisponível ou erro do provedor
+        logger.warning("Melhores momentos: RAG não respondeu para %s: %s", chave, e)
+        return None
+    return texto
 
-    termos_por_momento = [_terms_of(m) for m in moments]
-    pendentes: Dict[str, str] = {}
-    for termos in termos_por_momento:
-        for chave, rotulo in termos:
+
+async def attach_explanations(moments: List[Dict]) -> None:
+    """Acrescenta em cada momento a lista `explanations` [{term, text}], consultando o RAG."""
+    itens_por_momento = [_itens_do_momento(m) for m in moments]
+
+    pendentes: Dict[str, Dict] = {}
+    for itens in itens_por_momento:
+        for chave, _rotulo, dados in itens:
             if chave not in _CACHE and chave not in pendentes:
-                pendentes[chave] = rotulo
+                pendentes[chave] = dados
 
     if pendentes:
-        client = get_rag_client()
-        if client is not None:
-            semaforo = asyncio.Semaphore(_MAX_CONCURRENT)
+        semaforo = asyncio.Semaphore(_MAX_CONCURRENT)
 
-            async def _buscar(chave: str, rotulo: str):
-                async with semaforo:
-                    texto = await _explicar(client, rotulo)
-                    if texto:
-                        _CACHE[chave] = texto
+        async def _buscar(chave: str, dados: Dict):
+            async with semaforo:
+                texto = await _explicar(chave, dados)
+                if texto:
+                    _CACHE[chave] = texto
 
-            await asyncio.gather(*(_buscar(c, r) for c, r in pendentes.items()))
+        await asyncio.gather(*(_buscar(c, d) for c, d in pendentes.items()))
 
-    for moment, termos in zip(moments, termos_por_momento):
+    for moment, itens in zip(moments, itens_por_momento):
         explicacoes = []
-        for chave, rotulo in termos:
-            texto = _CACHE.get(chave) or _FALLBACK.get(chave)
+        for chave, rotulo, dados in itens:
+            texto = _CACHE.get(chave) or _fallback(chave, dados)
             if texto:
                 explicacoes.append({"term": rotulo, "text": texto})
         moment["explanations"] = explicacoes
