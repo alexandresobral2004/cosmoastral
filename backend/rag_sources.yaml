@@ -273,3 +273,11 @@ obras:
     deslocamento: 0
     licenca: uso_interno  # sem licença comprovada; confirmação de uso veio do usuário
     ativo: true
+  - id: fases_das_luas
+    fonte: Fases das Luas
+    arquivo: fases-das-luas.pdf
+    categoria: astrology
+    idioma: pt
+    deslocamento: 0
+    licenca: uso_interno  # sem licença comprovada; confirmação de uso veio do usuário
+    ativo: true
