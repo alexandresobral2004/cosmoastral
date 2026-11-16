@@ -203,12 +203,12 @@ def test_classificador_do_jev_que_falha_nao_bloqueia_a_pergunta(db, fakes, monke
     assert r["contada"] is True and len(fakes.calls) == 1
 
 
-def test_pergunta_geral_sem_fonte_nao_chama_a_ia_e_nao_conta(db, fakes, monkeypatch):
+def test_pergunta_geral_sem_fonte_responde_pela_ia_e_conta(db, fakes, monkeypatch):
     monkeypatch.setattr(FakeRag, "_search_recovering_index", lambda self, q, k, c: [])
     r = ask(make_user(db), "O que é a Casa 8?").json()
 
-    assert (r["motivo"], r["answer"], r["usadas"]) == ("sem_fonte", chat.SEM_FONTE, 0)
-    assert fakes.calls == []
+    assert r["motivo"] == "respondida" and r["usadas"] == 1
+    assert len(fakes.calls) == 1
 
 
 def test_fontes_locais_falsas_nunca_aparecem_na_resposta(db, fakes, monkeypatch):

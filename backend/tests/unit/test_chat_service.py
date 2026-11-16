@@ -173,13 +173,25 @@ def test_fora_do_tema_nao_busca_nem_chama_a_ia():
 
 def test_fora_do_tema_com_classificador_que_falha_segue_sem_recusar():
     r, c = _responde("Qual a capital da França?", [], jev=falha)
-    assert r["motivo"] == "sem_fonte" and c["ia"] == []
+    assert r["motivo"] == "respondida" and len(c["ia"]) == 1
 
 
-def test_pergunta_geral_sem_fonte_nao_chama_a_ia():
-    r, c = _responde("O que é a Casa 8?", [])
-    assert r["motivo"] == "sem_fonte" and r["answer"] == chat.SEM_FONTE
-    assert c["ia"] == []
+def test_pergunta_geral_sem_fonte_responde_pelo_conhecimento_geral():
+    r, c = _responde("O que significa Lua minguante?", [], texto="A Lua minguante é a fase em que a luz diminui.")
+    assert r["motivo"] == "respondida"
+    assert r["answer"] == "A Lua minguante é a fase em que a luz diminui."
+    assert len(c["ia"]) == 1 and "FONTES" in c["ia"][0]["user_prompt"]
+
+
+def test_sem_fonte_o_jev_sabe_que_conhecimento_geral_e_permitido():
+    _, c = _responde("O que significa Lua minguante?", [])
+    assert "conhecimento geral" in c["contextos"][0]
+
+
+def test_prompt_marca_resposta_sem_fonte_como_conhecimento_geral():
+    _, c = _responde("O que significa Lua minguante?", [])
+    assert "conhecimento geral" in c["ia"][0]["system_prompt"]
+    assert "Não encontrei isso nas fontes" not in c["ia"][0]["system_prompt"]
 
 
 def test_pergunta_pessoal_sem_fonte_responde_so_com_os_dados_do_mapa():

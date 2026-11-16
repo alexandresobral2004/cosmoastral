@@ -30,6 +30,8 @@ const codigoDoErro = (e: unknown): string | undefined =>
 const mensagemDoErro = (code: string | undefined, e: unknown): string => {
   if (code === 'chat_rate_limited') return 'Aguarde alguns segundos antes de enviar outra pergunta.';
   if (code === 'chat_ai_unavailable') return 'A IA não respondeu agora. Tente de novo em instantes.';
+  // TypeError é o que o fetch lança sem rede: a mensagem dele ("Failed to fetch") não serve ao usuário.
+  if (e instanceof TypeError) return 'Não foi possível enviar agora. Tente de novo.';
   return e instanceof Error && e.message ? e.message : 'Não foi possível enviar agora. Tente de novo.';
 };
 
@@ -196,7 +198,7 @@ export const ChatSection = ({ onBack }: { onBack: () => void }) => {
             : out ? 'Você usou todas as perguntas deste mês.' : `Restam ${left} ${left === 1 ? 'pergunta' : 'perguntas'} este mês.`}
         </p>
         {messages.length > 0 && (
-          <button type="button" className="chat-link" onClick={() => void clear()}>
+          <button type="button" className="chat-clear" onClick={() => void clear()}>
             {confirmClear ? 'Toque de novo para apagar' : 'Limpar conversa'}
           </button>
         )}

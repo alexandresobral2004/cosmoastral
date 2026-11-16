@@ -73,6 +73,18 @@ it('se o envio falha, mostra o motivo e devolve a pergunta para a caixa', async 
   expect(screen.queryByRole('log')).not.toBeInTheDocument();
 });
 
+it('falha de rede mostra frase clara, não o texto técnico do navegador', async () => {
+  api.getChatHistory.mockResolvedValue(history());
+  api.sendChatMessage.mockRejectedValue(new TypeError('Failed to fetch'));
+  open();
+  await userEvent.type(await screen.findByLabelText('Sua pergunta'), 'Oi{Enter}');
+
+  const alerta = await screen.findByRole('alert');
+  expect(alerta).toHaveTextContent('Não foi possível enviar agora. Tente de novo.');
+  expect(alerta).not.toHaveTextContent('Failed to fetch');
+  expect(screen.getByLabelText('Sua pergunta')).toHaveValue('Oi');
+});
+
 it('sem o plano Mestre mostra o convite e não deixa perguntar', async () => {
   api.getChatHistory.mockResolvedValue(history({ plano: 'completo', habilitado: false, limite: 0, restantes: 0 }));
   open();
