@@ -201,7 +201,7 @@ export const SubscriptionSection = ({ onBack }: { onBack: () => void }) => {
     <div className="sub-header">
       <div>
         <h2 className="section-title">Planos e assinatura</h2>
-        <p className="section-subtitle">Escolha o plano e pague com cartão de crédito, sem sair do CosmoAstrologia.</p>
+        <p className="section-subtitle">Escolha o plano e pague com cartão de crédito, sem sair do CosmoAstral.</p>
       </div>
       <button type="button" onClick={onBack} className="section-back-button">
         <UIIcons.ArrowLeft size={18} />
@@ -274,7 +274,7 @@ export const SubscriptionSection = ({ onBack }: { onBack: () => void }) => {
       {hasSubscription && confirmingCancel && (
         <div className="sub-state" role="alertdialog" aria-label="Cancelar assinatura">
           <h3>Cancelar a assinatura?</h3>
-          <p>Nos 7 primeiros dias após a contratação, o acesso é encerrado na hora e o valor é reembolsado (o reembolso é feito manualmente pelo CosmoAstrologia).</p>
+          <p>Nos 7 primeiros dias após a contratação, o acesso é encerrado na hora e o valor é reembolsado (o reembolso é feito manualmente pelo CosmoAstral).</p>
           <p>Depois dos 7 dias, não há reembolso e o plano continua até o fim do período já pago.</p>
           <div className="sub-actions">
             <button type="button" className="sub-btn" disabled={cancelling} onClick={() => void cancel()}>{cancelling ? 'Cancelando…' : 'Sim, cancelar assinatura'}</button>

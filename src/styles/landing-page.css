@@ -892,3 +892,19 @@
 .landing-blog-cta-text { margin: 0 0 1.5rem; font-size: 1rem; line-height: 1.5; }
 .landing-blog-cta-link { display: inline-flex; align-items: center; min-height: 48px; padding: 0 1.5rem; border-radius: 12px; background: hsl(var(--accent)); color: hsl(var(--accent-foreground)); font-weight: 700; text-decoration: none; }
 .landing-blog-cta-link:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 2px; }
+
+/* Isca "Céu de hoje" (direção 3): teaser sem login que leva ao mapa completo */
+.landing-ceu { padding: 3rem 1rem; background: linear-gradient(180deg, hsl(var(--muted)) 0%, hsl(var(--background)) 100%); border-bottom: 1px solid hsl(var(--border)); }
+.landing-ceu-data { margin: 0 0 0.5rem; font-size: 0.875rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: hsl(var(--accent)); }
+.landing-ceu-titulo { margin: 0 0 1rem; font-size: 1.75rem; line-height: 1.2; color: hsl(var(--foreground)); }
+.landing-ceu-lista { margin: 0 0 1.25rem; padding-left: 1.25rem; font-size: 1rem; line-height: 1.6; color: hsl(var(--foreground)); }
+.landing-ceu-lista li + li { margin-top: 0.5rem; }
+.landing-ceu-convite { margin: 0 0 1.5rem; font-size: 1rem; line-height: 1.5; color: hsl(var(--muted-foreground)); }
+.landing-ceu-acoes { display: flex; flex-direction: column; gap: 0.75rem; align-items: stretch; }
+.landing-ceu-link { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; font-weight: 600; color: hsl(var(--primary)); text-decoration: underline; text-underline-offset: 3px; }
+.landing-ceu-link:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 2px; }
+@media (min-width: 640px) {
+  .landing-ceu { padding: 4rem 1.5rem; }
+  .landing-ceu-titulo { font-size: 2.25rem; }
+  .landing-ceu-acoes { flex-direction: row; align-items: center; }
+}

@@ -5,31 +5,12 @@ import {
 } from '@/content/ceu-de-hoje';
 import '@/styles/ceu-de-hoje.css';
 import { DEFAULT_OG_IMAGES } from '@/lib/seo';
+import { getSky, type Sky } from '@/lib/sky-today';
 
 // Renderizada no servidor a cada pedido; o dado do céu fica em cache por 30 minutos.
 export const dynamic = 'force-dynamic';
 
 const SITE = 'https://www.cosmoastral.com.br';
-const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
-
-interface Sky {
-  date: string;
-  positions: Array<{ planet: string; sign: string; degree: number; retrograde: boolean }>;
-  moon: { sign: string | null; phase: string | null };
-  void_of_course: { active: boolean; ends_at_utc: string | null };
-  aspects: Array<{ a: string; b: string; aspect: string; orb: number }>;
-  universal_day: number;
-  mercury_retrograde: boolean;
-}
-
-async function getSky(): Promise<Sky | null> {
-  try {
-    const res = await fetch(`${API}/api/public/sky-today`, { next: { revalidate: 1800 } });
-    return res.ok ? ((await res.json()) as Sky) : null;
-  } catch {
-    return null;
-  }
-}
 
 const longDate = (iso: string) => {
   const [y, m, d] = iso.split('-').map(Number);

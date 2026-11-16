@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { LandingPageClient } from './landing-client';
 import { DEFAULT_OG_IMAGES } from '@/lib/seo';
+import { getSky } from '@/lib/sky-today';
 
 export const metadata: Metadata = {
   title: 'Astrologia Online Grátis - Mapa Astral Completo | CosmoAstral',
@@ -17,6 +18,7 @@ export const metadata: Metadata = {
   },
 };
 
-export default function HomePage() {
-  return <LandingPageClient />;
+export default async function HomePage() {
+  const sky = await getSky();
+  return <LandingPageClient sky={sky} />;
 }

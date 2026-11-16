@@ -5,15 +5,18 @@ import { ArrowRight, Mail, Star, Zap, Target, Heart, Check } from 'lucide-react'
 import { AstroButton } from './astro-button';
 import { AstroInput } from './astro-input';
 import { COMO_FUNCIONA, EXEMPLO_FICTICIO, RECURSOS_DO_SISTEMA } from '../content/landing-sistema';
+import { montarIscaCeu, type Sky } from '../lib/sky-today';
 import '../styles/landing-page.css';
 
 interface LandingPageProps {
   onEnter: () => void;
   onGetStarted: () => void;
+  sky?: Sky | null;
 }
 
-export function LandingPage({ onEnter, onGetStarted }: LandingPageProps) {
+export function LandingPage({ onEnter, onGetStarted, sky = null }: LandingPageProps) {
   const [email, setEmail] = useState('');
+  const isca = montarIscaCeu(sky);
 
   // Debug code removed for production
 
@@ -90,6 +93,30 @@ export function LandingPage({ onEnter, onGetStarted }: LandingPageProps) {
       </section>
 
       {/* Como funciona */}
+      {/* Isca: céu do dia, sem login, com convite para o mapa completo. Some se a API estiver fora. */}
+      {isca && (
+        <section className="landing-ceu" aria-labelledby="landing-ceu-titulo">
+          <div className="landing-benefits-content">
+            <p className="landing-ceu-data">Céu de hoje · {isca.data}</p>
+            <h3 id="landing-ceu-titulo" className="landing-ceu-titulo">{isca.titulo}</h3>
+            <ul className="landing-ceu-lista">
+              {isca.luaTexto && <li>{isca.luaTexto}</li>}
+              {isca.aspecto && <li>Destaque do dia: {isca.aspecto}.</li>}
+            </ul>
+            <p className="landing-ceu-convite">
+              Esse mesmo céu toca o seu mapa de um jeito único. Descubra o seu.
+            </p>
+            <div className="landing-ceu-acoes">
+              <AstroButton onClick={onEnter} className="landing-hero-button">
+                Ver meu mapa
+                <ArrowRight size={20} />
+              </AstroButton>
+              <a href="/ceu-de-hoje" className="landing-ceu-link">Ver o céu completo</a>
+            </div>
+          </div>
+        </section>
+      )}
+
       <section className="landing-como-funciona">
         <div className="landing-benefits-content">
           <div className="landing-section-header">
