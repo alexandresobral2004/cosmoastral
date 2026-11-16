@@ -134,20 +134,24 @@
 
 .landing-hero-badge {
   display: inline-block;
-  padding: 0.5rem 1.5rem;
+  padding: 0.375rem 1rem;
   background: rgba(255, 137, 4, 0.2);
   border: 1px solid rgba(255, 137, 4, 0.3);
   border-radius: 9999px;
   color: #ffb86a;
-  font-size: 1rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   margin-bottom: 2rem;
 }
 
 .landing-hero-title {
   font-family: var(--font-sans);
-  font-size: 3.75rem;
-  font-weight: 400;
-  line-height: 1.25;
+  font-size: 3.25rem;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
   color: white;
   margin: 0 0 1.5rem;
 }
@@ -314,6 +318,7 @@
 
 .landing-section-title {
   font-family: var(--font-sans);
+  letter-spacing: -0.01em;
   font-size: 1.75rem; /* 28px no celular (plano de legibilidade) */
   font-weight: 700;
   line-height: 1.2;
@@ -907,4 +912,11 @@
   .landing-ceu { padding: 4rem 1.5rem; }
   .landing-ceu-titulo { font-size: 2.25rem; }
   .landing-ceu-acoes { flex-direction: row; align-items: center; }
+}
+
+/* Painel do céu de hoje: lista dos planetas em grade de cartões */
+.landing-ceu-planetas { list-style: none; margin: 0 0 1.75rem; padding: 0; display: grid; grid-template-columns: 1fr; gap: 0.5rem; }
+.landing-ceu-planetas li { padding: 0.625rem 0.875rem; border: 1px solid hsl(var(--border)); border-radius: 12px; background: hsl(var(--card)); font-size: 0.9375rem; color: hsl(var(--foreground)); }
+@media (min-width: 640px) {
+  .landing-ceu-planetas { grid-template-columns: repeat(2, 1fr); }
 }

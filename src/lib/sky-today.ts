@@ -34,6 +34,7 @@ export interface IscaCeu {
   titulo: string;
   luaTexto: string | null;
   aspecto: string | null;
+  planetas: string[];
 }
 
 /** Texto curto da isca da landing. Função pura: só transforma o dado do céu. */
@@ -56,5 +57,8 @@ export function montarIscaCeu(sky: Sky | null): IscaCeu | null {
     titulo,
     luaTexto: lua ? MOON_SIGN[lua] ?? null : null,
     aspecto,
+    planetas: sky.positions.map(
+      (p) => `${p.planet} em ${p.sign}${p.retrograde ? ' (retrógrado)' : ''}`,
+    ),
   };
 }

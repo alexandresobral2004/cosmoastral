@@ -33,6 +33,18 @@ describe('montarIscaCeu', () => {
     expect(isca?.aspecto).toBeNull();
   });
 
+  it('lista a posição de cada planeta e marca os retrógrados', () => {
+    const isca = montarIscaCeu({
+      ...CEU,
+      positions: [...CEU.positions, { planet: 'Mercúrio', sign: 'Sagitário', degree: 4, retrograde: true }],
+    });
+    expect(isca?.planetas).toEqual([
+      'Sol em Escorpião',
+      'Lua em Touro',
+      'Mercúrio em Sagitário (retrógrado)',
+    ]);
+  });
+
   it('informa a data do dia no formato dd/mm', () => {
     expect(montarIscaCeu(CEU)?.data).toBe('16/11');
   });

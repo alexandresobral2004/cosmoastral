@@ -103,6 +103,11 @@ export function LandingPage({ onEnter, onGetStarted, sky = null }: LandingPagePr
               {isca.luaTexto && <li>{isca.luaTexto}</li>}
               {isca.aspecto && <li>Destaque do dia: {isca.aspecto}.</li>}
             </ul>
+            <ul className="landing-ceu-planetas" aria-label="Posições dos planetas hoje">
+              {isca.planetas.map((linha) => (
+                <li key={linha}>{linha}</li>
+              ))}
+            </ul>
             <p className="landing-ceu-convite">
               Esse mesmo céu toca o seu mapa de um jeito único. Descubra o seu.
             </p>
