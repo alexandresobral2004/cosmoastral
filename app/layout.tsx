@@ -92,6 +92,15 @@ export default function RootLayout({
   return (
     <html lang="pt-BR" suppressHydrationWarning>
       <head>
+        {/* Umami no HTML do servidor (não via next/script), para aparecer no <head> de quem lê a página. Só com as duas variáveis definidas. */}
+        {process.env.NEXT_PUBLIC_UMAMI_SRC && process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID && (
+          <script
+            defer
+            src={process.env.NEXT_PUBLIC_UMAMI_SRC}
+            data-website-id={process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID}
+            data-domains="cosmoastral.com.br,www.cosmoastral.com.br"
+          />
+        )}
         <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
         <meta name="theme-color" content="#1a1a2e" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -180,15 +189,6 @@ export default function RootLayout({
               `}
             </Script>
           </>
-        )}
-        {/* Umami (analytics sem cookies). Só carrega se as duas variáveis existirem; data-domains evita contar localhost e previews. */}
-        {process.env.NEXT_PUBLIC_UMAMI_SRC && process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID && (
-          <Script
-            src={process.env.NEXT_PUBLIC_UMAMI_SRC}
-            data-website-id={process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID}
-            data-domains="cosmoastral.com.br,www.cosmoastral.com.br"
-            strategy="afterInteractive"
-          />
         )}
       </body>
     </html>
