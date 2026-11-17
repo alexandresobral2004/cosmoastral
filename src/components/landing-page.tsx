@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Script from 'next/script';
 import { ArrowRight, Mail, Star, Zap, Target, Heart, Check } from 'lucide-react';
 import { AstroButton } from './astro-button';
 import { AstroInput } from './astro-input';
@@ -294,6 +295,19 @@ export function LandingPage({ onEnter, onGetStarted, sky = null }: LandingPagePr
           </p>
           <a href="/blog" className="landing-blog-cta-link">Ler o blog</a>
         </div>
+      </section>
+
+      {/* Contato: o serviço de leads monta o formulário dentro de #contato */}
+      <section className="landing-contato" aria-labelledby="landing-contato-titulo">
+        <h2 id="landing-contato-titulo" className="landing-contato-titulo">Fale conosco</h2>
+        <div id="contato"></div>
+        <Script
+          src="https://api-production-9390.up.railway.app/lead.js"
+          data-sistema="da0d8cd6-742b-4541-8d1b-d4ffc8431433"
+          data-chave="0f719731fc12b82592610b2de4fd1a88ef5af51c7450c38d"
+          data-alvo="#contato"
+          strategy="afterInteractive"
+        />
       </section>
 
       {/* Footer */}
