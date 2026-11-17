@@ -181,6 +181,15 @@ export default function RootLayout({
             </Script>
           </>
         )}
+        {/* Umami (analytics sem cookies). Só carrega se as duas variáveis existirem; data-domains evita contar localhost e previews. */}
+        {process.env.NEXT_PUBLIC_UMAMI_SRC && process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID && (
+          <Script
+            src={process.env.NEXT_PUBLIC_UMAMI_SRC}
+            data-website-id={process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID}
+            data-domains="cosmoastral.com.br,www.cosmoastral.com.br"
+            strategy="afterInteractive"
+          />
+        )}
       </body>
     </html>
   );

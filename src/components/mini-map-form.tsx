@@ -2,6 +2,7 @@
 
 import { FormEvent, useCallback, useEffect, useState } from 'react';
 import { LocationAutocomplete } from './location-autocomplete';
+import { track } from '@/lib/analytics';
 
 export type MiniMapKind = 'astral' | 'numerology';
 
@@ -68,7 +69,7 @@ export function MiniMapForm({ kind, source }: { kind: MiniMapKind; source: strin
       const res = await fetch(`${API}/api/readings/${kind}`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
       });
-      if (res.ok) { setStatus('done'); return; }
+      if (res.ok) { track('mini_mapa_enviado', { kind, source }); setStatus('done'); return; }
       setError(apiMessage(await res.json().catch(() => null)));
     } catch {
       setError('Sem conexão. Verifique a internet e tente novamente.');

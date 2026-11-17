@@ -6,6 +6,7 @@ import { AstroButton } from './astro-button';
 import { AstroInput } from './astro-input';
 import { COMO_FUNCIONA, EXEMPLO_FICTICIO, RECURSOS_DO_SISTEMA } from '../content/landing-sistema';
 import { montarIscaCeu, type Sky } from '../lib/sky-today';
+import { track } from '@/lib/analytics';
 import '../styles/landing-page.css';
 
 interface LandingPageProps {
@@ -42,7 +43,7 @@ export function LandingPage({ onEnter, onGetStarted, sky = null }: LandingPagePr
             </div>
           </div>
           <a href="/blog" className="landing-header-link">Blog</a>
-          <AstroButton onClick={onEnter} className="landing-header-cta">
+          <AstroButton onClick={() => { track('cta_entrar', { local: 'cabecalho' }); onEnter(); }} className="landing-header-cta">
             Entrar
             <ArrowRight size={16} />
           </AstroButton>
@@ -112,7 +113,7 @@ export function LandingPage({ onEnter, onGetStarted, sky = null }: LandingPagePr
               Esse mesmo céu toca o seu mapa de um jeito único. Descubra o seu.
             </p>
             <div className="landing-ceu-acoes">
-              <AstroButton onClick={onEnter} className="landing-hero-button">
+              <AstroButton onClick={() => { track('cta_entrar', { local: 'hero' }); onEnter(); }} className="landing-hero-button">
                 Ver meu mapa
                 <ArrowRight size={20} />
               </AstroButton>

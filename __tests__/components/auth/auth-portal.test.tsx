@@ -18,6 +18,8 @@ jest.mock('@/services/api', () => ({
   },
 }));
 
+jest.mock('@/lib/analytics', () => ({ track: jest.fn() }));
+
 jest.mock('sonner', () => ({
   toast: { success: jest.fn(), error: jest.fn(), info: jest.fn() },
 }));
@@ -144,6 +146,22 @@ describe('AuthPortal Component', () => {
       );
     });
 
+    it('registra o evento login ao entrar com sucesso, sem dados pessoais', async () => {
+      const { track } = jest.requireMock('@/lib/analytics');
+      api.loginUser.mockResolvedValue({ access_token: 't', token_type: 'bearer' } as any);
+      api.getCurrentUser.mockResolvedValue({ name: 'Maria' } as any);
+      api.getUserBirthChart.mockResolvedValue({ sun_sign: 'Capricórnio' } as any);
+
+      renderPortal();
+      await user.type(campo(/endereço de e-mail/i), 'maria@example.com');
+      await user.type(campo(/^senha$/i), 'password123');
+      await user.click(botaoEntrar());
+
+      await waitFor(() => expect(track).toHaveBeenCalledWith('login'));
+      await waitFor(() => expect(onAuthSuccess).toHaveBeenCalled(), { timeout: 3000 });
+      expect(JSON.stringify(track.mock.calls)).not.toContain('maria@example.com');
+    });
+
     it('asks for birth data when the user has no birth chart yet', async () => {
       api.loginUser.mockResolvedValue({ access_token: 't', token_type: 'bearer' } as any);
       api.getCurrentUser.mockResolvedValue({ name: 'Maria' } as any);
@@ -210,6 +228,18 @@ describe('AuthPortal Component', () => {
 
       expect(await screen.findByText(/as senhas não coincidem/i)).toBeInTheDocument();
       expect(api.registerUser).not.toHaveBeenCalled();
+    });
+
+    it('registra o evento cadastro_criado quando a conta é criada', async () => {
+      const { track } = jest.requireMock('@/lib/analytics');
+      api.registerUser.mockResolvedValue({ message: 'ok', requires_verification: true, email: 'maria@example.com' } as any);
+
+      await irParaCadastro();
+      await preencherCadastro();
+      await user.click(botaoCadastrar());
+
+      await waitFor(() => expect(track).toHaveBeenCalledWith('cadastro_criado'));
+      expect(JSON.stringify(track.mock.calls)).not.toContain('maria@example.com');
     });
 
     it('registers and opens the e-mail verification modal', async () => {

@@ -13,6 +13,7 @@ import { useLanguage } from '../i18n';
 import { toast } from 'sonner';
 import { Chrome } from 'lucide-react';
 import { apiService } from '../services/api';
+import { track } from '@/lib/analytics';
 import '../styles/login-page.css';
 
 interface AuthPortalProps {
@@ -280,6 +281,7 @@ export const AuthPortal = ({ onAuthSuccess, onNeedsBirthData, onGoogleNeedsOnboa
 
       // Registrar no backend
       const response = await apiService.registerUser(registerData);
+      track('cadastro_criado');
 
       // Verificar se precisa verificação de email
       if (response && 'requires_verification' in response && response.requires_verification) {
@@ -443,6 +445,7 @@ export const AuthPortal = ({ onAuthSuccess, onNeedsBirthData, onGoogleNeedsOnboa
     try {
       // Fazer login no backend
       await apiService.loginUser(email, password);
+      track('login');
       
       // Buscar dados do usuário
       const userData = await apiService.getCurrentUser();

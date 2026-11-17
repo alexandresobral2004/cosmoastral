@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MiniMapForm } from '@/components/mini-map-form';
 
 jest.mock('@/components/location-autocomplete', () => ({ LocationAutocomplete: () => <input aria-label="cidade" /> }));
+jest.mock('@/lib/analytics', () => ({ track: jest.fn() }));
 
 const CONTA = { a: 7, b: 4, op: '+', token: 'tok.123.abc' };
 /** Primeira chamada = conta; as seguintes = envio do pedido. */
@@ -28,6 +29,21 @@ describe('MiniMapForm (numerologia)', () => {
     expect(url).toBe('/api/readings/numerology');
     expect(JSON.parse(init.body)).toMatchObject({ name: 'Maria da Silva', marketing_consent: false, source: 'blog-teste',
       challenge_token: 'tok.123.abc', challenge_answer: 11 });
+  });
+
+  it('registra o evento mini_mapa_enviado com a origem quando o pedido é aceito', async () => {
+    const { track } = jest.requireMock('@/lib/analytics');
+    global.fetch = mockApi({ ok: true, json: async () => ({}) }) as unknown as typeof fetch;
+    render(<MiniMapForm kind="numerology" source="blog-teste" />);
+    await screen.findByText(/7 \+ 4/);
+    fill(/Verificação/, '11');
+    fill(/Nome/, 'Maria da Silva');
+    fill(/E-mail/, 'maria@exemplo.com');
+    fill(/Data de nascimento/, '1990-05-17');
+    fireEvent.submit(screen.getByRole('button', { name: /receber meu mini mapa/i }).closest('form')!);
+    await waitFor(() => expect(screen.getByText(/confirme seu e-mail/i)).toBeInTheDocument());
+    expect(track).toHaveBeenCalledWith('mini_mapa_enviado', { kind: 'numerology', source: 'blog-teste' });
+    expect(JSON.stringify(track.mock.calls)).not.toContain('maria@exemplo.com');
   });
 
   it('mostra a mensagem do servidor quando o pedido é recusado', async () => {
