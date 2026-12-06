@@ -1,0 +1,48 @@
+/*
+ * Tailwind v4, em migração gradual. Sem preflight: o CSS global do site continua valendo.
+ * Utilitários ficam fora de @layer para vencer os estilos globais de h1, h2, ol etc.
+ */
+@import "tailwindcss/theme" layer(theme);
+@import "tailwindcss/utilities";
+
+/* dark: segue a classe .dark aplicada pelo theme-provider, não a preferência do sistema */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Cores do tema: apontam para as variáveis hsl de src/styles/theme.css (trocam no .dark) */
+@theme inline {
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-card: hsl(var(--card));
+  --color-primary: hsl(var(--primary));
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-border: hsl(var(--border));
+}
+
+/* Cores fixas da landing: valores que já existiam no antigo landing-page.css (já migrado) */
+@theme {
+  --color-noite: #2D3561;
+  --color-noite-2: #3D4575;
+  --color-noite-3: #4A5589;
+  --color-lilas: #E9D4FF;
+  --color-laranja-claro: #FFB86A;
+  --color-verde: #4ADE80;
+  --color-laranja: #FF8904;
+  --color-laranja-2: #FF6D05;
+  --color-laranja-3: #F54900;
+  --color-laranja-4: #E04000;
+  --color-violeta: #C27AFF;
+  --color-violeta-2: #9A5EED;
+  --color-rosa: #FF6B9D;
+  --color-rosa-2: #FF4D7A;
+  --color-creme: #FAF5FF;
+  --color-cinza-claro: #F9FAFB;
+
+  --animate-estrela: landing-twinkle 3s infinite;
+  @keyframes landing-twinkle {
+    0%, 100% { opacity: 0.3; transform: scale(1); }
+    50% { opacity: 0.8; transform: scale(1.2); }
+  }
+}

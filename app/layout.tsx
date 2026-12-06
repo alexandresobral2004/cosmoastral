@@ -6,6 +6,7 @@ import { Toaster } from '@/components/ui/sonner';
 import { ScrollToTop } from '@/components/scroll-to-top';
 import Script from 'next/script';
 import '@/index.css';
+import '@/styles/tailwind.css';
 
 export const metadata: Metadata = {
   title: {
