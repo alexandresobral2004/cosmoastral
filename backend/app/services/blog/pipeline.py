@@ -1,6 +1,7 @@
 """Rodada do robô de artigos: céu da semana + um tema perene + curadorias de matérias de referência.
 
-Tudo vira RASCUNHO. Quem publica é um administrador, depois de ler.
+Rodada manual vira RASCUNHO (quem publica é um administrador). Rodada agendada publica sozinha
+se o Jev conferiu todos os parágrafos; o que ele não conferir fica como RASCUNHO.
 """
 from datetime import datetime, timedelta, timezone
 from typing import Any, Callable, Dict, List, Optional
@@ -61,20 +62,31 @@ def _jev_notes(article: Dict[str, Any], material: str) -> Dict[str, Any]:
     chunks = [material[i:i + 1200] for i in range(0, min(len(material), 9600), 1200)]
     verdicts = jev_service.check_many([(p, chunks, "") for p in paragraphs])
     flagged = [p[:160] for p, v in zip(paragraphs, verdicts) if v is False]
-    return {"jev": "conferido", "inventa": len(flagged), "paragrafos_suspeitos": flagged}
+    # "conferido" só quando o Jev disse que é fiel em todo parágrafo; None (timeout, erro) não é aprovação
+    tudo_conferido = bool(paragraphs) and all(v is True for v in verdicts)
+    return {"jev": "conferido" if tudo_conferido else "incompleto", "inventa": len(flagged),
+            "paragrafos_suspeitos": flagged}
+
+
+def deve_publicar(*, auto: bool, notes: Dict[str, Any], image_id: Optional[int]) -> bool:
+    """Rodada agendada publica sozinha só com o Jev conferindo tudo e com capa; o resto fica rascunho."""
+    return auto and notes["jev"] == "conferido" and notes["inventa"] == 0 and image_id is not None
 
 
 def _save(db: Session, kind: str, key: str, article: Dict[str, Any], material: str, origin: Optional[Dict[str, Any]],
-          sources: List[Dict[str, str]], cover=images.generate_image_bytes) -> BlogArticle:
+          sources: List[Dict[str, str]], cover=images.generate_image_bytes, auto: bool = False) -> BlogArticle:
     image_id = images.create_cover(db, article["cena_imagem"], cover)
+    notes = _jev_notes(article, material)
+    publish = deve_publicar(auto=auto, notes=notes, image_id=image_id)
     row = BlogArticle(
-        slug=_unique_slug(db, article["titulo"]), kind=kind, status="RASCUNHO",
+        slug=_unique_slug(db, article["titulo"]), kind=kind, status="PUBLICADO" if publish else "RASCUNHO",
+        published_at=datetime.now(timezone.utc) if publish else None,
         title=article["titulo"].strip(), description=article["descricao"].strip(),
         category=writer.category_for(kind, article.get("area", "geral")), summary=article["resumo"].strip(),
         sections=[{"titulo": s["titulo"].strip(), "paragrafos": s["paragrafos"], "lista": s.get("lista", [])}
                   for s in article["secoes"]],
         sources=sources, origin=origin, topic_key=key, image_id=image_id,
-        image_alt=article["alt_imagem"].strip(), review_notes=_jev_notes(article, material),
+        image_alt=article["alt_imagem"].strip(), review_notes=notes,
     )
     db.add(row)
     db.commit()
@@ -98,6 +110,7 @@ def run_round(db: Session, generate: Callable[..., str], trigger: str = "manual"
     now = now or datetime.now(timezone.utc)
     if trigger == "agendada" and recently_ran(db, now):
         return {"skipped": "já houve uma rodada nos últimos %d dias" % MIN_DAYS_BETWEEN_RUNS}
+    auto = trigger == "agendada"
     run = BlogRun(trigger=trigger, created=0, discarded=[])
     db.add(run)
     db.commit()
@@ -119,7 +132,7 @@ def run_round(db: Session, generate: Callable[..., str], trigger: str = "manual"
             if res["ok"]:
                 _save(db, "CEU_SEMANA", wkey, res["article"], material, None,
                       [{"titulo": "Efemérides calculadas pelo CosmoAstral (Swiss Ephemeris)",
-                        "url": "https://www.cosmoastral.com.br/ceu-de-hoje"}], cover)
+                        "url": "https://www.cosmoastral.com.br/ceu-de-hoje"}], cover, auto)
                 created.append(res["article"]["titulo"])
             else:
                 _discard(discarded, f"Céu da semana {wkey}", res["reason"])
@@ -132,7 +145,7 @@ def run_round(db: Session, generate: Callable[..., str], trigger: str = "manual"
         try:
             res = writer.write_article("TEMA", f"Tema: {topic['title']}\nÁrea em foco: {topic.get('area', 'geral')}\n{topic['brief']}", generate, style())
             if res["ok"]:
-                _save(db, "TEMA", f"tema-{topic['key']}", res["article"], topic["brief"], None, [], cover)
+                _save(db, "TEMA", f"tema-{topic['key']}", res["article"], topic["brief"], None, [], cover, auto)
                 created.append(res["article"]["titulo"])
             else:
                 _discard(discarded, topic["title"], res["reason"])
@@ -161,7 +174,7 @@ def run_round(db: Session, generate: Callable[..., str], trigger: str = "manual"
                 a = res["article"]
                 _save(db, "CURADORIA", key, a, material,
                       {"veiculo": cand.source.name, "pais": cand.source.country, "titulo": cand.item.title, "url": cand.item.link},
-                      [{"titulo": f"{cand.source.name}: {cand.item.title}", "url": cand.item.link}], cover)
+                      [{"titulo": f"{cand.source.name}: {cand.item.title}", "url": cand.item.link}], cover, auto)
                 created.append(a["titulo"])
                 made += 1
             except Exception as e:
