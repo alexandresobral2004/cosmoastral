@@ -1,3 +1,4 @@
+import { jsonLdHtml } from '@/lib/json-ld';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { LUA_FAQ, MOON_SIGNS, PHASE_GUIDE } from '@/content/lua';
@@ -32,7 +33,7 @@ export default async function FasesPage() {
   };
   return (
     <main className="ceu">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(jsonLd) }} />
       <nav aria-label="Navegação estrutural" className="ceu-crumb"><Link href="/">CosmoAstral</Link> / <span>Fases da Lua</span></nav>
       <header className="ceu-head">
         <h1>Fases da Lua: calendário e significados</h1>

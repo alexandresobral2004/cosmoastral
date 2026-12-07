@@ -1,3 +1,4 @@
+import { jsonLdHtml } from '@/lib/json-ld';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import {
@@ -67,7 +68,7 @@ export default async function CeuDeHojePage() {
 
   return (
     <main className="ceu">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(jsonLd) }} />
       <nav aria-label="Navegação estrutural" className="ceu-crumb">
         <Link href="/">CosmoAstral</Link> / <span>Céu de hoje</span>
       </nav>

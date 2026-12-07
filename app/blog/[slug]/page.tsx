@@ -1,3 +1,4 @@
+import { jsonLdHtml } from '@/lib/json-ld';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -50,7 +51,7 @@ export default async function ArticlePage({ params }: Props) {
     <div className="blog-shell">
     <BlogSidebar />
     <main className="blog">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(jsonLd) }} />
       <nav aria-label="Navegação estrutural" className="blog-crumb"><Link href="/">CosmoAstral</Link> / <Link href="/blog">Blog</Link> / <span>{a.category}</span></nav>
       <article className="blog-article">
         <header>

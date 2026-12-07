@@ -1,3 +1,4 @@
+import { jsonLdHtml } from '@/lib/json-ld';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -43,7 +44,7 @@ export default function GuiaAstrologiaPage({ params }: Props) {
 
   return (
     <main className="ceu guia">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(jsonLd) }} />
       <nav aria-label="Navegação estrutural" className="ceu-crumb">
         <Link href="/">CosmoAstral</Link> / <Link href="/guia-astrologia">Guia de astrologia</Link> / <span>{g.h1}</span>
       </nav>

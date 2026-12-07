@@ -1,3 +1,4 @@
+import { jsonLdHtml } from '@/lib/json-ld';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { PersonalDayCalculator } from '@/components/personal-day-calculator';
@@ -57,7 +58,7 @@ export default function NumeroDoDiaPage() {
 
   return (
     <main className="ceu">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(jsonLd) }} />
       <nav aria-label="Navegação estrutural" className="ceu-crumb">
         <Link href="/">CosmoAstral</Link> / <span>Numerologia</span> / <span>Número do dia</span>
       </nav>
@@ -69,7 +70,7 @@ export default function NumeroDoDiaPage() {
       </header>
 
       <section aria-labelledby="h-sig">
-        <h2 id="h-sig">O que significa o número {n.number}{n.isMaster ? ` (mestre, reduz a ${n.reduced})` : ''}</h2>
+        <h2 id="h-sig">O que significa o número {n.number}</h2>
         <p><b>{meaning.tema}.</b> O dia favorece {meaning.favorece} Pede atenção a {meaning.cautela}</p>
         <p>
           Este é o número coletivo do dia, calculado somando o dia, o mês e o ano da data de hoje. Para saber o
