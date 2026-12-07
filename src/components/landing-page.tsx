@@ -107,7 +107,7 @@ export function LandingPage({ onEnter, onGetStarted, sky = null }: LandingPagePr
       {/* Como funciona */}
       {/* Isca: céu do dia, sem login, com convite para o mapa completo. Some se a API estiver fora. */}
       {isca && (
-        <section aria-labelledby="landing-ceu-titulo" className="border-b border-border bg-linear-to-b from-muted to-background px-4 py-12 sm:px-6 sm:py-16">
+        <section aria-labelledby="landing-ceu-titulo" className="landing-ceu border-b border-border bg-linear-to-b from-muted to-background px-4 py-12 sm:px-6 sm:py-16">
           <div className="mx-auto max-w-[1200px]">
             <p className="m-0 mb-2 text-sm font-semibold tracking-[0.04em] text-accent uppercase">Céu de hoje · {isca.data}</p>
             <h3 id="landing-ceu-titulo" className="m-0 mb-4 text-[1.75rem] leading-[1.2] text-foreground sm:text-[2.25rem]">{isca.titulo}</h3>
@@ -245,7 +245,7 @@ export function LandingPage({ onEnter, onGetStarted, sky = null }: LandingPagePr
       </section>
 
       {/* O que o sistema entrega */}
-      <section>
+      <section className="landing-sistema">
         <div className="mx-auto max-w-[1200px]">
           <div className="mb-12 text-center">
             <h3 className="m-0 mb-4 text-[1.75rem] leading-[1.2] font-bold tracking-[-0.01em] text-foreground sm:text-[2.5rem]">O que você encontra no sistema</h3>
@@ -302,7 +302,7 @@ export function LandingPage({ onEnter, onGetStarted, sky = null }: LandingPagePr
       </section>
 
       {/* Convite para o blog (sem artigos na landing) */}
-      <section className="px-5 py-12 text-center">
+      <section className="landing-blog-cta px-5 py-12 text-center">
         <div className="mx-auto max-w-[40rem]">
           <h3 className="m-0 mb-3 text-[1.75rem] leading-[1.2] font-bold sm:text-[2.5rem]">Quer aprender astrologia com calma?</h3>
           <p className="m-0 mb-6 text-base leading-[1.5]">
