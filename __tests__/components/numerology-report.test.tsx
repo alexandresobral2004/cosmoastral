@@ -120,14 +120,14 @@ describe('NumerologyReportView', () => {
     const timeline = screen.getByRole('img', { name: /você está aos 36 anos, no ciclo C2/i });
     expect(timeline).toBeInTheDocument();
     expect(screen.getByText('Você, 36 anos')).toBeInTheDocument();
-    expect(timeline.querySelector('.nr-tl-seg-current')).toHaveTextContent('C2');
+    expect(timeline.querySelector('[data-current]')).toHaveTextContent('C2');
   });
 
   it('mostra palavras como chips, sem citar obra nem página', async () => {
     await openReport();
     const presente = screen.getByRole('region', { name: /o que você vive agora/i });
     const chip = within(presente).getByText('solicitude');
-    expect(chip.closest('ul')).toHaveClass('nr-chips');
+    expect(chip.closest('ul')).toHaveAttribute('data-chips');
     expect(within(presente).getByText(/O que esta parte mostra:/).closest('p')).toHaveTextContent('Mostra o que está em curso agora.');
     // o usuário não vê autor, obra nem página
     expect(within(presente).queryByText(/Machado/)).toBeNull();

@@ -44,10 +44,10 @@ describe('Grade', () => {
     const table = screen.getAllByRole('table')[1];
     expect(within(table).getAllByRole('row')).toHaveLength(6); // cabeçalho + 5 anos: nada fica escondido por rolagem
     const atual = within(table).getByRole('rowheader', { name: /2026/ });
-    expect(atual).toHaveClass('nr-now');
+    expect(atual.closest('tr')).toHaveAttribute('data-now', 'true');
     expect(atual).toHaveTextContent('este ano');
     expect(within(table).getByRole('rowheader', { name: '2028' })).toBeInTheDocument();
-    expect(within(table).getByText('L/3', { selector: 'td.nr-now' })).toBeInTheDocument();
+    expect(within(table).getByText('L/3', { selector: 'tr[data-now] td' })).toBeInTheDocument();
     const bars = screen.getByRole('list', { name: /quantas letras do nome/i });
     expect(within(bars).getAllByRole('listitem')).toHaveLength(9);
   });

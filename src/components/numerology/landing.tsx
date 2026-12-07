@@ -1,5 +1,5 @@
 import React from 'react';
-import '../../styles/numerology-report.css';
+import { BTN_GHOST, BTN_LG_PRIMARY, EYEBROW, FONT_SERIF, NR_ROOT } from './report-classes';
 
 type Language = 'pt' | 'en';
 
@@ -46,33 +46,50 @@ const TEXT = {
 export const NumerologyLanding = ({ language, loading, error, onGenerate, onBack }: LandingProps) => {
   const t = TEXT[language];
   return (
-    <div className="nr nr-landing">
-      <section className="nr-landing-hero" aria-labelledby="nr-landing-title">
-        <div className="nr-landing-bg" aria-hidden="true" />
-        <button type="button" className="nr-btn nr-btn-ghost nr-landing-back" onClick={onBack}>
+    <div className={`${NR_ROOT} gap-8`}>
+      <section
+        className="relative isolate flex min-h-[min(70vh,34rem)] flex-col justify-center overflow-hidden rounded-[1.75rem] border border-border p-[clamp(1.25rem,4vw,3rem)] text-white after:absolute after:inset-0 after:-z-[1] after:content-[''] after:bg-[linear-gradient(90deg,rgba(10,8,24,0.94),rgba(10,8,24,0.6)_60%,rgba(10,8,24,0.3))]"
+        aria-labelledby="nr-landing-title"
+      >
+        <div
+          className="absolute inset-0 -z-[2] bg-[url('/numerologia/hero.jpg')] bg-[30%_center] bg-cover bg-no-repeat"
+          aria-hidden="true"
+        />
+        <button type="button" className={`${BTN_GHOST} absolute left-4 top-4`} onClick={onBack}>
           <span aria-hidden="true">← </span>
           {t.back}
         </button>
-        <div className="nr-landing-inner">
-          <p className="nr-eyebrow">{t.eyebrow}</p>
-          <h1 id="nr-landing-title" className="nr-landing-title">{t.title}</h1>
-          <p className="nr-landing-lead">{t.lead}</p>
-          <button type="button" className="nr-btn nr-btn-primary nr-btn-lg" onClick={onGenerate} disabled={loading} aria-busy={loading}>
+        <div className="max-w-[38rem] pt-10">
+          <p className={EYEBROW}>{t.eyebrow}</p>
+          <h1
+            id="nr-landing-title"
+            className={`mb-4 mt-0 ${FONT_SERIF} text-[clamp(2rem,6vw,3.5rem)] font-bold leading-[1.08] text-balance text-white`}
+          >
+            {t.title}
+          </h1>
+          <p className="mb-8 mt-0 max-w-[34rem] text-[clamp(1rem,2vw,1.1875rem)] leading-[1.7] text-white/90">{t.lead}</p>
+          <button type="button" className={BTN_LG_PRIMARY} onClick={onGenerate} disabled={loading} aria-busy={loading}>
             {loading ? t.busy : t.cta}
           </button>
-          <p className="nr-landing-note">{t.note}</p>
+          <p className="mb-0 mt-4 text-sm text-white/72">{t.note}</p>
           {error && !loading && (
-            <p className="nr-landing-error" role="alert">{error}</p>
+            <p className="mb-0 mt-4 rounded-lg border border-red-300/60 bg-red-600/20 px-3.5 py-2.5 text-white" role="alert">
+              {error}
+            </p>
           )}
         </div>
       </section>
 
-      <ul className="nr-landing-features">
+      <ul className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(16rem,1fr))] gap-4 p-0">
         {t.features.map(feature => (
-          <li key={feature.title} className="nr-landing-card">
-            <div className="nr-landing-card-image" style={{ backgroundImage: `url(/numerologia/${feature.image}.jpg)` }} aria-hidden="true" />
-            <h2 className="nr-landing-card-title">{feature.title}</h2>
-            <p className="nr-text">{feature.text}</p>
+          <li key={feature.title} className="flex flex-col gap-2 overflow-hidden rounded-[1.25rem] border border-border bg-card pb-5">
+            <div
+              className="h-36 bg-cover bg-center"
+              style={{ backgroundImage: `url(/numerologia/${feature.image}.jpg)` }}
+              aria-hidden="true"
+            />
+            <h2 className={`mx-5 mb-0 mt-2 ${FONT_SERIF} text-[1.25rem] font-bold leading-[1.25] text-foreground`}>{feature.title}</h2>
+            <p className="mx-5 mb-0 mt-0 max-w-[68ch] text-base leading-[1.75] text-muted-foreground">{feature.text}</p>
           </li>
         ))}
       </ul>

@@ -9,7 +9,7 @@ import { LifeTimeline } from './numerology/life-timeline';
 import { ReportHero } from './numerology/report-hero';
 import { ReportNav } from './numerology/report-nav';
 import { ReportSection } from './numerology/report-section';
-import '../styles/numerology-report.css';
+import { BLOCK_TITLE, BTN_OUTLINE, DETAILS, NR_ROOT, TAG, TEXT } from './numerology/report-classes';
 
 const GRADE_EXTRAS = [{ id: 'grade', label: 'Em grade' }];
 const NO_EXTRAS: Array<{ id: string; label: string }> = [];
@@ -20,22 +20,22 @@ export const ReportContent = ({ report }: { report: NumerologyReport }) => {
   const partsAfter = (sectionId: string) => (storyState.story?.partes ?? []).filter(p => p.secao === sectionId);
   const orphanParts = (storyState.story?.partes ?? []).filter(p => !sectionIds.has(p.secao));
   return (
-  <div className="nr">
+  <div className={`${NR_ROOT} gap-6`}>
     <ReportHero report={report} />
     <ReportNav sections={report.secoes} extras={report.grade ? GRADE_EXTRAS : NO_EXTRAS} />
-    <aside className="nr-notice" aria-label="Aviso e método">
-      <p className="nr-text">{report.aviso}</p>
-      <p className="nr-text">
-        Os blocos com a etiqueta <span className="nr-tag">do sistema</span> são montados pelo sistema a partir dos números do seu mapa; os demais
+    <aside className="rounded-r-xl border-l-3 border-solid border-l-accent bg-muted/35 px-5 py-4" aria-label="Aviso e método">
+      <p className={TEXT}>{report.aviso}</p>
+      <p className={TEXT}>
+        Os blocos com a etiqueta <span className={TAG}>do sistema</span> são montados pelo sistema a partir dos números do seu mapa; os demais
         são sínteses de conteúdo especializado. Ficou com dúvida em algum termo (vibração, C1, R1, DM…)? Veja «Como ler», no fim.
       </p>
-      <details className="nr-details">
+      <details className={DETAILS}>
         <summary>Método</summary>
-        <p className="nr-text">{report.metodo}</p>
+        <p className={TEXT}>{report.metodo}</p>
         {report.nota_metodo && (
           <>
-            <h5 className="nr-block-title">Por que a tabela pitagórica</h5>
-            <p className="nr-text">{report.nota_metodo.texto}</p>
+            <h5 className={BLOCK_TITLE}>Por que a tabela pitagórica</h5>
+            <p className={TEXT}>{report.nota_metodo.texto}</p>
           </>
         )}
       </details>
@@ -96,8 +96,8 @@ export const NumerologyReportView = ({ language = 'pt', onBack = () => undefined
 
   return (
     <>
-      <div className="nr-backbar">
-        <button type="button" className="nr-btn nr-btn-outline" onClick={onBack}>
+      <div className="mb-4">
+        <button type="button" className={BTN_OUTLINE} onClick={onBack}>
           <span aria-hidden="true">← </span>
           Voltar
         </button>
