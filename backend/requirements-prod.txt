@@ -21,7 +21,7 @@ bcrypt==4.2.0
 python-multipart==0.0.12
 
 # Astronomy
-kerykeion>=5.3.0
+kerykeion>=5.3.0,<6  # a linha 6 mudou a API (AstrologicalSubjectModel) e quebra o motor Swiss do projeto
 pytz>=2024.1
 timezonefinder>=6.4.1
 
