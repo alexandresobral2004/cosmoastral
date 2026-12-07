@@ -9,8 +9,9 @@ from sqlalchemy.orm import Session
 from app.api.dependencies import is_admin, is_env_admin, env_admin_emails, require_admin
 from app.core.database import get_db
 from app.models.database import (AiCall, AiUsage, BirthChart, ChatUsage, DailyEmailPref, DailyGuidance, NumerologyPart,
-                                 PushSubscription, User)
+                                 PushSubscription, Subscription, User)
 from app.services import ai_tokens
+from app.services import mercadopago_service as mp
 from app.services.chat_service import month_period
 from app.services.plans import PLANS, plan_of
 
@@ -124,6 +125,16 @@ def delete_user(user_id: int, db: Session = Depends(get_db), admin: User = Depen
         raise HTTPException(status_code=400, detail="Você não pode excluir a própria conta por aqui.")
     if is_env_admin(user):
         raise HTTPException(status_code=400, detail="Este administrador é fixo (ADMIN_EMAILS) e não pode ser excluído pela tela.")
+    # assinatura autorizada é cobrança recorrente no cartão: cancela no Mercado Pago antes de apagar a conta,
+    # senão a cobrança continua e o aviso dela não encontra mais a assinatura aqui
+    ativas = db.query(Subscription).filter(Subscription.user_id == user.id, Subscription.status == "authorized",
+                                           Subscription.mp_preapproval_id.isnot(None)).all()
+    for sub in ativas:
+        try:
+            mp.cancel_subscription(sub.mp_preapproval_id)
+        except mp.MercadoPagoError:
+            raise HTTPException(status_code=502, detail="Não consegui cancelar a assinatura no Mercado Pago. "
+                                                        "A conta não foi excluída; tente de novo.")
     # apaga os dados ligados explicitamente (o SQLite local não aplica ON DELETE CASCADE)
     for model in (BirthChart, NumerologyPart, DailyGuidance, DailyEmailPref, PushSubscription, AiUsage, ChatUsage):
         db.query(model).filter(model.user_id == user.id).delete(synchronize_session=False)

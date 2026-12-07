@@ -189,3 +189,31 @@ def test_admin_libera_plano_pra_quem_nunca_assinou_nada(db):
     r = c.patch(f"/api/admin/users/{gratuito.id}", json={"plan_granted": "mestre"}, headers=h)
     assert r.status_code == 200
     assert r.json()["plan"] == "mestre" and r.json()["plan_paid"] == "free" and r.json()["plan_granted"] == "mestre"
+
+
+def test_excluir_cancela_a_assinatura_no_mercado_pago_antes_de_apagar(db, monkeypatch):
+    from app.models.database import Subscription
+    from app.services import mercadopago_service as mp
+    cancelados = []
+    monkeypatch.setattr(mp, "cancel_subscription", lambda pid: cancelados.append(pid) or {})
+    boss, alvo = make(db, BOSS), make(db, "pagante@usuarios.example.com")
+    db.add(Subscription(user_id=alvo.id, plan="essencial", status="authorized", amount=29.9,
+                        payer_email="pagante@usuarios.example.com", mp_preapproval_id="pre-9"))
+    db.commit()
+    assert TestClient(app).delete(f"/api/admin/users/{alvo.id}", headers=head(boss)).status_code == 200
+    assert cancelados == ["pre-9"]
+
+
+def test_excluir_nao_apaga_a_conta_se_o_mercado_pago_nao_cancelar(db, monkeypatch):
+    from app.models.database import Subscription
+    from app.services import mercadopago_service as mp
+    def falha(pid):
+        raise mp.MercadoPagoError("fora do ar")
+    monkeypatch.setattr(mp, "cancel_subscription", falha)
+    boss, alvo = make(db, BOSS), make(db, "pagante2@usuarios.example.com")
+    db.add(Subscription(user_id=alvo.id, plan="essencial", status="authorized", amount=29.9,
+                        payer_email="pagante2@usuarios.example.com", mp_preapproval_id="pre-10"))
+    db.commit()
+    resp = TestClient(app).delete(f"/api/admin/users/{alvo.id}", headers=head(boss))
+    assert resp.status_code == 502
+    assert db.query(User).filter_by(email="pagante2@usuarios.example.com").first() is not None
