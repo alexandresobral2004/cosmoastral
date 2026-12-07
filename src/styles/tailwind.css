@@ -40,9 +40,34 @@
   --color-creme: #FAF5FF;
   --color-cinza-claro: #F9FAFB;
 
+  /* Blog e bloco do blog na home: valores de src/styles/blog.css e blog-highlight.css (antes usavam var() sem definição) */
+  --color-roxo-noite: #160F24;
+  --color-roxo-fundo: #2A1B4D;
+  --color-roxo-capa: #3A2A63;
+  --color-dourado-claro: #FFC27A;
+  --color-lilas-suave: #C9B8F2;
+  --color-lilas-claro: #E4DBFA;
+  --color-lua: #F6F2FF;
+
   --animate-estrela: landing-twinkle 3s infinite;
   @keyframes landing-twinkle {
     0%, 100% { opacity: 0.3; transform: scale(1); }
     50% { opacity: 0.8; transform: scale(1.2); }
   }
+}
+
+/* Fundo do blog: céu noturno com estrelas e halo laranja (era .blog-page em blog.css) */
+@utility bg-noite-estrelada {
+  background:
+    radial-gradient(1.2px 1.2px at 12% 18%, #FFFFFF 50%, transparent 51%),
+    radial-gradient(1px 1px at 28% 62%, #FFE9C9 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 47% 12%, #FFFFFF 50%, transparent 51%),
+    radial-gradient(1px 1px at 63% 44%, #E4DBFA 50%, transparent 51%),
+    radial-gradient(1.3px 1.3px at 78% 22%, #FFFFFF 50%, transparent 51%),
+    radial-gradient(1px 1px at 91% 70%, #FFE9C9 50%, transparent 51%),
+    radial-gradient(1px 1px at 8% 88%, #E4DBFA 50%, transparent 51%),
+    radial-gradient(1.2px 1.2px at 55% 82%, #FFFFFF 50%, transparent 51%),
+    radial-gradient(ellipse at 50% -10%, rgba(255, 137, 4, .16), transparent 55%),
+    linear-gradient(170deg, var(--color-roxo-fundo), var(--color-roxo-noite) 55%);
+  background-attachment: fixed;
 }

@@ -47,17 +47,21 @@ export function ShareButtons({ url, title, text }: Props) {
     }
   };
 
+  // Base sem cor de fundo/texto: a variante nativa define a sua própria, para não haver duas classes de cor no mesmo botão
+  const btn = 'inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full border px-4 text-[0.9rem] no-underline [font-family:inherit] hover:bg-laranja/[.18] hover:border-laranja focus-visible:bg-laranja/[.18] focus-visible:border-laranja';
+  const padrao = `${btn} border-lilas-suave bg-transparent text-lua`;
+  const nativo = `${btn} border-laranja bg-laranja font-bold text-roxo-noite hover:bg-[#FF9D2E] focus-visible:bg-[#FF9D2E]`;
   return (
-    <div className="blog-share" role="group" aria-label="Compartilhar este artigo">
-      <span className="blog-share-label">Compartilhar</span>
+    <div className="my-5 flex flex-wrap items-center justify-center gap-2" role="group" aria-label="Compartilhar este artigo">
+      <span className="mr-1 font-bold text-lilas-claro">Compartilhar</span>
       {canNativeShare && (
-        <button type="button" className="blog-share-btn blog-share-native" onClick={nativeShare}>Compartilhar no celular</button>
+        <button type="button" className={nativo} onClick={nativeShare}>Compartilhar no celular</button>
       )}
       {shareLinks(url, title).map((l) => (
-        <a key={l.id} className="blog-share-btn" href={l.href} target={l.id === 'email' ? undefined : '_blank'}
+        <a key={l.id} className={padrao} href={l.href} target={l.id === 'email' ? undefined : '_blank'}
           rel="noopener noreferrer" aria-label={`Compartilhar no ${l.label}`}>{l.label}</a>
       ))}
-      <button type="button" className="blog-share-btn" onClick={copy} aria-live="polite">{copied ? 'Link copiado!' : 'Copiar link'}</button>
+      <button type="button" className={padrao} onClick={copy} aria-live="polite">{copied ? 'Link copiado!' : 'Copiar link'}</button>
     </div>
   );
 }

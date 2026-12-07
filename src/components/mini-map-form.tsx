@@ -17,6 +17,12 @@ const apiMessage = (data: unknown): string => {
   return 'Não foi possível enviar agora. Tente novamente em instantes.';
 };
 
+// Campos do formulário. O bloco [&_input] alcança o campo da cidade, que vem de LocationAutocomplete (sem className próprio).
+const CAMPO = 'min-h-[46px] w-full rounded-xl border border-white/[.14] bg-white/[.08] px-3.5 text-base text-lua [font-family:inherit] [color-scheme:dark] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-laranja';
+const ROTULO = 'grid gap-1.5 font-semibold text-lilas-claro';
+const DICA = 'font-normal text-[13px] text-lilas-suave';
+const BOTAO = 'mx-auto mt-1 block w-fit min-h-12 cursor-pointer rounded-[14px] border-0 bg-laranja px-7 font-bold leading-12 text-roxo-noite [font-family:inherit] hover:brightness-[1.08] disabled:cursor-progress disabled:opacity-60';
+
 /** Formulário público dos mini mapas do blog: o pedido gera um e-mail de confirmação; só depois do clique o mapa chega e vira lead. */
 export function MiniMapForm({ kind, source }: { kind: MiniMapKind; source: string }) {
   const astral = kind === 'astral';
@@ -80,30 +86,30 @@ export function MiniMapForm({ kind, source }: { kind: MiniMapKind; source: strin
 
   if (status === 'done') {
     return (
-      <div className="minimap-done" role="status">
-        <p className="minimap-done-title">✦ Falta um passo: confirme seu e-mail.</p>
+      <div className="rounded-[18px] border border-laranja bg-white/[.06] px-[22px] py-7 text-center" role="status">
+        <p className="mb-1.5 mt-0 text-2xl text-dourado-claro [font-family:var(--font-serif,Georgia,serif)]">✦ Falta um passo: confirme seu e-mail.</p>
         <p>Enviamos um link para o e-mail informado (veja também o spam). Ao clicar nele, o seu mini mapa chega em seguida.</p>
       </div>
     );
   }
 
   return (
-    <form className="minimap-form" onSubmit={onSubmit} noValidate={false}>
-      <label>Nome{astral ? '' : ' completo de nascimento'}
-        <input name="name" type="text" autoComplete="name" required minLength={2} maxLength={80} />
+    <form className="mt-2 grid gap-4 rounded-[18px] border border-white/[.14] bg-white/[.06] p-[22px]" onSubmit={onSubmit} noValidate={false}>
+      <label className={ROTULO}>Nome{astral ? '' : ' completo de nascimento'}
+        <input name="name" type="text" autoComplete="name" required minLength={2} maxLength={80} className={CAMPO} />
       </label>
-      <label>E-mail
-        <input name="email" type="email" autoComplete="email" required />
+      <label className={ROTULO}>E-mail
+        <input name="email" type="email" autoComplete="email" required className={CAMPO} />
       </label>
-      <label>Data de nascimento
-        <input name="birth_date" type="date" required min="1900-01-01" max={new Date().toISOString().slice(0, 10)} />
+      <label className={ROTULO}>Data de nascimento
+        <input name="birth_date" type="date" required min="1900-01-01" max={new Date().toISOString().slice(0, 10)} className={CAMPO} />
       </label>
       {astral && (
         <>
-          <label>Hora de nascimento <span className="minimap-hint">(opcional; sem ela não calculamos o Ascendente)</span>
-            <input name="birth_time" type="time" />
+          <label className={ROTULO}>Hora de nascimento <span className={DICA}>(opcional; sem ela não calculamos o Ascendente)</span>
+            <input name="birth_time" type="time" className={CAMPO} />
           </label>
-          <div className="minimap-place">
+          <div className={`${ROTULO} [&>div]:w-full [&_div>div]:w-full [&_input]:min-h-[46px] [&_input]:w-full [&_input]:rounded-xl [&_input]:border [&_input]:border-white/[.14] [&_input]:bg-white/[.08] [&_input]:px-3.5 [&_input]:text-lua [&_input]:[font-family:inherit]`}>
             <span>Cidade de nascimento</span>
             <LocationAutocomplete
               placeholder="Digite a cidade"
@@ -114,19 +120,19 @@ export function MiniMapForm({ kind, source }: { kind: MiniMapKind; source: strin
           </div>
         </>
       )}
-      <label>Verificação: quanto é {challenge ? `${challenge.a} ${challenge.op} ${challenge.b}` : '…'}?
+      <label className={ROTULO}>Verificação: quanto é {challenge ? `${challenge.a} ${challenge.op} ${challenge.b}` : '…'}?
         <input name="challenge" type="text" inputMode="numeric" pattern="-?[0-9]+" required autoComplete="off"
-          value={answer} onChange={(e) => setAnswer(e.target.value)} disabled={!challenge} />
+          value={answer} onChange={(e) => setAnswer(e.target.value)} disabled={!challenge} className={CAMPO} />
       </label>
-      <label className="minimap-consent">
-        <input name="consent" type="checkbox" />
+      <label className="grid grid-cols-[auto_1fr] items-start gap-1.5 text-sm font-normal text-lilas-claro">
+        <input name="consent" type="checkbox" className="mt-1 accent-laranja" />
         <span>Quero receber novidades e horóscopos da CosmoAstral por e-mail (opcional; você sai quando quiser).</span>
       </label>
-      {error && <p className="minimap-error" role="alert">{error}</p>}
-      <button type="submit" className="blog-cta minimap-submit" disabled={status === 'sending'}>
+      {error && <p className="m-0 text-sm text-[#FFB4A8]" role="alert">{error}</p>}
+      <button type="submit" className={BOTAO} disabled={status === 'sending'}>
         {status === 'sending' ? 'Enviando…' : 'Receber meu mini mapa por e-mail'}
       </button>
-      <p className="minimap-legal">Usamos seus dados só para calcular o mapa e enviá-lo. Veja a política de privacidade no rodapé do site.</p>
+      <p className="m-0 text-center text-xs text-lilas-suave">Usamos seus dados só para calcular o mapa e enviá-lo. Veja a política de privacidade no rodapé do site.</p>
     </form>
   );
 }
