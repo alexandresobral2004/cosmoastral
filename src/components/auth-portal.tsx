@@ -896,7 +896,7 @@ export const AuthPortal = ({ onAuthSuccess, onNeedsBirthData, onGoogleNeedsOnboa
                 <AstroInput
                   label={texts.emailAddress}
                   type="email"
-                  placeholder="your@email.com"
+                  placeholder={language === 'pt' ? 'seu@email.com' : 'you@email.com'}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   error={errors.email}
