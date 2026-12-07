@@ -231,6 +231,22 @@ export function useAuth() {
       if (!data.coordinates) {
         throw new Error('Coordenadas de nascimento ausentes');
       }
+      // Conta que já fez login (sessão ativa): só grava o mapa. /register responderia «Email já cadastrado».
+      if (apiService.hasSession()) {
+        await apiService.completeOnboarding({
+          name: data.name,
+          birth_date: data.birthDate.toISOString().split('T')[0],
+          birth_time: data.birthTime,
+          birth_place: data.birthPlace,
+          latitude: data.coordinates.latitude,
+          longitude: data.coordinates.longitude,
+        });
+        setUserData(data);
+        setAuthData({ email: authData?.email || '', name: data.name, hasCompletedOnboarding: true });
+        setTempPassword(null);
+        router.push('/dashboard');
+        return;
+      }
       const response = await apiService.registerUser({
         email: authData?.email || '',
         password: tempPassword || undefined,

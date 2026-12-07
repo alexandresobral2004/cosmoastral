@@ -17,6 +17,7 @@ jest.mock('@/services/api', () => ({
     getUserBirthChart: jest.fn(),
     registerUser: jest.fn(),
     completeOnboarding: jest.fn(),
+    hasSession: jest.fn(() => false),
     logout: jest.fn(),
   },
 }));
@@ -222,6 +223,37 @@ describe('useAuth Hook', () => {
   });
 
   describe('handleOnboardingComplete', () => {
+    it('should save the chart with the current session when the account already exists', async () => {
+      (apiService.hasSession as jest.Mock).mockReturnValueOnce(true);
+      (apiService.completeOnboarding as jest.Mock).mockResolvedValue({});
+
+      const { result } = renderHook(() => useAuth());
+
+      await act(async () => {
+        result.current.handleNeedsBirthData('test@example.com', 'Test User');
+      });
+
+      await act(async () => {
+        await result.current.handleOnboardingComplete({
+          name: 'Test User',
+          birthDate: new Date('1990-01-01'),
+          birthTime: '12:00',
+          birthPlace: 'São Paulo',
+          email: 'test@example.com',
+          coordinates: { latitude: -23.5505, longitude: -46.6333 },
+          sunSign: 'Capricorn',
+          moonSign: 'Aries',
+          ascendant: 'Leo',
+        } as any);
+      });
+
+      expect(apiService.completeOnboarding).toHaveBeenCalledWith(
+        expect.objectContaining({ birth_date: '1990-01-01', latitude: -23.5505 }),
+      );
+      expect(apiService.registerUser).not.toHaveBeenCalled();
+      expect(mockRouter.push).toHaveBeenCalledWith('/dashboard');
+    });
+
     it('should register user and redirect to dashboard on success', async () => {
       localStorage.setItem('auth_token', 'test-token');
 

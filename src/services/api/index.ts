@@ -33,6 +33,7 @@ export const apiService = {
   ...createAdminApi(http),
   ...createChatApi(http),
   ...createBillingApi(http),
+  hasSession: () => http.hasCredentials(),
 };
 
 export type ApiService = typeof apiService;
